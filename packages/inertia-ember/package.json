@@ -1,6 +1,6 @@
 {
   "name": "inertia-ember",
-  "version": "0.1.0",
+  "version": "0.1.0-beta.0",
   "description": "The Ember adapter for Inertia.js v3: build single-page apps with Ember components and server-side routing.",
   "license": "MIT",
   "type": "module",
@@ -17,6 +17,8 @@
     "url": "https://github.com/betocantu93/inertia-ember",
     "directory": "packages/inertia-ember"
   },
+  "homepage": "https://betocantu93.github.io/inertia-ember/",
+  "bugs": "https://github.com/betocantu93/inertia-ember/issues",
   "exports": {
     ".": {
       "types": "./dist/src/index.d.ts",
@@ -38,7 +40,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",

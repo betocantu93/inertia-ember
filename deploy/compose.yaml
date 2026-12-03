@@ -1,6 +1,7 @@
 # The demo on one machine: the app, Reverb and the SSR server share one network namespace, so the app reaches the
 # SSR server at 127.0.0.1:13714 and Reverb at 127.0.0.1:8080, as it does locally. Caddy terminates HTTPS.
-# `.env` next to this file holds IMAGE, DOMAIN, APP_KEY and REVERB_APP_SECRET; deploy/gce-startup.sh writes it.
+# `.env` next to this file holds IMAGE, DOMAIN, APP_KEY and REVERB_APP_SECRET; deploy/gce-startup.sh writes it. The
+# `updater` service expects these files in /opt/inertia-ember, where that script puts them.
 name: inertia-ember
 
 x-app: &app
@@ -58,6 +59,40 @@ services:
       - caddy_config:/config
     depends_on:
       - app
+
+  # Keeps the demo on the latest image: every INTERVAL seconds it pulls it and, when it changed, takes the image's
+  # compose file and Caddyfile and recreates the services. A few seconds of downtime per update; no reset needed.
+  # It doesn't recreate itself: a change to this service applies on the next boot.
+  updater:
+    image: docker:28-cli
+    restart: unless-stopped
+    init: true
+    working_dir: /opt/inertia-ember
+    environment:
+      IMAGE: ${IMAGE:-ghcr.io/betocantu93/inertia-ember-demo:latest}
+      INTERVAL: '300'
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      # The VM's registry login, for a private image (deploy/gce-startup.sh logs in with the ghcr-token metadata).
+      - /root/.docker:/root/.docker:ro
+      # The same path as on the VM, so the compose file's relative paths mean the same thing in here.
+      - .:/opt/inertia-ember
+    command:
+      - sh
+      - -c
+      - |
+        while sleep "$$INTERVAL"; do
+          before=$$(docker image inspect -f '{{.Id}}' "$$IMAGE" 2>/dev/null)
+          docker pull -q "$$IMAGE" > /dev/null || continue
+          [ "$$before" = "$$(docker image inspect -f '{{.Id}}' "$$IMAGE")" ] && continue
+          echo "New image: updating"
+          docker run --rm "$$IMAGE" cat deploy/compose.yaml > compose.yaml
+          old=$$(cat Caddyfile)
+          docker run --rm "$$IMAGE" cat deploy/Caddyfile > Caddyfile
+          docker compose up -d app reverb ssr caddy
+          [ "$$old" = "$$(cat Caddyfile)" ] || docker compose restart caddy
+          docker image prune -f > /dev/null
+        done
 
 volumes:
   storage:

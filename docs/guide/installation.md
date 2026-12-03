@@ -3,7 +3,7 @@
 ## Install the packages
 
 ```bash
-pnpm add inertia-ember ember-source @glimmer/component @inertiajs/vite
+pnpm add inertia-ember@beta ember-source @glimmer/component @inertiajs/vite
 ```
 
 For TypeScript, add Glint as well (see [TypeScript and Glint](./typescript)):

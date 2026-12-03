@@ -1,0 +1,15 @@
+# Changelog
+
+## 0.1.0-beta.0
+
+The first release: an Inertia.js v3 adapter for Ember 7, with the same API as Inertia's React, Vue and Svelte adapters.
+
+- Pages and persistent layouts as `.gts` components, typed with `PageSignature` and checked by Glint.
+- `<Link>` and the `{{inertia}}` modifier, with prefetching, partial reloads and every visit option and callback.
+- Forms: `<Form>`, `useForm`, `useHttp` and the `{{bind}}` modifier, with Precognition and optimistic updates.
+- `<Deferred>`, `<WhenVisible>`, `<InfiniteScroll>`, `<WhenMounted>` and `<Head>`.
+- `usePoll`, `usePrefetch`, `useProp`, `useRemember`, `usePage` and live props over Laravel Echo.
+- Server-side rendering with hydration, a Vite plugin, and an owner per page for services.
+
+Hydration goes through private Ember API; see "Compared to other adapters" in the docs. Documentation:
+https://betocantu93.github.io/inertia-ember/

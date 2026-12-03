@@ -111,8 +111,11 @@ gcloud compute instances create inertia-ember --zone=us-central1-a --machine-typ
 ```
 
 While the image is private, add `--metadata=ghcr-token=...` with a GitHub token that can read packages, or make the
-package public on GitHub. `--metadata=domain=example.com` serves a domain that points at the VM instead. Resetting
-the VM deploys the latest image:
+package public on GitHub. `--metadata=domain=example.com` serves a domain that points at the VM instead.
+
+The VM keeps itself up to date: the `updater` service in `deploy/compose.yaml` checks for a new image every five
+minutes and, when there is one, recreates the services with it (a few seconds of downtime). Resetting the VM also
+deploys the latest image, at once:
 
 ```bash
 gcloud compute instances reset inertia-ember --zone=us-central1-a
@@ -120,9 +123,11 @@ gcloud compute instances reset inertia-ember --zone=us-central1-a
 
 The first boot takes a few minutes; `sudo journalctl -u google-startup-scripts` on the VM shows how it went. Any
 machine with Docker can run the same files: put `IMAGE`, `DOMAIN`, `APP_KEY` and `REVERB_APP_SECRET` in a `.env` next
-to `deploy/compose.yaml` and run `docker compose up -d`.
+to `deploy/compose.yaml` and run `docker compose up -d`. The updater expects them in `/opt/inertia-ember`; elsewhere,
+leave it out with `docker compose up -d app reverb ssr caddy`.
 
 ## Status
 
-This is a v0.1 that covers the same API as Inertia's React, Vue and Svelte adapters; the adapter's README lists where
-it differs (hydration goes through private Ember API, for one). It isn't on npm yet.
+This is a v0.1 beta that covers the same API as Inertia's React, Vue and Svelte adapters; the adapter's README lists where
+it differs (hydration goes through private Ember API, for one). It's on npm as a beta: `pnpm add inertia-ember@beta`.
+[`CHANGELOG.md`](packages/inertia-ember/CHANGELOG.md) lists what each release changed.

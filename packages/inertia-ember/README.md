@@ -11,7 +11,7 @@ by [Glint](https://typed-ember.gitbook.io/glint).
 ## Install
 
 ```bash
-pnpm add inertia-ember ember-source @glimmer/component @inertiajs/vite
+pnpm add inertia-ember@beta ember-source @glimmer/component @inertiajs/vite
 ```
 
 ```js
