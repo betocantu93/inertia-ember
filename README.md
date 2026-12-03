@@ -126,6 +126,24 @@ machine with Docker can run the same files: put `IMAGE`, `DOMAIN`, `APP_KEY` and
 to `deploy/compose.yaml` and run `docker compose up -d`. The updater expects them in `/opt/inertia-ember`; elsewhere,
 leave it out with `docker compose up -d app reverb ssr caddy`.
 
+## Releasing
+
+`.github/workflows/release.yml` publishes the adapter to npm when a version tag is pushed. Set the version in
+`packages/inertia-ember/package.json`, add its section to `CHANGELOG.md`, commit and push to `main`, then tag that
+commit:
+
+```bash
+git tag v0.1.0-beta.1 && git push origin v0.1.0-beta.1
+```
+
+The workflow checks that the tag matches the version, runs the tests and the typecheck, and publishes. A prerelease
+goes out under its own dist-tag (`0.2.0-beta.1` under `beta`, `0.2.0-rc.1` under `rc`) and a plain version under
+`latest`. It then creates a GitHub release with the version's changelog section.
+
+It uses npm's trusted publishing, so no npm token is stored in the repository. That needs a one-time setup on
+npmjs.com: in the package's settings, add a trusted publisher for GitHub Actions with this repository and the
+workflow file `release.yml`.
+
 ## Status
 
 This is a v0.1 beta that covers the same API as Inertia's React, Vue and Svelte adapters; the adapter's README lists where
