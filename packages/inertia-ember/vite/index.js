@@ -4,7 +4,7 @@
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { transformAsync } from '@babel/core';
 import { Preprocessor } from 'content-tag';
@@ -13,6 +13,8 @@ const require = createRequire(import.meta.url);
 const TEMPLATE_FILE = /\.(gjs|gts)$/;
 const SCRIPT_FILE = /\.(gjs|gts|js|ts|mjs|mts)$/;
 const NEEDS_BABEL = /@[a-zA-Z_$][\w$]*|precompileTemplate|<template[\s>]/;
+// The ESM build of the decorator runtime; require.resolve would pick the CommonJS one.
+const DECORATOR_RUNTIME = fileURLToPath(import.meta.resolve('decorator-transforms/runtime'));
 const OWN_SOURCE = dirname(dirname(require.resolve('inertia-ember/package.json'))).replaceAll('\\', '/');
 
 /**
@@ -85,7 +87,7 @@ export default function ember(options = {}) {
             ...(typescript
               ? [[require.resolve('@babel/plugin-transform-typescript'), { allowDeclareFields: true, onlyRemoveTypeImports: true }]]
               : []),
-            [require.resolve('decorator-transforms'), { runtime: { import: require.resolve('decorator-transforms/runtime') } }],
+            [require.resolve('decorator-transforms'), { runtime: { import: DECORATOR_RUNTIME } }],
             [require.resolve('babel-plugin-ember-template-compilation'), { compiler, targetFormat: 'wire' }],
           ],
         });

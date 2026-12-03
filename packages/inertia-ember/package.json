@@ -4,7 +4,14 @@
   "description": "The Ember adapter for Inertia.js v3: build single-page apps with Ember components and server-side routing.",
   "license": "MIT",
   "type": "module",
-  "keywords": ["inertia", "inertiajs", "ember", "glimmer", "vite", "laravel"],
+  "keywords": [
+    "inertia",
+    "inertiajs",
+    "ember",
+    "glimmer",
+    "vite",
+    "laravel"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/betocantu93/inertia-ember",
@@ -19,10 +26,14 @@
       "types": "./types/vite.d.ts",
       "default": "./vite/index.js"
     },
-    "./echo": "./src/echo.js",
     "./package.json": "./package.json"
   },
-  "files": ["src", "vite", "types", "README.md"],
+  "files": [
+    "src",
+    "vite",
+    "types",
+    "README.md"
+  ],
   "scripts": {
     "test": "vitest run",
     "lint": "node --check vite/index.js"
