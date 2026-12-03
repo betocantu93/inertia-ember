@@ -28,6 +28,8 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 
 FROM node:22-trixie-slim
 LABEL org.opencontainers.image.source=https://github.com/betocantu93/inertia-ember
+# The server's HTTP client, the one that calls the SSR server too, won't start without the system's root certificates.
+COPY --from=server /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 WORKDIR /app
 COPY --from=server /usr/local/bin/inertia-ember-demo /usr/local/bin/
 COPY demo/resources/views resources/views
