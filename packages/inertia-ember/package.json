@@ -1,0 +1,44 @@
+{
+  "name": "inertia-ember",
+  "version": "0.1.0",
+  "description": "The Ember adapter for Inertia.js v3: build single-page apps with Ember components and server-side routing.",
+  "license": "MIT",
+  "type": "module",
+  "keywords": ["inertia", "inertiajs", "ember", "glimmer", "vite", "laravel"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/betocantu93/inertia-ember",
+    "directory": "packages/inertia-ember"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./vite": {
+      "types": "./types/vite.d.ts",
+      "default": "./vite/index.js"
+    },
+    "./echo": "./src/echo.js",
+    "./package.json": "./package.json"
+  },
+  "files": ["src", "vite", "types", "README.md"],
+  "scripts": {
+    "test": "vitest run",
+    "lint": "node --check vite/index.js"
+  },
+  "dependencies": {
+    "@babel/core": "^7.28.5",
+    "@babel/plugin-transform-typescript": "^7.28.5",
+    "@inertiajs/core": "3.11.0",
+    "babel-plugin-ember-template-compilation": "^4.0.2",
+    "content-tag": "^4.3.0",
+    "decorator-transforms": "^2.4.0",
+    "es-toolkit": "^1.53.2"
+  },
+  "peerDependencies": {
+    "@glimmer/component": "^2.0.0",
+    "ember-source": ">=7.0.0",
+    "vite": ">=7.0.0"
+  }
+}
