@@ -4,3 +4,5 @@ demo/target/
 demo/storage/
 demo/public/build/
 dist/
+docs/.vitepress/cache/
+docs/.vitepress/dist/

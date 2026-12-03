@@ -11,7 +11,9 @@
     "lint": "pnpm -r lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "pnpm --filter inertia-ember build && pnpm -r typecheck"
+    "typecheck": "pnpm --filter inertia-ember build && pnpm -r typecheck",
+    "docs:dev": "pnpm --filter inertia-ember-docs dev",
+    "docs:build": "pnpm --filter inertia-ember-docs build"
   },
   "devDependencies": {
     "prettier": "^3.6.2",

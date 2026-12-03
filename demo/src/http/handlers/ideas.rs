@@ -55,6 +55,7 @@ pub async fn index(Query(filters): Query<Filters>) -> Page {
     )
 }
 
+// #region show
 /// `similar` is deferred: the page renders first and asks for it right after. `comments` is optional:
 /// only sent when the page scrolls down to them. Both wait a little so the loading states show.
 /// `idea` is live: when someone else votes, every open copy of the page reloads it.
@@ -93,6 +94,7 @@ pub async fn show(idea: Idea) -> laravel::Result<Page> {
         },
     ))
 }
+// #endregion show
 
 pub async fn create() -> Page {
     head::merge(Head::new().title("New idea"));

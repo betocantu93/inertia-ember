@@ -7,12 +7,13 @@ ENV PNPM_HOME=/pnpm CI=true
 RUN corepack enable
 WORKDIR /src
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY docs/package.json docs/
 COPY packages packages
 COPY demo/package.json demo/vite.config.ts demo/tsconfig.json demo/
 COPY demo/resources demo/resources
 COPY demo/public demo/public
-# Installing runs the adapter's `prepare` script, which builds it.
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+# Only the demo and what it uses (the adapter); installing runs the adapter's `prepare` script, which builds it.
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --filter inertia-ember-demo...
 # Browsers reach Reverb through Caddy on the page's own host, over wss on 443. The key is public; the secret isn't.
 ENV VITE_REVERB_APP_KEY=inertia-ember-demo VITE_REVERB_SCHEME=https VITE_REVERB_PORT=443
 RUN pnpm --filter inertia-ember-demo build:ssr

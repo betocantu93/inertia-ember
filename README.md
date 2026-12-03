@@ -6,7 +6,16 @@ whose backend is written in [Laravel Rust](https://github.com/laravel/rust).
 ```
 packages/inertia-ember   the adapter (see its README for the API)
 demo                     "Ideas": a Laravel Rust + Ember app that uses every piece of the adapter
+docs                     the documentation site (VitePress), with the demo's source as its examples
+deploy                   the demo on one machine with Docker
 ```
+
+## Documentation
+
+`pnpm docs:dev` serves the documentation site locally; `pnpm docs:build` builds it to `docs/.vitepress/dist`. Its
+examples include the demo's files as they are, so they never drift from the code that runs. Once the repository is
+public, `.github/workflows/docs.yml` publishes it to GitHub Pages on each push to `main`. The live demo's address is in
+`docs/.vitepress/demo.ts`.
 
 ## Running the demo
 
