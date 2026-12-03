@@ -142,7 +142,8 @@ goes out under its own dist-tag (`0.2.0-beta.1` under `beta`, `0.2.0-rc.1` under
 
 It uses npm's trusted publishing, so no npm token is stored in the repository. That needs a one-time setup on
 npmjs.com: in the package's settings, add a trusted publisher for GitHub Actions with this repository and the
-workflow file `release.yml`.
+workflow file `release.yml`, and allow `npm publish` in its allowed actions (new ones allow only `npm stage publish`).
+npm drops a trusted publisher that hasn't published within two days of being added, so add it right before a release.
 
 ## Status
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-beta.1
+
+No changes to the adapter. The first version published from GitHub Actions, with npm provenance.
+
 ## 0.1.0-beta.0
 
 The first release: an Inertia.js v3 adapter for Ember 7, with the same API as Inertia's React, Vue and Svelte adapters.

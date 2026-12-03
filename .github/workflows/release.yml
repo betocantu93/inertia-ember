@@ -28,8 +28,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
           registry-url: https://registry.npmjs.org
+          # No `cache:` here: npm advises against a dependency cache in release builds, where a poisoned one would
+          # end up in the package.
       # Trusted publishing needs npm 11.5.1 or newer; Node 22 comes with npm 10.
       - run: npm install -g npm@11
 
