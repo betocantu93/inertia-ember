@@ -1,8 +1,8 @@
 import { tracked } from '@glimmer/tracking';
 import { registerDestructor } from '@ember/destroyable';
-import { trackedObject } from '@ember/reactive/collections';
+import { trackedArray, trackedObject } from '@ember/reactive/collections';
 import { type PollOptions, type ReloadOptions, type VisitOptions, propRefreshes, router } from '@inertiajs/core';
-import { cloneDeep, isEqual } from 'es-toolkit';
+import { cloneDeep, isEqual, isPlainObject } from 'es-toolkit';
 import { get } from 'es-toolkit/compat';
 
 import { isServerRendering } from './-private/environment.ts';
@@ -109,6 +109,7 @@ export function usePrefetch(owner: object, options: VisitOptions = {}): Prefetch
     if (detail.visit.url.pathname === path()) {
       state.isPrefetched = true;
       state.isPrefetching = false;
+      state.lastUpdatedAt = router.getCached(path(), options)?.staleTimestamp ?? Date.now();
     }
   });
 
@@ -133,19 +134,63 @@ export function usePrefetch(owner: object, options: VisitOptions = {}): Prefetch
   };
 }
 
+// Plain objects and arrays, all the way down, become tracked ones, so a nested change re-renders too.
+function deepTracked<T>(value: T): T {
+  if (Array.isArray(value)) {
+    return trackedArray(value.map(deepTracked)) as T;
+  }
+
+  if (isPlainObject(value)) {
+    return trackedObject(
+      Object.fromEntries(Object.entries(value as object).map(([key, item]) => [key, deepTracked(item)])),
+    ) as T;
+  }
+
+  return value;
+}
+
+// Calls `onChange` after any write, at any depth: `state.filters.tags.push('x')` included.
+function watch<T extends object>(target: T, onChange: () => void, proxies = new WeakMap<object, object>()): T {
+  const cached = proxies.get(target);
+
+  if (cached) {
+    return cached as T;
+  }
+
+  const proxy = new Proxy(target, {
+    get(object, property) {
+      const value = Reflect.get(object, property) as unknown;
+      return value !== null && typeof value === 'object' ? watch(value, onChange, proxies) : value;
+    },
+    set(object, property, value) {
+      Reflect.set(object, property, deepTracked(value));
+      onChange();
+      return true;
+    },
+    deleteProperty(object, property) {
+      Reflect.deleteProperty(object, property);
+      onChange();
+      return true;
+    },
+  });
+
+  proxies.set(target, proxy);
+  return proxy;
+}
+
 /**
  * Local state that survives back and forward navigation: `filters = useRemember({ q: '' }, 'Users/filters')`.
- * It's a tracked object; every change is saved to history.
+ * It's tracked all the way down, and every change, at any depth, is saved to history.
  */
 export function useRemember<T extends object>(initialState: T, key?: string): T {
   if (isServerRendering()) {
-    return trackedObject(cloneDeep(initialState));
+    return deepTracked(cloneDeep(initialState));
   }
 
   const restored = router.restore(key);
-  const target = trackedObject(restored !== undefined ? (cloneDeep(restored) as T) : cloneDeep(initialState));
+  const target = deepTracked(restored !== undefined ? (cloneDeep(restored) as T) : cloneDeep(initialState));
   const save = () => {
-    const snapshot = cloneDeep({ ...target });
+    const snapshot = cloneDeep(target);
 
     if (!isEqual(router.restore(key), snapshot)) {
       router.remember(snapshot, key);
@@ -154,18 +199,7 @@ export function useRemember<T extends object>(initialState: T, key?: string): T 
 
   save();
 
-  return new Proxy(target, {
-    set(object, property, value) {
-      (object as Record<PropertyKey, unknown>)[property] = value;
-      save();
-      return true;
-    },
-    deleteProperty(object, property) {
-      delete (object as Record<PropertyKey, unknown>)[property];
-      save();
-      return true;
-    },
-  });
+  return watch(target, save);
 }
 
 class PropState {

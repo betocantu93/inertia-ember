@@ -18,14 +18,14 @@ Most arguments are Inertia visit options, passed to `router.visit` as they are. 
 
 ### The request
 
-| Argument                  | Type                                                         | Default      | Description                                                                                                                                          |
-| ------------------------- | ------------------------------------------------------------ | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@href`                   | `string \| UrlMethodPair`                                    | `''`         | Where to go. An `{ url, method }` pair (what generated route helpers return) also sets the method.                                                   |
-| `@method`                 | `'get' \| 'post' \| 'put' \| 'patch' \| 'delete' \| 'query'` | `'get'`      | The HTTP method. Ignored when `@href` is a pair. Anything but `'get'` renders a `<button>`.                                                          |
-| `@data`                   | `Record<string, FormDataConvertible> \| FormData`            | `{}`         | Data to send. For GET it's merged into the URL's query string (and into the `<a>`'s `href`); otherwise it's the request body.                        |
-| `@headers`                | `Record<string, string>`                                     | `{}`         | Extra request headers.                                                                                                                               |
-| `@queryStringArrayFormat` | `'brackets' \| 'indices'`                                    | `'brackets'` | How arrays in `@data` are written in a GET query string: `tags[]=a` or `tags[0]=a`.                                                                  |
-| `@as`                     | `string`                                                     | `'a'`        | The tag for a GET link: `'a'` or `'button'`. Any other value renders a `<span role="link">` (see [Element and attributes](#element-and-attributes)). |
+| Argument                  | Type                                                         | Default      | Description                                                                                                                     |
+| ------------------------- | ------------------------------------------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `@href`                   | `string \| UrlMethodPair`                                    | `''`         | Where to go. An `{ url, method }` pair (what generated route helpers return) also sets the method.                              |
+| `@method`                 | `'get' \| 'post' \| 'put' \| 'patch' \| 'delete' \| 'query'` | `'get'`      | The HTTP method. Ignored when `@href` is a pair. Anything but `'get'` renders a `<button>`.                                     |
+| `@data`                   | `Record<string, FormDataConvertible> \| FormData`            | `{}`         | Data to send. For GET it's merged into the URL's query string (and into the `<a>`'s `href`); otherwise it's the request body.   |
+| `@headers`                | `Record<string, string>`                                     | `{}`         | Extra request headers.                                                                                                          |
+| `@queryStringArrayFormat` | `'brackets' \| 'indices'`                                    | `'brackets'` | How arrays in `@data` are written in a GET query string: `tags[]=a` or `tags[0]=a`.                                             |
+| `@as`                     | `string`                                                     | `'a'`        | The tag for a GET link: `'a'`, `'button'` or any other, such as `'li'` (see [Element and attributes](#element-and-attributes)). |
 
 ### What the visit keeps
 
@@ -69,6 +69,7 @@ Each callback is Inertia's [visit callback](https://inertiajs.com/manual-visits)
 | Argument           | Called with         | Description                                            |
 | ------------------ | ------------------- | ------------------------------------------------------ |
 | `@onBefore`        | `(visit)`           | Before the visit starts. Return `false` to cancel it.  |
+| `@onBeforeUpdate`  | `(page)`            | The new page arrived, before it renders.               |
 | `@onStart`         | `(visit)`           | The request was sent.                                  |
 | `@onProgress`      | `(progress)`        | Request progress, for uploads.                         |
 | `@onSuccess`       | `(page)`            | The new page rendered without validation errors.       |
@@ -88,23 +89,21 @@ The default block is the link's content. It yields nothing.
 
 ## Element and attributes
 
-| When                                   | Element                           |
-| -------------------------------------- | --------------------------------- |
-| GET (the default)                      | `<a href="…">`                    |
-| `@method` isn't GET, or `@as='button'` | `<button type="button">`          |
-| GET with any other `@as`               | `<span role="link" tabindex="0">` |
+| When                                   | Element                         |
+| -------------------------------------- | ------------------------------- |
+| GET (the default)                      | `<a href="…">`                  |
+| `@method` isn't GET, or `@as='button'` | `<button type="button">`        |
+| GET with any other `@as`, e.g. `'li'`  | `<li role="link" tabindex="0">` |
 
 - `...attributes` goes on that element, so `class`, `aria-*`, `data-*` and modifiers such as `{{on}}` work.
 - The `<a>`'s `href` is the final URL, with GET `@data` in its query string, so "open in new tab" works.
 - While a visit is in flight the element has a `data-loading` attribute.
 - Clicks with a modifier key, a middle click, or a click on an `<a target="_blank">` are left to the browser.
 - Every callback also fires as a DOM event on the element: `before`, `start`, `progress`, `finish`, `cancel`,
-  `success`, `error`, `httpException`, `networkError`, `flash`, `cancel-token`, `prefetching` and `prefetched`. The
+  `beforeUpdate`, `success`, `error`, `httpException`, `networkError`, `flash`, `cancel-token`, `prefetching` and `prefetched`. The
   callback's argument is in `event.detail` (`detail.page`, `detail.errors`, `detail.visit`, …). Calling
   `preventDefault()` on `before` cancels the visit.
-- The `<span>` form only forwards `@href`, `@method`, `@data`, `@replace`, `@preserveScroll`, `@preserveState`,
-  `@only`, `@except`, `@reset`, `@prefetch`, `@cacheFor`, `@onSuccess` and `@onFinish`. Prefer the `<a>` or a
-  `<button>`.
+- Every tag takes every argument. Prefer the `<a>` for navigation, so "open in new tab" and crawlers work.
 
 ## Examples
 
@@ -225,7 +224,7 @@ import { Link } from 'inertia-ember';
 
 - To turn an element of your own into a link, use the `{{inertia}}` modifier, which takes the same options:
   `<a href='/posts' {{inertia prefetch='mount'}}>`. See [Your own element](/guide/links#your-own-element).
-- During server rendering modifiers don't run: the link renders with `@href` as its `href` (without GET `@data`) and
+- During server rendering modifiers don't run: the link renders with its final `href` (GET `@data` included) and
   starts handling clicks once the page hydrates.
 - To visit from code, use `router` (re-exported from `@inertiajs/core`): `router.visit('/posts', { only: ['posts'] })`.
 

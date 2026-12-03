@@ -102,3 +102,58 @@ describe('createForm', () => {
     expect(createForm()).toBe(Form);
   });
 });
+
+describe('useForm methods', () => {
+  it('are bound, so they work when passed around on their own', () => {
+    const form = useForm({ title: 'a' });
+    const { reset, set, clearErrors, setError } = form;
+
+    set('title', 'b');
+    setError('title', 'Too short');
+    expect(form.title).toBe('b');
+    expect(form.errors.title).toBe('Too short');
+
+    clearErrors();
+    reset();
+    expect(form.errors).toEqual({});
+    expect(form.title).toBe('a');
+  });
+
+  it('keeps a field that shares a name with nothing it binds', () => {
+    const form = useForm({ email: 'a@b.c' });
+    expect(form.email).toBe('a@b.c');
+  });
+
+  it('hands optimistic callbacks the props and the form data', async () => {
+    const { router } = await import('@inertiajs/core');
+    const post = vi.spyOn(router, 'post').mockImplementation(() => {});
+    const optimistic = vi.fn(() => ({ count: 2 }));
+    const form = useForm({ title: 'New' });
+
+    form.post('/ideas', { optimistic });
+    const options = post.mock.calls[0]![2] as { optimistic: (props: object) => object };
+
+    expect(options.optimistic({ count: 1 })).toEqual({ count: 2 });
+    expect(optimistic).toHaveBeenCalledWith({ count: 1 }, { title: 'New' });
+  });
+});
+
+describe('useForm methods as event handlers', () => {
+  it('ignore the event an {{on}} handler adds', async () => {
+    const { router } = await import('@inertiajs/core');
+    const put = vi.spyOn(router, 'put').mockImplementation(() => {});
+    const form = useForm('put', '/ideas/1', { title: 'a' });
+    form.title = 'b';
+    form.setError('title', 'Nope');
+
+    form.reset(new Event('click') as never);
+    form.clearErrors(new Event('click') as never);
+    expect(form.title).toBe('a');
+    expect(form.errors).toEqual({});
+
+    const submit = new Event('submit', { cancelable: true });
+    form.submit(submit as never);
+    expect(submit.defaultPrevented).toBe(true);
+    expect(put).toHaveBeenCalledWith('/ideas/1', { title: 'a' }, expect.any(Object));
+  });
+});

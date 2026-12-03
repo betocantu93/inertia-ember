@@ -23,7 +23,7 @@ export default <template>
 | `@params` | `ReloadOptions`      | `{}`    | More options for the reload, as for `router.reload` (`data`, `headers`, `onSuccess`, …). `preserveErrors` defaults to `true`. `@data`, when given, sets `only`. |
 | `@buffer` | `number`             | `0`     | How many pixels before it enters the viewport to start loading (the observer's `rootMargin`).                                                                   |
 | `@always` | `boolean`            | `false` | Reload every time it comes back into view, not just the first time.                                                                                             |
-| `@as`     | `string`             | `'div'` | The tag of the empty element that's watched for visibility.                                                                                                     |
+| `@as`     | `string`             | `'div'` | The tag of the empty element that's watched for visibility. `...attributes` go on it.                                                                           |
 
 ## Blocks
 
@@ -39,8 +39,8 @@ while it reloads.
 
 `<WhenVisible>` renders an empty `<div data-inertia-when-visible>` (or the tag in `@as`) in front of its blocks, and
 watches it with an `IntersectionObserver`. The element is removed once the props have loaded, unless `@always` is set.
-The blocks render next to it, not inside it, and `<WhenVisible>` takes no `...attributes`: wrap it in your own element
-to style the area.
+The blocks render next to it, not inside it. `...attributes` go on that empty element (to give it a height or a class,
+say); to style the area the content fills, wrap `<WhenVisible>` in your own element.
 
 ## Examples
 

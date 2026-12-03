@@ -45,7 +45,7 @@ const observe = defineModifier(Observe) as unknown as ModifierLike<{
 export interface WhenVisibleSignature {
   Element: HTMLElement;
   Args: {
-    /** The wrapper's tag (`div`). */
+    /** The tag of the empty element it watches, placed before the content (`div`); `...attributes` go on it. */
     as?: string;
     data?: string | string[];
     params?: ReloadOptions;
@@ -106,7 +106,7 @@ export default class WhenVisible extends Component<WhenVisibleSignature> {
   <template>
     {{#if this.watching}}
       {{#let (element (if @as @as 'div')) as |Tag|}}
-        <Tag data-inertia-when-visible {{observe this.load @buffer}} />
+        <Tag data-inertia-when-visible {{observe this.load @buffer}} ...attributes />
       {{/let}}
     {{/if}}
 

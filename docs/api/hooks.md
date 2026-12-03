@@ -130,12 +130,12 @@ function usePrefetch(owner: object, options?: VisitOptions): Prefetch;
 
 `Prefetch`, for the current URL's path:
 
-| Name            | Type             | Description                                                                        |
-| --------------- | ---------------- | ---------------------------------------------------------------------------------- |
-| `isPrefetched`  | `boolean`        | Whether a prefetched response for this page is in the cache. Tracked.              |
-| `isPrefetching` | `boolean`        | Whether a prefetch of this page is in flight. Tracked.                             |
-| `lastUpdatedAt` | `number \| null` | When the cached response was fetched (a timestamp), read when the hook is created. |
-| `flush()`       | `() => void`     | Removes this page from the prefetch cache.                                         |
+| Name            | Type             | Description                                                                             |
+| --------------- | ---------------- | --------------------------------------------------------------------------------------- |
+| `isPrefetched`  | `boolean`        | Whether a prefetched response for this page is in the cache. Tracked.                   |
+| `isPrefetching` | `boolean`        | Whether a prefetch of this page is in flight. Tracked.                                  |
+| `lastUpdatedAt` | `number \| null` | When the cached response was fetched (a timestamp). Tracked: a new prefetch updates it. |
+| `flush()`       | `() => void`     | Removes this page from the prefetch cache.                                              |
 
 ### Examples
 
@@ -238,8 +238,9 @@ function useRemember<T extends object>(initialState: T, key?: string): T;
 
 ### Returns
 
-A tracked copy of `T`. Setting or deleting a top-level key saves it to history; change nested values by assigning a new
-object or array to the top-level key. On the server it's a plain tracked copy that saves nothing.
+A copy of `T`, tracked all the way down: nested objects and arrays included. Any change, at any depth
+(`state.filters.tags.push('x')`), re-renders what reads it and is saved to history. On the server it's a tracked copy
+that saves nothing.
 
 ### Examples
 

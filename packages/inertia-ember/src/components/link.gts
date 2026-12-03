@@ -1,12 +1,21 @@
 import Component from '@glimmer/component';
-import { isUrlMethodPair, type Method } from '@inertiajs/core';
+import { isUrlMethodPair, mergeDataIntoQueryString, type Method } from '@inertiajs/core';
 
+import type { ComponentLike, HelperLike } from '@glint/template';
+
+import { element } from '../-private/element.ts';
 import inertia, { type LinkOptions } from '../modifiers/inertia.ts';
+
+// The element can be an `<a>`, a `<button>` or any other tag; typed as an anchor so Glint accepts `href` and `type`.
+const linkElement = element as unknown as HelperLike<{
+  Args: { Positional: [tagName: string] };
+  Return: ComponentLike<{ Element: HTMLAnchorElement; Blocks: { default: [] } }>;
+}>;
 
 export interface LinkSignature {
   Element: HTMLAnchorElement | HTMLButtonElement | HTMLSpanElement;
   Args: LinkOptions & {
-    /** The tag for a GET link (`a`); links with another method are always a `<button>`. */
+    /** The tag for a GET link (`a`); `button` or any other tag works too. Links with another method are always a `<button>`. */
     as?: string;
   };
   Blocks: { default: [] };
@@ -45,10 +54,30 @@ export default class Link extends Component<LinkSignature> {
     return this.tag === 'button';
   }
 
+  /** Any other tag acts as a link for keyboards and screen readers too. */
+  get isOther(): boolean {
+    return !this.isAnchor && !this.isButton;
+  }
+
+  /** The URL with a GET link's `@data` in its query string, so the server-rendered `href` has it too. */
+  get href(): string {
+    const [href] = mergeDataIntoQueryString(
+      this.method,
+      this.url,
+      this.args.data ?? {},
+      this.args.queryStringArrayFormat ?? 'brackets',
+    );
+    return href;
+  }
+
   <template>
-    {{#if this.isAnchor}}
-      <a
-        href={{this.url}}
+    {{! One element whatever the tag, so every tag gets every option. }}
+    {{#let (linkElement this.tag) as |Tag|}}
+      <Tag
+        href={{if this.isAnchor this.href}}
+        type={{if this.isButton 'button'}}
+        role={{if this.isOther 'link'}}
+        tabindex={{if this.isOther '0'}}
         {{inertia
           href=@href
           method=this.method
@@ -71,6 +100,7 @@ export default class Link extends Component<LinkSignature> {
           instant=@instant
           pageProps=@pageProps
           onBefore=@onBefore
+          onBeforeUpdate=@onBeforeUpdate
           onStart=@onStart
           onProgress=@onProgress
           onFinish=@onFinish
@@ -85,68 +115,7 @@ export default class Link extends Component<LinkSignature> {
           onPrefetched=@onPrefetched
         }}
         ...attributes
-      >{{yield}}</a>
-    {{else if this.isButton}}
-      <button
-        type='button'
-        {{inertia
-          href=this.url
-          method=this.method
-          data=@data
-          replace=@replace
-          preserveScroll=@preserveScroll
-          preserveState=@preserveState
-          preserveUrl=@preserveUrl
-          only=@only
-          except=@except
-          reset=@reset
-          headers=@headers
-          queryStringArrayFormat=@queryStringArrayFormat
-          async=@async
-          prefetch=@prefetch
-          cacheFor=@cacheFor
-          cacheTags=@cacheTags
-          viewTransition=@viewTransition
-          component=@component
-          instant=@instant
-          pageProps=@pageProps
-          onBefore=@onBefore
-          onStart=@onStart
-          onProgress=@onProgress
-          onFinish=@onFinish
-          onCancel=@onCancel
-          onSuccess=@onSuccess
-          onError=@onError
-          onHttpException=@onHttpException
-          onNetworkError=@onNetworkError
-          onFlash=@onFlash
-          onCancelToken=@onCancelToken
-          onPrefetching=@onPrefetching
-          onPrefetched=@onPrefetched
-        }}
-        ...attributes
-      >{{yield}}</button>
-    {{else}}
-      <span
-        role='link'
-        tabindex='0'
-        {{inertia
-          href=this.url
-          method=this.method
-          data=@data
-          replace=@replace
-          preserveScroll=@preserveScroll
-          preserveState=@preserveState
-          only=@only
-          except=@except
-          reset=@reset
-          prefetch=@prefetch
-          cacheFor=@cacheFor
-          onSuccess=@onSuccess
-          onFinish=@onFinish
-        }}
-        ...attributes
-      >{{yield}}</span>
-    {{/if}}
+      >{{yield}}</Tag>
+    {{/let}}
   </template>
 }

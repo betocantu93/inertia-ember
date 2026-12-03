@@ -44,7 +44,7 @@ errors, which fill `form.errors`.
 | `@validateFiles`          | `boolean`                                                       | `false`                                    | Send files in Precognition validations.                                                                                                                      |
 | `@withAllErrors`          | `boolean \| null`                                               | the `form.withAllErrors` default (`false`) | Keep every message per field, so each error is a list.                                                                                                       |
 
-It also takes the visit callbacks: `@onBefore`, `@onStart`, `@onProgress`, `@onSuccess`, `@onError`, `@onCancel`,
+It also takes the visit callbacks: `@onBefore`, `@onBeforeUpdate`, `@onStart`, `@onProgress`, `@onSuccess`, `@onError`, `@onCancel`,
 `@onFinish`, `@onHttpException`, `@onNetworkError`, `@onFlash` and `@onCancelToken`. They're called as for any visit, and
 returning `false` from `@onBefore` cancels it.
 

@@ -251,6 +251,7 @@ export default class Form extends Component<FormSignature> {
         : undefined,
       onCancelToken: args.onCancelToken ?? noop,
       onBefore: args.onBefore ?? noop,
+      onBeforeUpdate: args.onBeforeUpdate ?? noop,
       onStart: args.onStart ?? noop,
       onProgress: args.onProgress ?? noop,
       onFinish: args.onFinish ?? noop,

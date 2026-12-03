@@ -39,7 +39,7 @@ All named. Every one is optional.
 | `instant`                | `boolean`                                                                                     | `false`                                                                       | With an `href` pair that names a component, render that component right away.                                                       |
 | `pageProps`              | `Record<string, unknown> \| ((currentProps, sharedProps) => Record<string, unknown>) \| null` | `null`                                                                        | Props for the instantly rendered component until the server answers.                                                                |
 
-It also takes the visit callbacks, called with Inertia's arguments: `onBefore`, `onStart`, `onProgress`, `onSuccess`,
+It also takes the visit callbacks, called with Inertia's arguments: `onBefore`, `onBeforeUpdate`, `onStart`, `onProgress`, `onSuccess`,
 `onError`, `onCancel`, `onFinish`, `onHttpException`, `onNetworkError`, `onFlash`, `onCancelToken`, `onPrefetching`
 and `onPrefetched`. Returning `false` from `onBefore` cancels the visit.
 

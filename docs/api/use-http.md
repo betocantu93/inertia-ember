@@ -275,8 +275,8 @@ subscribe = () => this.signup.submit();
 
 ## Notes
 
-- `get`, `post`, `put`, `patch`, `delete`, `query` and `cancel` are bound to the form; `submit` isn't, so call it from
-  an action.
+- Every method is bound to the form, so a template can pass `this.form.submit` or `this.form.reset` on its own. As
+  handlers they ignore the event, and `submit` stops the browser's own submit.
 - Unlike `useForm`, `optimistic` changes the form's own fields, not the page's props.
 - `onSuccess` isn't awaited, and calling `defaults()` inside it keeps the automatic "sent data becomes the defaults"
   from running.

@@ -170,7 +170,7 @@ export default class NewPost extends Component {
 ### Track unsaved changes and reset
 
 `isDirty` compares the fields with the defaults. A successful request makes the sent data the new defaults, so the form
-is clean again afterwards. `reset` and `defaults` are methods, not bound functions, so call them from an action.
+is clean again afterwards. Every method is bound, so `{{on 'click' this.form.reset}}` works as is.
 
 ```gts
 import Component from '@glimmer/component';
@@ -269,7 +269,7 @@ The key has to be unique among the forms in history, so include the record's id 
 ### Update the page before the server answers
 
 `optimistic` changes the page's props right away, and Inertia rolls them back if the request fails. The callback gets
-a copy of the current props and returns the props to change. Pass it to `optimistic()` before sending, or as the
+a copy of the current props and the data being sent, and returns the props to change. Pass it to `optimistic()` before sending, or as the
 `optimistic` option.
 
 ```gts
@@ -378,12 +378,11 @@ A validation still waiting out its debounce is dropped when the form is sent, so
 
 - **Fields are properties**, as in the Vue adapter: `form.title`, not `form.data.title`. `set` stands in for React's
   `setData`, and `{{bind}}` for `v-model`.
-- **Bound methods:** `get`, `post`, `put`, `patch`, `delete`, `query`, `cancel`, `validate`, `touch`, `touched`,
-  `valid` and `invalid` are bound to the form, so a template can call or pass them directly:
-  `{{on 'click' this.form.cancel}}`, `(this.form.valid 'email')`. The others (`reset`, `submit`, `set`, `defaults`,
-  `clearErrors`, …) need an action that calls them on the form.
-- **`optimistic` gets the props only.** The exported `OptimisticCallback` type names a second `data` argument, but
-  `useForm` doesn't pass it; read the fields from the form. `<Form @optimistic>` does pass them.
+- **Every method is bound** to the form, so a template can call or pass any of them directly:
+  `{{on 'click' this.form.reset}}`, `(this.form.valid 'email')`. As handlers, `reset`, `clearErrors` and
+  `resetAndClearErrors` ignore the event (so every field resets), and `{{on 'submit' this.form.submit}}` stops the
+  browser's own submit and sends through Inertia.
+- **`optimistic` gets the props and the form's data**, `(props, data)`, as `<Form @optimistic>` does.
 - Defaults for every form, such as `recentlySuccessfulDuration` and `withAllErrors`, go in `createInertiaApp`'s
   `defaults: { form: { … } }`.
 

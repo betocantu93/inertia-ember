@@ -29,6 +29,7 @@ type Handler = (event: KeyboardEvent & MouseEvent) => void;
 
 const CALLBACKS: Record<string, string> = {
   onBefore: 'before',
+  onBeforeUpdate: 'beforeUpdate',
   onStart: 'start',
   onProgress: 'progress',
   onFinish: 'finish',
@@ -160,6 +161,7 @@ class InertiaModifier {
         return callback('onStart', 'visit')(visit);
       },
       onProgress: callback('onProgress', 'progress'),
+      onBeforeUpdate: callback('onBeforeUpdate', 'page'),
       onFinish: (visit: unknown) => {
         this.inFlightCount--;
         this.syncLoadingAttribute();

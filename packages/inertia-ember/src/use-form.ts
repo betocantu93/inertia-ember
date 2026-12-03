@@ -1,6 +1,7 @@
 import {
   type CancelToken,
   type Method,
+  type PageProps,
   type UrlMethodPair,
   type UseFormArguments,
   type UseFormSubmitArguments,
@@ -10,7 +11,7 @@ import {
   UseFormUtils,
 } from '@inertiajs/core';
 
-import { type FormData, FormState, type OptimisticCallback } from './form-state.ts';
+import { type FormData, FormState, type OptimisticCallback, submitArguments } from './form-state.ts';
 
 export type FormSubmitOptions<TForm = FormData> = Omit<UseFormSubmitOptions, 'optimistic'> & {
   optimistic?: OptimisticCallback<TForm>;
@@ -39,15 +40,18 @@ export class InertiaForm<TForm extends object = FormData> extends FormState<TFor
   submit(options?: FormSubmitOptions<TForm>): void;
   submit(method: Method, url: string, options?: FormSubmitOptions<TForm>): void;
   submit(action: UrlMethodPair, options?: FormSubmitOptions<TForm>): void;
+  /** As an `{{on 'submit'}}` handler: stops the browser's own submit and sends through Inertia. */
+  submit(event: Event): void;
   submit(...args: unknown[]): void {
     const { method, url, options } = UseFormUtils.parseSubmitArguments(
-      args as UseFormSubmitArguments,
+      submitArguments(args) as UseFormSubmitArguments,
       this.#endpoint(),
     ) as { method: Method; url: string; options: FormSubmitOptions<TForm> };
     this._defaultsCalledInOnSuccess = false;
     this._cancelPendingValidation();
 
     const data = this._transformed();
+    const optimistic = this._takeOptimistic(options.optimistic);
     const visit: VisitOptions = {
       ...options,
       onCancelToken: (token) => {
@@ -86,7 +90,8 @@ export class InertiaForm<TForm extends object = FormData> extends FormState<TFor
         this.#cancelToken = null;
         return options.onFinish?.(event);
       },
-      optimistic: this._takeOptimistic(options.optimistic) as VisitOptions['optimistic'],
+      // Inertia hands the callback the page's props only; the form's data is the second argument.
+      optimistic: optimistic ? (props: PageProps) => optimistic(props, data as TForm) as Partial<PageProps> : undefined,
     };
 
     if (method === 'delete') {

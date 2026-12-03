@@ -76,6 +76,15 @@ export const RESERVED = new Set([
 
 const isEvent = (value: unknown): value is Event => typeof Event !== 'undefined' && value instanceof Event;
 
+/** Drops the event an `{{on}}` handler adds, so `{{on 'click' form.reset}}` means `form.reset()`. */
+export const withoutEvents = <T>(args: T[]): T[] => args.filter((arg) => !isEvent(arg));
+
+/** `submit`'s arguments without an event, whose default (a full-page form post) it stops: `{{on 'submit' form.submit}}`. */
+export const submitArguments = (args: unknown[]): unknown[] => {
+  args.filter(isEvent).forEach((event) => event.preventDefault());
+  return withoutEvents(args);
+};
+
 /** The default shape of a form's data. */
 export type FormData = Record<string, FormDataConvertible>;
 /** A field of `TForm`: a key, or a dot path into nested objects and arrays (`address.city`, `tags.0`). */
@@ -160,8 +169,30 @@ export class FormState<
       }
     }
 
+    this.#bindMethods();
+
     if (precognitionEndpoint) {
       this.withPrecognition(precognitionEndpoint);
+    }
+  }
+
+  // Bound once, so a template can pass `form.reset` or `form.submit` on its own, as `{{on 'click' form.reset}}`.
+  #bindMethods(): void {
+    for (let proto = Object.getPrototypeOf(this); proto && proto !== Object.prototype;) {
+      for (const name of Object.getOwnPropertyNames(proto)) {
+        const { value } = Object.getOwnPropertyDescriptor(proto, name) ?? {};
+
+        if (
+          name !== 'constructor' &&
+          !name.startsWith('_') &&
+          typeof value === 'function' &&
+          !Object.hasOwn(this, name)
+        ) {
+          Object.defineProperty(this, name, { value: value.bind(this), configurable: true, writable: true });
+        }
+      }
+
+      proto = Object.getPrototypeOf(proto);
     }
   }
 
@@ -272,7 +303,11 @@ export class FormState<
   }
 
   /** Back to the defaults, all fields or the ones named. */
-  reset(...fields: FormField<TForm>[]): this {
+  reset(...fields: FormField<TForm>[]): this;
+  /** As an `{{on}}` handler: the event is ignored and every field resets. */
+  reset(event: Event): this;
+  reset(...args: Array<FormField<TForm> | Event>): this {
+    const fields = withoutEvents(args) as FormField<TForm>[];
     const source = cloneDeep(this.#isDataFunction ? this.#resolveData() : this._defaults);
 
     if (fields.length === 0) {
@@ -308,8 +343,10 @@ export class FormState<
     return this;
   }
 
-  clearErrors(...fields: FormField<TForm>[]): this {
-    const names = fields as string[];
+  clearErrors(...fields: FormField<TForm>[]): this;
+  clearErrors(event: Event): this;
+  clearErrors(...args: Array<FormField<TForm> | Event>): this {
+    const names = withoutEvents(args) as string[];
     this.errors = (
       names.length === 0
         ? {}
@@ -330,7 +367,10 @@ export class FormState<
     return this;
   }
 
-  resetAndClearErrors(...fields: FormField<TForm>[]): this {
+  resetAndClearErrors(...fields: FormField<TForm>[]): this;
+  resetAndClearErrors(event: Event): this;
+  resetAndClearErrors(...args: Array<FormField<TForm> | Event>): this {
+    const fields = withoutEvents(args) as FormField<TForm>[];
     this.reset(...fields);
     this.clearErrors(...fields);
     return this;

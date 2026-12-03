@@ -20,7 +20,7 @@ import {
 import { cloneDeep } from 'es-toolkit';
 import { toSimpleValidationErrors } from 'laravel-precognition';
 
-import { type FormData as Data, FormState } from './form-state.ts';
+import { type FormData as Data, FormState, submitArguments } from './form-state.ts';
 
 /** `useHttp`'s optimistic update: return the fields to change while the request runs. */
 export type HttpOptimisticCallback<TForm> = (currentData: TForm) => Partial<TForm> | void;
@@ -52,6 +52,7 @@ export class InertiaHttp<TForm extends object = Data, TResponse = unknown> exten
   submit(options?: HttpSubmitOptions<TResponse, TForm>): Promise<TResponse | undefined>;
   submit(method: Method, url: string, options?: HttpSubmitOptions<TResponse, TForm>): Promise<TResponse | undefined>;
   submit(action: UrlMethodPair, options?: HttpSubmitOptions<TResponse, TForm>): Promise<TResponse | undefined>;
+  submit(event: Event): Promise<TResponse | undefined>;
   submit(...args: unknown[]): Promise<TResponse | undefined> {
     const endpoint =
       this._precognitionEndpoint ??
@@ -61,7 +62,7 @@ export class InertiaHttp<TForm extends object = Data, TResponse = unknown> exten
         );
       });
     const { method, url, options } = UseFormUtils.parseSubmitArguments(
-      args as UseHttpSubmitArguments as never,
+      submitArguments(args) as UseHttpSubmitArguments as never,
       endpoint,
     ) as { method: Method; url: string; options: HttpSubmitOptions<TResponse, TForm> };
     return this.#send(method, url, options);
