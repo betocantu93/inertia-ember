@@ -1,0 +1,13 @@
+# Caddy gets and renews the HTTPS certificate for $DOMAIN by itself.
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Reverb's WebSocket endpoint. Its HTTP API (/apps/*) stays private: the app publishes over 127.0.0.1.
+	handle /app/* {
+		reverse_proxy app:8080
+	}
+
+	handle {
+		reverse_proxy app:8000
+	}
+}

@@ -80,6 +80,39 @@ cargo run -- migrate:fresh --seed -n && pnpm e2e
 `BROWSER=firefox pnpm e2e` or `BROWSER=webkit pnpm e2e` runs it in another engine. Set `APP_URL` if the server isn't on
 `http://127.0.0.1:8000`.
 
+## Deploying the demo
+
+`deploy/` runs the demo on one small machine with Docker: the Rust server, Reverb, the Node SSR server and Caddy, which
+gets the HTTPS certificate. Each push to `main` builds the image with `.github/workflows/demo-image.yml` and pushes it
+to `ghcr.io/betocantu93/inertia-ember-demo`. The SQLite database lives in a Docker volume.
+
+On Google Cloud's free tier (an e2-micro in `us-central1`, `us-west1` or `us-east1`), `deploy/gce-startup.sh` sets up
+the VM on every boot: swap, Docker, the latest image, and secrets it generates once on the VM's disk. With no domain, it
+serves at `https://<external-ip>.sslip.io`. From a checkout, in Cloud Shell:
+
+```bash
+gcloud compute firewall-rules create allow-web --allow=tcp:80,tcp:443,udp:443 --target-tags=web
+```
+
+```bash
+gcloud compute instances create inertia-ember --zone=us-central1-a --machine-type=e2-micro \
+  --image-family=ubuntu-2404-lts-amd64 --image-project=ubuntu-os-cloud \
+  --boot-disk-type=pd-standard --boot-disk-size=30GB --tags=web \
+  --metadata-from-file=startup-script=deploy/gce-startup.sh
+```
+
+While the image is private, add `--metadata=ghcr-token=...` with a GitHub token that can read packages, or make the
+package public on GitHub. `--metadata=domain=example.com` serves a domain that points at the VM instead. Resetting
+the VM deploys the latest image:
+
+```bash
+gcloud compute instances reset inertia-ember --zone=us-central1-a
+```
+
+The first boot takes a few minutes; `sudo journalctl -u google-startup-scripts` on the VM shows how it went. Any
+machine with Docker can run the same files: put `IMAGE`, `DOMAIN`, `APP_KEY` and `REVERB_APP_SECRET` in a `.env` next
+to `deploy/compose.yaml` and run `docker compose up -d`.
+
 ## Status
 
 This is a v0.1 that covers the same API as Inertia's React, Vue and Svelte adapters; the adapter's README lists where

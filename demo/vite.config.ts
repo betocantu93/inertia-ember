@@ -24,4 +24,6 @@ export default defineConfig(({ isSsrBuild }) => ({
   },
   // Laravel runs the SSR server from `bootstrap/ssr/app.js`.
   build: isSsrBuild ? { rollupOptions: { output: { entryFileNames: 'app.js' } } } : {},
+  // Bundle every dependency into the SSR build, so production runs `node bootstrap/ssr/app.js` without node_modules.
+  ...(isSsrBuild ? { ssr: { noExternal: true } } : {}),
 }));

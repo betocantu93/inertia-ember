@@ -1,0 +1,65 @@
+# The demo on one machine: the app, Reverb and the SSR server share one network namespace, so the app reaches the
+# SSR server at 127.0.0.1:13714 and Reverb at 127.0.0.1:8080, as it does locally. Caddy terminates HTTPS.
+# `.env` next to this file holds IMAGE, DOMAIN, APP_KEY and REVERB_APP_SECRET; deploy/gce-startup.sh writes it.
+name: inertia-ember
+
+x-app: &app
+  image: ${IMAGE:-ghcr.io/betocantu93/inertia-ember-demo:latest}
+  restart: unless-stopped
+  init: true
+  environment:
+    APP_NAME: Inertia Ember
+    APP_URL: https://${DOMAIN}
+    APP_KEY: ${APP_KEY}
+    # Only Caddy can reach the app: its ports aren't published.
+    TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+    # SQLite in the `storage` volume, as in .env.example.
+    DB_CONNECTION: sqlite
+    SESSION_DRIVER: database
+    SESSION_SECURE_COOKIE: 'true'
+    CACHE_STORE: database
+    QUEUE_CONNECTION: database
+    BROADCAST_CONNECTION: reverb
+    REVERB_APP_ID: inertia-ember
+    REVERB_APP_KEY: inertia-ember-demo
+    REVERB_APP_SECRET: ${REVERB_APP_SECRET}
+    REVERB_HOST: 127.0.0.1
+    REVERB_PORT: '8080'
+    REVERB_SCHEME: http
+
+services:
+  app:
+    <<: *app
+    volumes:
+      - storage:/app/storage
+
+  reverb:
+    <<: *app
+    command: ['inertia-ember-demo', 'reverb:start']
+    network_mode: service:app
+
+  ssr:
+    <<: *app
+    command: ['node', 'bootstrap/ssr/app.js']
+    network_mode: service:app
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  storage:
+  caddy_data:
+  caddy_config:

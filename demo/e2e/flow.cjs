@@ -193,9 +193,12 @@ const check = (name, ok, detail = '') => {
     await page.locator('[data-test-similar]').waitFor({ timeout: 5000 });
     check('similar ideas arrive', true);
     const firstVisit = await page.evaluate(async () => {
+      // A production build has an asset version; without it the server answers 409 to force a reload.
+      const { version } = JSON.parse(document.querySelector('script[data-page]').textContent);
       const response = await fetch('/ideas/1', {
         headers: {
           'X-Inertia': 'true',
+          'X-Inertia-Version': version ?? '',
           Accept: 'text/html, application/xhtml+xml',
         },
       });
