@@ -10,10 +10,12 @@
     "build": "vite build",
     "build:ssr": "vite build && vite build --ssr",
     "e2e": "node e2e/flow.cjs",
-    "setup": "cp -n .env.example .env; cargo run -q -- key:generate -n; cargo run -q -- migrate:fresh --seed -n"
+    "setup": "cp -n .env.example .env; cargo run -q -- key:generate -n; cargo run -q -- migrate:fresh --seed -n",
+    "typecheck": "ember-tsc -p tsconfig.json"
   },
   "dependencies": {
     "@glimmer/component": "^2.2.1",
+    "@inertiajs/core": "3.11.0",
     "@inertiajs/vite": "3.11.0",
     "@tailwindcss/vite": "^4.3.3",
     "ember-source": "~7.4.2",
@@ -24,9 +26,12 @@
     "vite": "^8.3.0"
   },
   "devDependencies": {
+    "@glint/ember-tsc": "1.14.4",
+    "@glint/template": "1.11.1",
     "concurrently": "^10.0.6",
     "laravel-vite-plugin": "^3.2.0",
     "nodemon": "3.1.11",
-    "playwright": "1.63.0"
+    "playwright": "1.63.0",
+    "typescript": "5.9.3"
   }
 }

@@ -51,14 +51,17 @@ marks the live ones, and `demo/src/http/middleware/precognition.rs` answers Prec
 
 ## Tests
 
-The adapter has its own unit tests (Vitest) and a type check:
+Everything is TypeScript: the adapter in `packages/inertia-ember/src` and the demo's pages in `demo/resources/js`
+(`.gts`, with the props the Rust handlers send typed in `types.ts`). `pnpm dev`, `pnpm build` and `pnpm e2e` build the
+adapter to `dist/` first. The adapter has its own unit tests (Vitest), and Glint checks both packages, templates
+included:
 
 ```bash
 pnpm test
 ```
 
 ```bash
-pnpm --filter inertia-ember typecheck
+pnpm typecheck
 ```
 
 `demo/e2e/flow.cjs` is a Playwright walk-through of everything in the table above, server rendering with JavaScript

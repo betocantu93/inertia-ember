@@ -5,9 +5,10 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "target": "es2022",
-    "lib": ["es2022", "dom"],
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "experimentalDecorators": true,
     "skipLibCheck": true,
     "types": ["ember-source/types"]
   },
-  "files": ["check.ts"]
+  "files": ["check.ts", "page.gts"]
 }

@@ -19,37 +19,38 @@
   },
   "exports": {
     ".": {
-      "types": "./types/index.d.ts",
-      "default": "./src/index.js"
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
     },
     "./echo": {
-      "types": "./types/echo.d.ts",
-      "default": "./src/echo.js"
+      "types": "./dist/src/echo.d.ts",
+      "default": "./dist/src/echo.js"
     },
     "./server": {
-      "types": "./types/server.d.ts",
-      "default": "./src/server.js"
+      "types": "./dist/src/server.d.ts",
+      "default": "./dist/src/server.js"
     },
     "./vite": {
-      "types": "./types/vite.d.ts",
-      "default": "./vite/index.js"
+      "types": "./dist/vite/index.d.ts",
+      "default": "./dist/vite/index.js"
     },
     "./package.json": "./package.json"
   },
   "files": [
-    "src",
-    "vite",
-    "types",
+    "dist",
     "README.md"
   ],
   "scripts": {
-    "lint": "node --check vite/index.js",
+    "build": "node scripts/build.mjs",
+    "prepare": "node scripts/build.mjs",
+    "lint": "ember-tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "typecheck": "tsc -p type-tests"
+    "typecheck": "ember-tsc --noEmit -p tsconfig.json && ember-tsc -p tests && ember-tsc -p type-tests"
   },
   "dependencies": {
     "@babel/core": "^7.28.5",
     "@babel/plugin-transform-typescript": "^7.28.5",
+    "@glint/template": "1.11.1",
     "@inertiajs/core": "3.11.0",
     "@simple-dom/document": "^1.4.0",
     "@simple-dom/serializer": "^1.4.0",
@@ -67,6 +68,9 @@
   },
   "devDependencies": {
     "@glimmer/component": "^2.2.1",
+    "@glint/ember-tsc": "1.14.4",
+    "@types/babel__core": "^7.20.5",
+    "@types/node": "^22.20.7",
     "ember-source": "~7.4.2",
     "typescript": "5.9.3",
     "vite": "^8.3.0",

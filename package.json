@@ -4,13 +4,14 @@
   "type": "module",
   "packageManager": "pnpm@10.28.0",
   "scripts": {
-    "dev": "pnpm --filter inertia-ember-demo dev",
-    "build": "pnpm --filter inertia-ember-demo build",
+    "dev": "pnpm --filter inertia-ember build && pnpm --filter inertia-ember-demo dev",
+    "build": "pnpm --filter inertia-ember build && pnpm --filter inertia-ember-demo build",
     "test": "pnpm --filter inertia-ember test",
-    "e2e": "pnpm --filter inertia-ember-demo e2e",
+    "e2e": "pnpm --filter inertia-ember build && pnpm --filter inertia-ember-demo e2e",
     "lint": "pnpm -r lint",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm --filter inertia-ember build && pnpm -r typecheck"
   },
   "devDependencies": {
     "prettier": "^3.6.2",

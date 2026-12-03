@@ -5,7 +5,8 @@ answers with a page name and props; Ember renders that page as a component. You 
 router, Ember Data or an API.
 
 It runs on Ember 7's `renderComponent`, so all it needs is `ember-source`, `@glimmer/component` and Vite. Pages are
-strict-mode `.gjs`/`.gts` files.
+strict-mode `.gts` (or `.gjs`) files. The package is written in TypeScript and ships its types, checked in templates
+by [Glint](https://typed-ember.gitbook.io/glint).
 
 ## Install
 
@@ -14,7 +15,7 @@ pnpm add inertia-ember ember-source @glimmer/component @inertiajs/vite
 ```
 
 ```js
-// vite.config.js
+// vite.config.ts
 import inertia from '@inertiajs/vite';
 import ember, { framework } from 'inertia-ember/vite';
 import { defineConfig } from 'vite';
@@ -22,15 +23,15 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   plugins: [
     ember(), // compiles .gjs/.gts and decorators, resolves @ember/* from ember-source
-    inertia({ frameworks: [framework] }), // finds ./pages/**/*.gjs for you, and wires up ssr.js (see SSR)
+    inertia({ frameworks: [framework] }), // finds ./pages/**/*.gts for you, and wires up ssr.ts (see SSR)
   ],
 });
 ```
 
-```js
-// app.js
+```ts
+// app.ts
 import { createInertiaApp } from 'inertia-ember';
-import AppLayout from './layouts/AppLayout.gjs';
+import AppLayout from './layouts/AppLayout.gts';
 
 createInertiaApp({
   layout: () => AppLayout, // for pages that don't name one
@@ -42,31 +43,32 @@ createInertiaApp({
 Without `@inertiajs/vite`, pass `resolve`:
 
 ```js
-const pages = import.meta.glob('./pages/**/*.gjs');
-createInertiaApp({ resolve: (name) => pages[`./pages/${name}.gjs`]() });
+const pages = import.meta.glob('./pages/**/*.gts');
+createInertiaApp({ resolve: (name) => pages[`./pages/${name}.gts`]!() });
 ```
 
 The server side is any Inertia v3 server: Laravel, Laravel Rust, Rails, Django, and so on. The page has to load
-`app.js` and have the usual `<div id="app" data-page="…">` (or the `<script data-page>` that v3 writes).
+`app.ts` and have the usual `<div id="app" data-page="…">` (or the `<script data-page>` that v3 writes).
 
 ## Pages and layouts
 
 A page gets its props as `@props`, since Glimmer can't spread arguments:
 
-```gjs
-// pages/Users/Show.gjs
-import { Link } from 'inertia-ember';
+```gts
+// pages/Users/Show.gts
+import type { TOC } from '@ember/component/template-only';
+import { Link, type PageSignature } from 'inertia-ember';
 
-<template>
+export default <template>
   <h1>{{@props.user.name}}</h1>
   <Link @href='/users'>Back</Link>
-</template>
+</template> satisfies TOC<PageSignature<{ user: User }>>;
 ```
 
 A layout gets `@props` too (the page's props, plus whatever `setLayoutProps` set) and yields the page. Layouts stay
 mounted while you move between pages that share them.
 
-```gjs
+```gts
 // The page picks its layout, or a list of nested ones:
 export const layout = AdminLayout;
 export const layout = [AppLayout, AdminLayout];
@@ -75,9 +77,46 @@ export const layout = (props) => (props.user.admin ? AdminLayout : AppLayout);
 
 `page` (or `usePage()`) is the current page, and it's tracked: `page.props.auth.user`, `page.url`, `page.flash`.
 
+## Types
+
+The same `InertiaConfig` the React, Vue and Svelte adapters read types the shared props, the flash data and the error
+values everywhere: `@props`, `page`, `usePage()`, `useForm` and `<Form>`.
+
+```ts
+// resources/js/types.ts
+declare module '@inertiajs/core' {
+  export interface InertiaConfig {
+    sharedPageProps: { auth: { user: User | null } };
+    flashDataType: { toast?: string };
+    errorValueType: string;
+  }
+}
+```
+
+`PageSignature<Props>` gives a page its `@props` (yours, the shared ones and `errors`), and Glint checks the template
+against it: `{{@props.idea.titel}}` is an error. `LayoutSignature` does the same for layouts.
+
+```gts
+interface Props {
+  idea: Idea;
+  similar?: Idea[]; // deferred
+}
+
+export default class Show extends Component<PageSignature<Props>> {
+  form = useForm({ title: this.args.props.idea.title }); // form.title: string, form.errors.title
+
+  <template>…</template>
+}
+```
+
+`useForm<T>` and `useHttp<T, Response>` are generic over their fields (dot paths included: `form.set('address.city',
+…)`), and `createForm<T>()` gives a `<Form>` whose block knows its field names. Every component and modifier exports
+its Glint signature (`LinkSignature`, `FormSignature`, `BindSignature`, …), and `head-key` is a known attribute.
+You need `@glint/ember-tsc` to check templates; `ember-tsc --noEmit` replaces `tsc`.
+
 ## Links
 
-```gjs
+```gts
 <Link @href="/posts" @prefetch={{true}}>Posts</Link>
 <Link @href="/posts/1" @method="delete" @onBefore={{this.confirm}}>Delete</Link>
 <Link @href="/posts" @only={{array "posts"}} @preserveState={{true}} @reset={{array "posts"}}>Refresh</Link>
@@ -97,7 +136,7 @@ To turn your own element into a link, use the `{{inertia}}` modifier, which take
 `useForm` gives you tracked fields, errors and state. `{{bind}}` connects an input to a field: text, number,
 checkbox (a boolean, or an array when there's a `value`), radio, select, multi-select and file.
 
-```gjs
+```gts
 import Component from '@glimmer/component';
 import { on } from '@ember/modifier';
 import { bind, useForm } from 'inertia-ember';
@@ -130,7 +169,7 @@ Passing a key first remembers the form in history, so it survives the back butto
 Pass a method and URL first and the form validates against the server's rules before it's sent (the server needs
 Precognition middleware on that route):
 
-```gjs
+```gts
 form = useForm('put', `/posts/${this.args.props.post.id}`, { title: '' }).setValidationTimeout(300);
 
 <template>
@@ -167,7 +206,7 @@ and resolves to `undefined`; any other failure rejects. It takes `onSuccess`, `o
 
 `<Form>` keeps no state of its own. It reads the fields from the DOM by `name`:
 
-```gjs
+```gts
 <Form @action="/posts" @method="post" @resetOnSuccess={{true}} as |form|>
   <input name="title" />
   {{#if form.errors.title}}<p>{{form.errors.title}}</p>{{/if}}
@@ -179,7 +218,7 @@ It yields `errors`, `hasErrors`, `processing`, `progress`, `wasSuccessful`, `rec
 `reset`, `defaults`, `clearErrors`, `resetAndClearErrors`, `setError`, `cancel`, `getData` and `getFormData`, plus
 Precognition against its own action: `validate`, `validating`, `touch`, `touched`, `valid`, `invalid` and `validator`:
 
-```gjs
+```gts
 <input name="email" {{on "change" (fn form.validate "email")}} />
 ```
 
@@ -190,7 +229,7 @@ for code that follows the Vue and Svelte adapters.
 
 ## Props that arrive later
 
-```gjs
+```gts
 <Deferred @data="permissions">
   <:default as |state|>…{{if state.reloading "Refreshing"}}</:default>
   <:fallback>Loading…</:fallback>
@@ -215,7 +254,7 @@ items. `@as` picks that element's tag on both `<InfiniteScroll>` and `<WhenVisib
 Content that only makes sense in the browser (a chart, anything that reads `window`) goes in `<WhenMounted>`; server
 rendering shows its fallback:
 
-```gjs
+```gts
 <WhenMounted>
   <:default><Chart @data={{@props.sales}} /></:default>
   <:fallback><Skeleton /></:fallback>
@@ -250,7 +289,7 @@ createInertiaApp({ live: echo(instance) });
 
 ## Head
 
-```gjs
+```gts
 <Head @title="{{@props.post.title}}">
   <meta name="description" content={{@props.post.excerpt}} head-key="description" />
 </Head>
@@ -280,8 +319,8 @@ Ember's strict resolver reads them, with no ember-cli or ember-resolver:
 import { createInertiaApp, createOwner } from 'inertia-ember';
 
 createInertiaApp({
-  // ./services/cart.js becomes `service:cart`, for `@service cart` in any page or layout.
-  owner: () => createOwner(import.meta.glob('./services/*.js', { eager: true })),
+  // ./services/cart.ts becomes `service:cart`, for `@service cart` in any page or layout.
+  owner: () => createOwner(import.meta.glob('./services/*.ts', { eager: true })),
 });
 ```
 
@@ -298,18 +337,18 @@ kept. Where the browser renders something different from the server (`<WhenMount
 that block.
 
 ```js
-// resources/js/ssr.js: the server-side twin of app.js
+// resources/js/ssr.ts: the server-side twin of app.ts
 import { createInertiaApp, createOwner } from 'inertia-ember';
-import AppLayout from './layouts/AppLayout.gjs';
+import AppLayout from './layouts/AppLayout.gts';
 
 createInertiaApp({
   layout: () => AppLayout,
-  owner: () => createOwner(import.meta.glob('./services/*.js', { eager: true })),
+  owner: () => createOwner(import.meta.glob('./services/*.ts', { eager: true })),
 });
 ```
 
 `@inertiajs/vite` wraps that call: in development Vite renders each first page load, and `vite build --ssr` builds the
-server you run with `node`. Name the input in `laravel-vite-plugin` (`ssr: 'resources/js/ssr.js'`); Laravel looks for
+server you run with `node`. Name the input in `laravel-vite-plugin` (`ssr: 'resources/js/ssr.ts'`); Laravel looks for
 the bundle at `bootstrap/ssr/app.js`, so the demo names its output file that way.
 
 While rendering on the server, modifiers don't run, `router` isn't started, polls and remembered state stay inert,
@@ -328,8 +367,8 @@ The public API is the same set, plus `createOwner` and the `{{bind}}` and `{{ine
   API.
 - **Hooks take an owner** (`usePoll(this, …)`), since Ember components have no hook lifecycle.
 - **Pages get `@props`**, because Glimmer can't spread arguments.
-- **Types are hand-written.** Component signatures follow Glint's format, and `useForm`/`useHttp` are generic over
-  their fields, but templates aren't type-checked the way a TSX or Vue SFC is.
+- **Templates are typed through Glint**, not the framework's compiler: `ember-tsc` checks `.gts` files the way `tsc`
+  checks TSX and `vue-tsc` checks SFCs.
 
 ## Tests
 
@@ -338,7 +377,11 @@ pnpm test        # Vitest: forms, useHttp, Precognition, server rendering and ow
 ```
 
 ```bash
-pnpm typecheck   # the declarations in types/ against type-tests/check.ts
+pnpm build       # dist/: JavaScript through Babel (templates stay `precompileTemplate` for your build), types from Glint
+```
+
+```bash
+pnpm typecheck   # the sources, the tests, and type-tests/ against the built types (a .ts file and a .gts template)
 ```
 
 The demo in this repository runs an end-to-end walk-through in Chromium, Firefox and WebKit.

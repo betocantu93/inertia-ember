@@ -1,0 +1,235 @@
+import { renderComponent } from '@ember/renderer';
+import { isSerializationFirstNode, rehydrationBuilder } from '@glimmer/runtime';
+import {
+  type HeadManagerTitleCallback,
+  type HttpClient,
+  type HttpClientOptions,
+  type InertiaAppSSRResponse,
+  type LiveOption,
+  type Page,
+  type ProgressOptions,
+  type ServerHeadOption,
+  buildSSRBody,
+  configureLive,
+  createHeadManager,
+  exposeInterceptors,
+  getInitialPageFromDOM,
+  http as httpModule,
+  resolveServerHead,
+  router,
+  setupProgress,
+} from '@inertiajs/core';
+
+import { type Rendered, renderWith } from './-private/renderer.ts';
+import App, { type DefaultLayout, type InertiaAppSignature, type ResolvedPage } from './components/app.gts';
+import { config } from './config.ts';
+import { setHeadManager } from './head-manager.ts';
+import { page as currentPage } from './page.ts';
+import type { renderToString } from './server.ts';
+
+/** An owner for `@service`, such as one `createOwner` builds. */
+export type AppOwner = object & { destroy?(): unknown };
+
+export interface CreateInertiaAppOptions {
+  /** The root element's id (`app`). */
+  id?: string;
+  /** Loads a page. `@inertiajs/vite` with `framework` from `inertia-ember/vite` writes it from `./pages`. */
+  resolve?: (name: string, page: Page) => ResolvedPage | Promise<ResolvedPage>;
+  /** The default layout, or layouts, for pages that set none. */
+  layout?: DefaultLayout;
+  /** Formats every page title. */
+  title?: HeadManagerTitleCallback;
+  /** NProgress-style bar options, or `false` to turn it off. */
+  progress?: ProgressOptions | false;
+  /** Inertia config defaults (form, prefetch, visit options). */
+  defaults?: Parameters<typeof config.replace>[0];
+  /** The initial page, when it is not in the DOM. */
+  page?: Page;
+  /**
+   * An owner for services and `@service` injections, such as
+   * `() => createOwner(import.meta.glob('./services/*.ts', { eager: true }))`. On the server a function is called
+   * for every page, so no state leaks from one visitor to the next.
+   */
+  owner?: AppOwner | (() => AppOwner | Promise<AppOwner>);
+  /** Keep the head tags the server sent (`<title>` from Laravel's `head::merge`). */
+  serverHead?: ServerHeadOption;
+  nonce?: string;
+  /** A replacement HTTP client for Inertia's requests, or options for the default one. */
+  http?: HttpClient | HttpClientOptions;
+  /** Live props transport, such as `echo(instance)` from `inertia-ember/echo`. */
+  live?: LiveOption;
+  /** Development-only integrations. Defaults to `import.meta.env.DEV`. */
+  dev?: boolean;
+}
+
+/** What `createInertiaApp` resolves to on the server: renders one page, given `renderToString`. */
+export type PageRenderer = (page: Page, render: typeof renderToString) => Promise<InertiaAppSSRResponse>;
+
+type AppArgs = InertiaAppSignature['Args'];
+
+// Server-rendered by inertia-ember/server: attach to that markup instead of building it again. Where the browser
+// renders something else (such as <WhenMounted>), Glimmer replaces just that part.
+function hydrate(element: HTMLElement, owner: AppOwner | undefined, args: AppArgs): Rendered | null {
+  if (!element.hasAttribute('data-server-rendered') || !hasRehydrationMarkers(element)) {
+    return null;
+  }
+
+  element.removeAttribute('data-server-rendered');
+
+  try {
+    return renderWith(rehydrationBuilder, App, {
+      into: element,
+      owner,
+      args: args as unknown as Record<string, unknown>,
+      document,
+      env: { isInteractive: true, hasDOM: true },
+    });
+  } catch (error) {
+    // Rehydration goes through private Ember API; if a release changes it, render from scratch instead.
+    console.warn('[inertia-ember] Could not attach to the server-rendered page, rendering it again.', error);
+    return null;
+  }
+}
+
+function render(element: HTMLElement, owner: AppOwner | undefined, args: AppArgs): Rendered {
+  element.replaceChildren();
+  element.removeAttribute('data-server-rendered');
+
+  return renderComponent(App, { into: element, owner: owner as never, args });
+}
+
+function hasRehydrationMarkers(element: HTMLElement): boolean {
+  for (let node = element.firstChild; node; node = node.nextSibling) {
+    if (node.nodeType === Node.COMMENT_NODE) {
+      return isSerializationFirstNode(node as never);
+    }
+
+    if (node.nodeType !== Node.TEXT_NODE || node.nodeValue?.trim() !== '') {
+      return false;
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Boot an Inertia app with Ember components as pages. In the browser it renders (or hydrates) the app.
+ *
+ * On the server (no `window`) and without a `page`, it returns `render(page, renderToString)` for
+ * `inertia-ember/server`; `@inertiajs/vite` writes that wrapper around your `ssr.ts` for you.
+ */
+export default async function createInertiaApp({
+  id = 'app',
+  resolve,
+  page,
+  layout,
+  title,
+  progress = {},
+  defaults = {},
+  nonce,
+  http,
+  live,
+  serverHead,
+  owner,
+  dev = Boolean((import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV),
+}: CreateInertiaAppOptions = {}): Promise<Rendered | PageRenderer> {
+  if (!resolve) {
+    throw new Error(
+      '[inertia-ember] createInertiaApp() needs `resolve`. Add `framework` from "inertia-ember/vite" to the `frameworks` option of @inertiajs/vite, or pass `resolve: (name) => import.meta.glob("./pages/**/*.gts")[`./pages/${name}.gts`]()`.',
+    );
+  }
+
+  config.replace(defaults);
+
+  const resolveComponent = (name: string, page?: Page) => Promise.resolve(resolve(name, page as Page));
+
+  if (typeof window === 'undefined') {
+    if (page) {
+      throw new Error('[inertia-ember] On the server, call the function createInertiaApp() returns with each page.');
+    }
+
+    return async (page, renderToString) => {
+      const initialComponent = await resolveComponent(page.component, page);
+      const pageOwner = typeof owner === 'function' ? await owner() : owner;
+      let head: string[] = [];
+      const headManager = createHeadManager(
+        true,
+        (value) => (title ? title(value, page) : value),
+        (elements) => (head = elements),
+        resolveServerHead(page, serverHead),
+      );
+
+      let rendered: ReturnType<typeof renderToString>;
+
+      try {
+        rendered = renderToString(App, {
+          owner: pageOwner,
+          args: { initialPage: page, initialComponent, resolveComponent, defaultLayout: layout },
+        });
+      } finally {
+        if (pageOwner !== owner) {
+          pageOwner?.destroy?.();
+        }
+      }
+
+      const { body, heads } = rendered;
+
+      heads.forEach((tags) => headManager.createProvider().update(tags));
+
+      return { head, body: buildSSRBody(id, page, body) };
+    };
+  }
+
+  if (nonce) {
+    config.set('nonce', nonce);
+  }
+
+  if (http) {
+    httpModule.setClient(http);
+  }
+
+  if (live) {
+    configureLive(live);
+  }
+
+  if (dev) {
+    exposeInterceptors();
+  }
+
+  const initialPage = page || getInitialPageFromDOM<Page>(id);
+
+  if (!initialPage) {
+    throw new Error(`[inertia-ember] No page data for the element with id "${id}".`);
+  }
+
+  const [initialComponent, appOwner] = await Promise.all([
+    resolveComponent(initialPage.component, initialPage),
+    typeof owner === 'function' ? owner() : owner,
+    router.decryptHistory().catch(() => {}),
+  ]);
+
+  setHeadManager(
+    createHeadManager(
+      false,
+      (value) => (title ? title(value, currentPage) : value),
+      () => {},
+      resolveServerHead(initialPage, serverHead),
+    ),
+    serverHead,
+  );
+
+  const element = document.getElementById(id);
+
+  if (!element) {
+    throw new Error(`[inertia-ember] No element with id "${id}" to render the app into.`);
+  }
+
+  const args: AppArgs = { initialPage, initialComponent, resolveComponent, defaultLayout: layout };
+  const result = hydrate(element, appOwner, args) ?? render(element, appOwner, args);
+
+  if (progress) {
+    setupProgress(progress);
+  }
+
+  return result;
+}
