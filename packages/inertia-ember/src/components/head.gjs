@@ -1,6 +1,7 @@
 import Component from '@glimmer/component';
 import { registerDestructor } from '@ember/destroyable';
 
+import { isServerRendering } from '../-private/environment.js';
 import { defineModifier } from '../-private/modifier.js';
 import { getHeadManager } from '../head-manager.js';
 
@@ -55,11 +56,12 @@ const collect = defineModifier(Collect);
  * Tags with the same `head-key` replace each other, so a page can override what a layout set.
  */
 export default class Head extends Component {
-  provider = getHeadManager().createProvider();
+  // On the server the tags are read from the rendered markup instead (see inertia-ember/server).
+  provider = isServerRendering() ? null : getHeadManager().createProvider();
 
   constructor(owner, args) {
     super(owner, args);
-    registerDestructor(this, () => this.provider.disconnect());
+    registerDestructor(this, () => this.provider?.disconnect());
   }
 
   receive = (elements, title) => {
@@ -69,6 +71,6 @@ export default class Head extends Component {
   };
 
   <template>
-    <inertia-head hidden {{collect this.receive @title}}>{{yield}}</inertia-head>
+    <inertia-head hidden data-title={{@title}} {{collect this.receive @title}}>{{yield}}</inertia-head>
   </template>
 }

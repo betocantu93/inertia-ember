@@ -1,6 +1,6 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { hash } from '@ember/helper';
+import { element, hash } from '@ember/helper';
 import { router } from '@inertiajs/core';
 import { get } from 'es-toolkit/compat';
 
@@ -84,7 +84,9 @@ export default class WhenVisible extends Component {
 
   <template>
     {{#if this.watching}}
-      <div data-inertia-when-visible {{observe this.load @buffer}}></div>
+      {{#let (element (if @as @as 'div')) as |Tag|}}
+        <Tag data-inertia-when-visible {{observe this.load @buffer}} />
+      {{/let}}
     {{/if}}
 
     {{#if this.loaded}}

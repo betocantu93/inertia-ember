@@ -1,4 +1,60 @@
-import { Link } from 'inertia-ember';
+import Component from '@glimmer/component';
+import { on } from '@ember/modifier';
+import { bind, Link, useHttp } from 'inertia-ember';
+
+import { buttonClass, FieldError, inputClass } from '../components/ui.gjs';
+
+// Kept in a string so formatters leave its line breaks alone.
+const SAMPLE = `<template>
+  <h1>{{@props.idea.title}}</h1>
+
+  <Deferred @data="similar">
+    <:default>…</:default>
+    <:fallback><Skeleton /></:fallback>
+  </Deferred>
+
+  <Link @href={{this.voteUrl}} @method="post" @preserveScroll={{true}}>
+    Vote
+  </Link>
+</template>`;
+
+// useHttp posts JSON to an API route: no visit, the page stays, and a 422 fills form.errors.
+class Subscribe extends Component {
+  form = useHttp({ email: '' });
+
+  submit = async (event) => {
+    event.preventDefault();
+    const result = await this.form.post('/api/subscribers');
+
+    // A success makes the sent value the new default, so clear the field by hand.
+    if (result) {
+      this.form.email = '';
+    }
+  };
+
+  <template>
+    <form
+      class='mt-10 flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200 sm:flex-row sm:items-start'
+      novalidate
+      data-test-subscribe
+      {{on 'submit' this.submit}}
+    >
+      <div class='flex-1'>
+        <label class='mb-1 block text-sm font-medium' for='email'>Weekly digest of new ideas</label>
+        <input id='email' type='email' class={{inputClass}} placeholder='you@example.com' {{bind this.form 'email'}} />
+        <FieldError @field='email' @message={{this.form.errors.email}} />
+        {{#if this.form.recentlySuccessful}}
+          <p class='mt-1 text-sm text-emerald-700' data-test-subscribed>{{this.form.response.message}}
+            {{this.form.response.subscribers}}
+            on the list.</p>
+        {{/if}}
+      </div>
+      <button type='submit' class='{{buttonClass}} sm:mt-6' disabled={{this.form.processing}}>
+        {{if this.form.processing 'Subscribing…' 'Subscribe'}}
+      </button>
+    </form>
+  </template>
+}
 
 const FEATURES = [
   {
@@ -16,8 +72,8 @@ const FEATURES = [
   {
     title: 'Forms and validation',
     href: '/ideas/new',
-    body: 'Submit an empty form to see Laravel Rust’s errors land on each field. A good one redirects with a toast.',
-    uses: ['<Form>', 'useForm', '{{bind}}', 'flash'],
+    body: 'Each field is checked against Laravel Rust’s rules as you leave it, and similar titles show up as you type. A good idea redirects with a toast.',
+    uses: ['<Form>', 'useForm', '{{bind}}', 'Precognition', 'useHttp', 'flash'],
   },
   {
     title: 'Polling',
@@ -63,11 +119,7 @@ const FEATURES = [
       <figcaption class='border-b border-white/10 px-4 py-2 font-mono text-xs text-stone-400'>
         resources/js/pages/Ideas/Show.gjs
       </figcaption>
-      <pre class='overflow-x-auto p-4 font-mono text-[13px] leading-relaxed'><code>&lt;template&gt;
-          &lt;h1&gt;&#123;&#123;@props.idea.title&#125;&#125;&lt;/h1&gt; &lt;Deferred @data="similar"&gt;
-          &lt;:default&gt;…&lt;/:default&gt; &lt;:fallback&gt;&lt;Skeleton /&gt;&lt;/:fallback&gt; &lt;/Deferred&gt;
-          &lt;Link @href=&#123;&#123;this.voteUrl&#125;&#125; @method="post"
-          @preserveScroll=&#123;&#123;true&#125;&#125;&gt; Vote &lt;/Link&gt; &lt;/template&gt;</code></pre>
+      <pre class='overflow-x-auto p-4 font-mono text-[13px] leading-relaxed'><code>{{SAMPLE}}</code></pre>
     </figure>
   </section>
 
@@ -94,6 +146,8 @@ const FEATURES = [
       {{/each}}
     </div>
   </section>
+
+  <Subscribe />
 
   <p class='mt-10 text-sm text-stone-500'>
     {{@props.ideas}}

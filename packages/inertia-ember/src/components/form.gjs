@@ -9,11 +9,32 @@ import {
   mergeDataIntoQueryString,
   resetFormFields,
   resolveUrlMethodPairComponent,
+  UseFormUtils,
 } from '@inertiajs/core';
 import { isEqual } from 'es-toolkit';
 
 import { defineModifier } from '../-private/modifier.js';
+import { config } from '../config.js';
 import useForm from '../use-form.js';
+
+const contexts = new WeakMap();
+
+/**
+ * The `<Form>` around an element, for components inside a form that weren't handed its block params:
+ * `useFormContext(element)?.errors.email`. Returns undefined outside a `<Form>`.
+ */
+/**
+ * The `<Form>` component, for parity with the Vue and Svelte adapters, where `createForm<T>()` gives a typed
+ * `<Form>`. Templates in Ember aren't typed by a generic, so it returns the same component.
+ */
+export function createForm() {
+  return Form;
+}
+
+export function useFormContext(element) {
+  const form = element?.closest?.('form');
+  return form ? contexts.get(form) : undefined;
+}
 
 const noop = () => undefined;
 
@@ -45,11 +66,20 @@ const register = defineModifier(Register);
  * `@transform`, `@options`, `@resetOnSuccess`, `@resetOnError` (true or field names),
  * `@setDefaultsOnSuccess`, `@disableWhileProcessing`, `@cancelOnUnmount`, `@invalidateCacheTags`,
  * `@optimistic`, and the visit callbacks (`@onSuccess`, `@onError`, …).
+ *
+ * Precognition is always on: `form.validate "email"` checks one field against the server's rules (wire it with
+ * `{{on "change" (fn form.validate "email")}}`), and `form.valid`, `form.invalid`, `form.touched` and
+ * `form.validating` report back. `@validationTimeout` (1500ms), `@validateFiles` and `@withAllErrors` tune it.
  */
 export default class Form extends Component {
   @tracked isDirty = false;
 
-  form = useForm({});
+  form = useForm({})
+    .withPrecognition(
+      () => this.method,
+      () => this.urlAndData()[0],
+    )
+    .transform(() => (this.args.transform ?? ((value) => value))(this.urlAndData()[1]));
   element = null;
   defaultData = new FormData();
 
@@ -84,6 +114,19 @@ export default class Form extends Component {
     this.element = element;
     // The form's own fields live in the DOM; `isDirty` compares against this snapshot.
     this.defaultData = this.getFormData();
+    contexts.set(element, this.api);
+
+    this.form.setValidationTimeout(this.args.validationTimeout ?? 1500);
+
+    if (this.args.validateFiles) {
+      this.form.validateFiles();
+    } else {
+      this.form.withoutFileValidation();
+    }
+
+    if (this.args.withAllErrors ?? config.get('form.withAllErrors')) {
+      this.form.withAllErrors();
+    }
 
     const update = (event) => this.updateDirtyState(event);
     const events = ['input', 'change', 'reset'];
@@ -91,6 +134,8 @@ export default class Form extends Component {
 
     return () => {
       events.forEach((name) => element.removeEventListener(name, update));
+      contexts.delete(element);
+      this.form._cancelPendingValidation();
 
       if (this.args.cancelOnUnmount) {
         this.form.cancel();
@@ -109,7 +154,6 @@ export default class Form extends Component {
   submit = (submitter) => {
     const [url, data] = this.urlAndData(submitter);
     const args = this.args;
-    const transform = args.transform ?? ((value) => value);
 
     if (submitter?.getAttribute?.('formtarget') === '_blank' && this.method === 'get') {
       window.open(url, '_blank');
@@ -163,8 +207,9 @@ export default class Form extends Component {
       ...(args.options ?? {}),
     };
 
-    this.form.transform(() => transform(data)).submit(this.method, url, options);
-    this.form.transform((value) => value);
+    // The submitter's name and value are part of this submit only.
+    this.form.transform(() => (args.transform ?? ((value) => value))(data)).submit(this.method, url, options);
+    this.form.transform(() => (this.args.transform ?? ((value) => value))(this.urlAndData()[1]));
   };
 
   handleSubmit = (event) => {
@@ -200,6 +245,64 @@ export default class Form extends Component {
 
   cancel = () => this.form.cancel();
 
+  validate = (field, validationConfig) => {
+    // `(fn form.validate "email")` on an event passes the event along; it isn't a config.
+    const config = validationConfig instanceof Event ? undefined : validationConfig;
+    return this.form.validate(...UseFormUtils.mergeHeadersForValidation(field, config, this.args.headers ?? {}));
+  };
+
+  touch = (field, ...fields) => this.form.touch(field, ...fields);
+
+  validator = () => this.form.validator();
+
+  /** What the block gets, and what `useFormContext` returns. Getters, so it stays current. */
+  get api() {
+    const self = this;
+    const form = this.form;
+
+    return {
+      get errors() {
+        return form.errors;
+      },
+      get hasErrors() {
+        return form.hasErrors;
+      },
+      get processing() {
+        return form.processing;
+      },
+      get progress() {
+        return form.progress;
+      },
+      get wasSuccessful() {
+        return form.wasSuccessful;
+      },
+      get recentlySuccessful() {
+        return form.recentlySuccessful;
+      },
+      get isDirty() {
+        return self.isDirty;
+      },
+      get validating() {
+        return form.validating;
+      },
+      submit: this.submit,
+      reset: this.reset,
+      defaults: this.defaults,
+      clearErrors: this.clearErrors,
+      resetAndClearErrors: this.resetAndClearErrors,
+      setError: this.setError,
+      cancel: this.cancel,
+      getData: this.getData,
+      getFormData: this.getFormData,
+      validate: this.validate,
+      touch: this.touch,
+      valid: form.valid,
+      invalid: form.invalid,
+      touched: form.touched,
+      validator: this.validator,
+    };
+  }
+
   <template>
     <form
       action={{this.action}}
@@ -228,6 +331,13 @@ export default class Form extends Component {
           cancel=this.cancel
           getData=this.getData
           getFormData=this.getFormData
+          validating=this.form.validating
+          validate=this.validate
+          touch=this.touch
+          valid=this.form.valid
+          invalid=this.form.invalid
+          touched=this.form.touched
+          validator=this.validator
         )
       }}
     </form>

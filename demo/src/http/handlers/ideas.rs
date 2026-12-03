@@ -1,3 +1,5 @@
+use laravel::axum::http::HeaderMap;
+use laravel::broadcast::{self, Channel};
 use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
@@ -5,6 +7,8 @@ use laravel::prelude::*;
 use laravel::task;
 use serde::Serialize;
 
+use crate::events::IdeaVoted;
+use crate::http::middleware::precognition;
 use crate::models::{CATEGORIES, Comment, Idea};
 
 #[laravel::query]
@@ -53,6 +57,7 @@ pub async fn index(Query(filters): Query<Filters>) -> Page {
 
 /// `similar` is deferred: the page renders first and asks for it right after. `comments` is optional:
 /// only sent when the page scrolls down to them. Both wait a little so the loading states show.
+/// `idea` is live: when someone else votes, every open copy of the page reloads it.
 pub async fn show(idea: Idea) -> laravel::Result<Page> {
     head::merge(Head::new().title(&idea.title));
 
@@ -63,7 +68,8 @@ pub async fn show(idea: Idea) -> laravel::Result<Page> {
     Ok(inertia::render(
         "Ideas/Show",
         props! {
-            idea,
+            idea => inertia::lazy(async move || Idea::find(idea_id).await)
+                .live(inertia::on_channel::<IdeaVoted>(Channel::public(format!("ideas.{idea_id}"))?)),
             commentsCount => comments_count,
             similar => inertia::defer(async move || {
                 task::sleep(1200.milliseconds()).await;
@@ -94,11 +100,16 @@ pub async fn create() -> Page {
     inertia::render("Ideas/Create", props! { categories => CATEGORIES })
 }
 
-pub async fn store(Valid(input): Valid<IdeaInput>) -> laravel::Result<Redirect> {
+/// With `Precognition: true` the input is only validated; nothing is saved.
+pub async fn store(headers: HeaderMap, Valid(input): Valid<IdeaInput>) -> laravel::Result<Response> {
+    if precognition::requested(&headers) {
+        return Ok(precognition::passed());
+    }
+
     let idea = create!(Idea { ..input }).await?;
     inertia::flash("toast", "Idea published.")?;
 
-    Ok(redirect!(show, &idea))
+    Ok(Response::new(redirect!(show, &idea)))
 }
 
 pub async fn edit(idea: Idea) -> Page {
@@ -107,11 +118,15 @@ pub async fn edit(idea: Idea) -> Page {
     inertia::render("Ideas/Edit", props! { idea, categories => CATEGORIES })
 }
 
-pub async fn update(mut idea: Idea, Valid(input): Valid<IdeaInput>) -> laravel::Result<Redirect> {
+pub async fn update(mut idea: Idea, headers: HeaderMap, Valid(input): Valid<IdeaInput>) -> laravel::Result<Response> {
+    if precognition::requested(&headers) {
+        return Ok(precognition::passed());
+    }
+
     update!(idea { ..input }).await?;
     inertia::flash("toast", "Changes saved.")?;
 
-    Ok(redirect!(show, &idea))
+    Ok(Response::new(redirect!(show, &idea)))
 }
 
 pub async fn destroy(idea: Idea) -> laravel::Result<Redirect> {
@@ -123,6 +138,8 @@ pub async fn destroy(idea: Idea) -> laravel::Result<Redirect> {
 
 pub async fn vote(mut idea: Idea) -> laravel::Result<Redirect> {
     update!(idea { votes += 1 }).await?;
+    // The tab that voted already reloads `idea`; tell the others.
+    broadcast::event(IdeaVoted { idea_id: idea.id }).to_others().await?;
 
     Ok(Redirect::back())
 }

@@ -2,6 +2,9 @@ import Component from '@glimmer/component';
 import type {
   Errors,
   FormDataConvertible,
+  HttpClient,
+  HttpResponse,
+  LiveOption,
   Method,
   Page,
   PageProps,
@@ -9,10 +12,13 @@ import type {
   Progress,
   VisitOptions,
 } from '@inertiajs/core';
+import type { Validator } from 'laravel-precognition';
 
 export { http, progress, router, socketId } from '@inertiajs/core';
 
 type Owner = object;
+/** An Ember owner, such as the one `createOwner` builds. */
+type EmberOwner = object & { lookup(fullName: string): unknown; destroy(): void };
 type Data = Record<string, FormDataConvertible>;
 type UrlMethodPair = { url: string; method: Method };
 type PrefetchMode = 'hover' | 'click' | 'mount';
@@ -36,12 +42,28 @@ export interface CreateInertiaAppOptions {
       };
   defaults?: Record<string, unknown>;
   page?: Page;
-  owner?: Owner;
+  /**
+   * An owner for services and `@service`. A function is called once in the browser and once per page on the
+   * server, so no state leaks from one visitor to the next.
+   */
+  owner?: Owner | (() => Owner | Promise<Owner>);
   serverHead?: boolean;
   nonce?: string;
+  /** A replacement HTTP client for Inertia's requests. */
+  http?: HttpClient;
+  /** Live props transport, such as `echo(instance)` from `inertia-ember/echo`. */
+  live?: LiveOption;
+  dev?: boolean;
 }
 
-export function createInertiaApp(options?: CreateInertiaAppOptions): Promise<void>;
+/** In the browser it renders the app; on the server (no `window`) it resolves to the page renderer. */
+export function createInertiaApp(options?: CreateInertiaAppOptions): Promise<unknown>;
+
+/**
+ * An owner with the services in `modules`, read the way Ember's strict resolver reads them:
+ * `createOwner(import.meta.glob('./services/*.js', { eager: true }))`.
+ */
+export function createOwner(modules?: Record<string, unknown>): Promise<EmberOwner>;
 
 /** The current page, tracked: `page.props`, `page.url`, `page.component`, `page.flash`. */
 export const page: Readonly<Page<PageProps>>;
@@ -88,9 +110,21 @@ export function useProp<T = unknown>(
 
 // Forms
 type FormOptions = Omit<VisitOptions, 'data'>;
+type Field<TForm> = Extract<keyof TForm, string> | (string & {});
 
-export class InertiaForm<TForm extends Data = Data> {
-  errors: Partial<Record<keyof TForm | string, string>>;
+interface ValidationConfig {
+  only?: string[];
+  onBeforeValidation?: (...args: unknown[]) => boolean | void;
+  onSuccess?: (response: unknown) => void;
+  onValidationError?: (response: unknown) => void;
+  onPrecognitionSuccess?: (response: unknown) => void;
+  onException?: (error: unknown) => void;
+  onFinish?: () => void;
+}
+
+/** What `useForm` and `useHttp` share: fields, errors, dirty state, defaults and Precognition. */
+declare class FormState<TForm extends Data = Data> {
+  errors: Partial<Record<Field<TForm>, string>>;
   processing: boolean;
   progress: Progress | null;
   wasSuccessful: boolean;
@@ -111,6 +145,30 @@ export class InertiaForm<TForm extends Data = Data> {
   resetAndClearErrors(...fields: (keyof TForm)[]): this;
   dontRemember(...fields: (keyof TForm)[]): this;
   optimistic(callback: (props: PageProps, data: TForm) => Partial<PageProps> | void): this;
+
+  // Precognition: validate against the server's rules before sending.
+  validating: boolean;
+  withPrecognition(method: Method, url: string): this;
+  withPrecognition(action: UrlMethodPair | (() => UrlMethodPair)): this;
+  /** Validate a field, or the touched ones. An event passed by `{{on}}` is ignored. */
+  validate(field?: Field<TForm> | ValidationConfig, config?: ValidationConfig | Event): this;
+  touch(field: Field<TForm> | Field<TForm>[], ...fields: Field<TForm>[]): this;
+  touched(field?: Field<TForm>): boolean;
+  valid(field: Field<TForm>): boolean;
+  invalid(field: Field<TForm>): boolean;
+  validator(): Validator | null;
+  validateFiles(): this;
+  withoutFileValidation(): this;
+  setValidationTimeout(duration: number): this;
+  /** Keep every message per field: `errors.email` becomes a list. */
+  withAllErrors(): this;
+  setErrors(errors: Errors): this;
+  forgetError(field: Field<TForm> | Event): this;
+}
+
+export class InertiaForm<TForm extends Data = Data> extends FormState<TForm> {
+  /** Without arguments, sends to the Precognition endpoint. */
+  submit(options?: FormOptions): void;
   submit(method: Method, url: string, options?: FormOptions): void;
   submit(action: UrlMethodPair, options?: FormOptions): void;
   get(url: string, options?: FormOptions): void;
@@ -127,6 +185,58 @@ export function useForm<TForm extends Data>(
   rememberKey: string,
   data: TForm | (() => TForm),
 ): InertiaForm<TForm> & TForm;
+/** With Precognition: `form.validate('email')` checks it on the server, `form.submit()` sends it there. */
+export function useForm<TForm extends Data>(
+  method: Method | (() => Method),
+  url: string | (() => string),
+  data: TForm | (() => TForm),
+): InertiaForm<TForm> & TForm;
+
+interface HttpOptions<TResponse> {
+  headers?: Record<string, string>;
+  optimistic?: (data: Data) => Data | void;
+  onBefore?: () => boolean | void;
+  onStart?: () => void;
+  onProgress?: (progress: Progress) => void;
+  onSuccess?: (data: TResponse, response: HttpResponse) => void;
+  onError?: (errors: Errors) => void;
+  onHttpException?: (response: HttpResponse) => void;
+  onNetworkError?: (error: Error) => void;
+  onCancel?: () => void;
+  onCancelToken?: (token: { cancel(): void }) => void;
+  onFinish?: () => void;
+}
+
+/**
+ * Form state for JSON endpoints: the request is plain HTTP, so the page stays. Resolves to the response body,
+ * or `undefined` after a 422 (which fills `errors`). Other failures reject.
+ */
+export class InertiaHttp<TForm extends Data = Data, TResponse = unknown> extends FormState<TForm> {
+  response: TResponse | null;
+  submit(options?: HttpOptions<TResponse>): Promise<TResponse | undefined>;
+  submit(method: Method, url: string, options?: HttpOptions<TResponse>): Promise<TResponse | undefined>;
+  submit(action: UrlMethodPair, options?: HttpOptions<TResponse>): Promise<TResponse | undefined>;
+  get(url: string, options?: HttpOptions<TResponse>): Promise<TResponse | undefined>;
+  post(url: string, options?: HttpOptions<TResponse>): Promise<TResponse | undefined>;
+  put(url: string, options?: HttpOptions<TResponse>): Promise<TResponse | undefined>;
+  patch(url: string, options?: HttpOptions<TResponse>): Promise<TResponse | undefined>;
+  delete(url: string, options?: HttpOptions<TResponse>): Promise<TResponse | undefined>;
+  query(url: string, options?: HttpOptions<TResponse>): Promise<TResponse | undefined>;
+  cancel(): void;
+}
+
+export function useHttp<TForm extends Data, TResponse = unknown>(
+  data: TForm | (() => TForm),
+): InertiaHttp<TForm, TResponse> & TForm;
+export function useHttp<TForm extends Data, TResponse = unknown>(
+  rememberKey: string,
+  data: TForm | (() => TForm),
+): InertiaHttp<TForm, TResponse> & TForm;
+export function useHttp<TForm extends Data, TResponse = unknown>(
+  method: Method | (() => Method),
+  url: string | (() => string),
+  data: TForm | (() => TForm),
+): InertiaHttp<TForm, TResponse> & TForm;
 
 // Modifiers
 interface LinkOptions {
@@ -168,7 +278,11 @@ export const inertia: Modifier<{
 }>;
 export const bind: Modifier<{
   Element: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
-  Args: { Positional: [form: InertiaForm<any>, field: string] };
+  Args: {
+    Positional: [form: FormState<any>, field: string];
+    /** Validate with Precognition: `true` on `change`, or the event to listen for. */
+    Named: { validate?: boolean | string };
+  };
 }>;
 
 // Components
@@ -198,6 +312,14 @@ export interface FormApi {
   cancel(): void;
   getData(submitter?: HTMLElement): Record<string, unknown>;
   getFormData(submitter?: HTMLElement): FormData;
+  // Precognition, against the form's action.
+  validating: boolean;
+  validate(field?: string | ValidationConfig, config?: ValidationConfig | Event): void;
+  touch(field: string | string[], ...fields: string[]): void;
+  touched(field?: string): boolean;
+  valid(field: string): boolean;
+  invalid(field: string): boolean;
+  validator(): Validator | null;
 }
 
 export class Form extends Component<{
@@ -216,8 +338,23 @@ export class Form extends Component<{
     invalidateCacheTags?: string | string[];
     optimistic?: (props: PageProps, data: Record<string, unknown>) => Partial<PageProps> | void;
     onSubmitComplete?: (form: { reset: FormApi['reset']; defaults: FormApi['defaults'] }) => void;
+    /** Debounce for Precognition validation, in milliseconds (1500). */
+    validationTimeout?: number;
+    validateFiles?: boolean;
+    withAllErrors?: boolean;
   };
   Blocks: { default: [form: FormApi] };
+}> {}
+
+/** The same `<Form>`: parity with `createForm<T>()` in the Vue and Svelte adapters. */
+export function createForm(): typeof Form;
+
+/** The API of the `<Form>` around an element, for components inside it. */
+export function useFormContext(element: Element): FormApi | undefined;
+
+/** Content that only renders in the browser; server rendering shows `<:fallback>`. */
+export class WhenMounted extends Component<{
+  Blocks: { default: []; fallback: [] };
 }> {}
 
 export class Head extends Component<{
@@ -235,8 +372,10 @@ export class Deferred extends Component<{
 }> {}
 
 export class WhenVisible extends Component<{
-  Element: HTMLDivElement;
+  Element: HTMLElement;
   Args: {
+    /** The wrapper's tag (`div`). */
+    as?: string;
     data?: string | string[];
     params?: VisitOptions;
     buffer?: number;
@@ -258,9 +397,11 @@ interface InfiniteScrollSlot {
 }
 
 export class InfiniteScroll extends Component<{
-  Element: HTMLDivElement;
+  Element: HTMLElement;
   Args: {
     data: string;
+    /** The wrapper's tag (`div`); `ul` when the items are `<li>`. */
+    as?: string;
     buffer?: number;
     manual?: boolean;
     manualAfter?: number;

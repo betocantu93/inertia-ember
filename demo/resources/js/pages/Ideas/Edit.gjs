@@ -2,19 +2,30 @@ import Component from '@glimmer/component';
 import { on } from '@ember/modifier';
 import { bind, Link, useForm } from 'inertia-ember';
 
-import { buttonClass, FieldError, inputClass, PageHeader, secondaryButtonClass } from '../../components/ui.gjs';
+import {
+  buttonClass,
+  FieldError,
+  inputClass,
+  PageHeader,
+  secondaryButtonClass,
+  ValidMark,
+} from '../../components/ui.gjs';
 
 export default class IdeasEdit extends Component {
   // The remember key keeps unsaved edits in history: leave the page and press back, and they're still here.
+  // withPrecognition checks each field against the server's rules as it changes (`validate=true` on bind).
   form = useForm(`Ideas/Edit:${this.args.props.idea.id}`, {
     title: this.args.props.idea.title,
     category: this.args.props.idea.category,
     body: this.args.props.idea.body,
-  });
+  })
+    .withPrecognition('put', `/ideas/${this.args.props.idea.id}`)
+    .setValidationTimeout(300);
 
   save = (event) => {
     event.preventDefault();
-    this.form.put(`/ideas/${this.args.props.idea.id}`);
+    // The Precognition endpoint doubles as the submit target.
+    this.form.submit();
   };
 
   discard = () => {
@@ -23,9 +34,9 @@ export default class IdeasEdit extends Component {
 
   <template>
     <PageHeader
-      @eyebrow='useForm · bind modifier'
+      @eyebrow='useForm · bind · Precognition'
       @title='Edit idea'
-      @lead='Form state lives in a useForm object; the bind modifier keeps each input and field in sync.'
+      @lead='Form state lives in a useForm object; the bind modifier keeps each input and field in sync, and checks each field on the server as it changes.'
     />
 
     <form
@@ -34,14 +45,20 @@ export default class IdeasEdit extends Component {
       {{on 'submit' this.save}}
     >
       <div>
-        <label class='mb-1 block text-sm font-medium' for='title'>Title</label>
-        <input id='title' class={{inputClass}} {{bind this.form 'title'}} />
+        <div class='mb-1 flex items-center justify-between gap-2'>
+          <label class='block text-sm font-medium' for='title'>Title</label>
+          <ValidMark @field='title' @valid={{this.form.valid 'title'}} />
+        </div>
+        <input id='title' class={{inputClass}} {{bind this.form 'title' validate=true}} />
         <FieldError @field='title' @message={{this.form.errors.title}} />
       </div>
 
       <div>
-        <label class='mb-1 block text-sm font-medium' for='category'>Category</label>
-        <select id='category' class={{inputClass}} {{bind this.form 'category'}}>
+        <div class='mb-1 flex items-center justify-between gap-2'>
+          <label class='block text-sm font-medium' for='category'>Category</label>
+          <ValidMark @field='category' @valid={{this.form.valid 'category'}} />
+        </div>
+        <select id='category' class={{inputClass}} {{bind this.form 'category' validate=true}}>
           {{#each @props.categories as |category|}}
             <option value={{category}}>{{category}}</option>
           {{/each}}
@@ -50,8 +67,11 @@ export default class IdeasEdit extends Component {
       </div>
 
       <div>
-        <label class='mb-1 block text-sm font-medium' for='body'>Description</label>
-        <textarea id='body' rows='8' class={{inputClass}} {{bind this.form 'body'}}></textarea>
+        <div class='mb-1 flex items-center justify-between gap-2'>
+          <label class='block text-sm font-medium' for='body'>Description</label>
+          <ValidMark @field='body' @valid={{this.form.valid 'body'}} />
+        </div>
+        <textarea id='body' rows='8' class={{inputClass}} {{bind this.form 'body' validate=true}}></textarea>
         <FieldError @field='body' @message={{this.form.errors.body}} />
         <p class='mt-1 text-right font-mono text-xs text-stone-500'>{{this.form.body.length}} / 2000</p>
       </div>

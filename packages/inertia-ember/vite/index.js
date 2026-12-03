@@ -25,9 +25,28 @@ export const framework = {
   package: 'inertia-ember',
   extensions: ['.gjs', '.gts'],
   extractDefault: true,
-  ssr: () => {
-    throw new Error('inertia-ember does not support server-side rendering yet. Pass `ssr: false` to `inertia()`.');
-  },
+  // Wraps the createInertiaApp() call in ssr.js: in dev Vite calls the default export per request, and the
+  // production build also starts Inertia's SSR server.
+  ssr: (configureCall, options) => `
+import createServer, { renderToString } from 'inertia-ember/server'
+
+const renderPromise = ${configureCall}
+
+// Logged here so it never goes unhandled, and reported again per render by the SSR server
+renderPromise.catch((error) => console.error(error))
+
+const renderPage = async (page) => {
+  const render = await renderPromise
+
+  return render(page, renderToString)
+}
+
+if (import.meta.env.PROD) {
+  createServer(renderPage${options})
+}
+
+export default renderPage
+`,
 };
 
 /**
@@ -68,6 +87,10 @@ export default function ember(options = {}) {
           optimizeDeps: {
             // Pre-bundling would skip the template compiler below.
             exclude: ['inertia-ember', 'ember-source', '@glimmer/component'],
+          },
+          ssr: {
+            // Node can't load these as they ship: .gjs files, and @ember/* paths that only resolve below.
+            noExternal: ['inertia-ember', 'ember-source', '@glimmer/component', /^@ember\//, /^@glimmer\//],
           },
         };
       },

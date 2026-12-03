@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { getComponentTemplate } from '@ember/component';
 import { isPropsObject, isPropsObjectOrCallback, normalizeLayouts, router } from '@inertiajs/core';
 
+import { isServerRendering } from '../-private/environment.js';
 import { layoutProps, resetLayoutProps } from '../layout-props.js';
 import { setPage } from '../page.js';
 
@@ -77,6 +78,11 @@ export default class InertiaApp extends Component {
     this.page = { ...args.initialPage, flash: args.initialPage.flash ?? {} };
     this.resolved = normalizePage(args.initialComponent);
     setPage(this.page);
+
+    // On the server there is no history to manage: render the one page and stop.
+    if (isServerRendering()) {
+      return;
+    }
 
     router.init({
       initialPage: args.initialPage,

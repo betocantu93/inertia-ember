@@ -22,6 +22,14 @@
       "types": "./types/index.d.ts",
       "default": "./src/index.js"
     },
+    "./echo": {
+      "types": "./types/echo.d.ts",
+      "default": "./src/echo.js"
+    },
+    "./server": {
+      "types": "./types/server.d.ts",
+      "default": "./src/server.js"
+    },
     "./vite": {
       "types": "./types/vite.d.ts",
       "default": "./vite/index.js"
@@ -35,20 +43,33 @@
     "README.md"
   ],
   "scripts": {
-    "lint": "node --check vite/index.js"
+    "lint": "node --check vite/index.js",
+    "test": "vitest run",
+    "typecheck": "tsc -p type-tests"
   },
   "dependencies": {
     "@babel/core": "^7.28.5",
     "@babel/plugin-transform-typescript": "^7.28.5",
     "@inertiajs/core": "3.11.0",
+    "@simple-dom/document": "^1.4.0",
+    "@simple-dom/serializer": "^1.4.0",
+    "@simple-dom/void-map": "^1.4.0",
     "babel-plugin-ember-template-compilation": "^4.0.2",
     "content-tag": "^4.3.0",
     "decorator-transforms": "^2.4.0",
-    "es-toolkit": "^1.53.2"
+    "es-toolkit": "^1.53.2",
+    "laravel-precognition": "^2.1.1"
   },
   "peerDependencies": {
     "@glimmer/component": "^2.0.0",
     "ember-source": ">=7.0.0",
     "vite": ">=7.0.0"
+  },
+  "devDependencies": {
+    "@glimmer/component": "^2.2.1",
+    "ember-source": "~7.4.2",
+    "typescript": "5.9.3",
+    "vite": "^8.3.0",
+    "vitest": "5.1.1"
   }
 }

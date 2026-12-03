@@ -1,6 +1,7 @@
 import Component from '@glimmer/component';
-import { array } from '@ember/helper';
+import { array, fn } from '@ember/helper';
 import { on } from '@ember/modifier';
+import { service } from '@ember/service';
 import { bind, Deferred, Link, useForm, WhenVisible } from 'inertia-ember';
 
 import { buttonClass, CategoryBadge, FieldError, inputClass, Skeleton } from '../../components/ui.gjs';
@@ -8,6 +9,9 @@ import { buttonClass, CategoryBadge, FieldError, inputClass, Skeleton } from '..
 const confirmDelete = () => window.confirm('Delete this idea and its comments?');
 
 export default class IdeasShow extends Component {
+  // From the owner `createInertiaApp` was given: the list outlives this page.
+  @service saved;
+
   comment = useForm({ author: '', body: '' });
 
   get idea() {
@@ -65,6 +69,13 @@ export default class IdeasShow extends Component {
             @href='/ideas/{{this.idea.id}}/edit'
             class='rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium shadow-sm hover:bg-stone-50'
           >Edit</Link>
+          <button
+            type='button'
+            class='rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium shadow-sm hover:bg-stone-50'
+            aria-pressed={{if (this.saved.has this.idea.id) 'true' 'false'}}
+            data-test-bookmark
+            {{on 'click' (fn this.saved.toggle this.idea)}}
+          >{{if (this.saved.has this.idea.id) '★ Saved' '☆ Save'}}</button>
           <Link
             @href='/ideas/{{this.idea.id}}'
             @method='delete'

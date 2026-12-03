@@ -2,6 +2,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { array, fn, hash } from '@ember/helper';
 import { on } from '@ember/modifier';
+import { service } from '@ember/service';
 import { InfiniteScroll, Link, router, useRemember } from 'inertia-ember';
 
 import { CategoryBadge, inputClass, PageHeader } from '../../components/ui.gjs';
@@ -11,6 +12,9 @@ const eq = (a, b) => a === b;
 const excerpt = (text) => (text.length > 140 ? `${text.slice(0, 140).trimEnd()}…` : text);
 
 export default class IdeasIndex extends Component {
+  // The same service instance the Show page fills: what you saved there is here after the visit.
+  @service saved;
+
   // Kept in browser history: go to an idea and come back, and the view you picked is still there.
   view = useRemember({ mode: 'grid' }, 'Ideas/Index:view');
 
@@ -110,6 +114,25 @@ export default class IdeasIndex extends Component {
       </div>
     </div>
 
+    {{#if this.saved.ideas.length}}
+      <section class='mb-6 rounded-xl bg-amber-50 p-4 ring-1 ring-amber-200' aria-label='Saved ideas' data-test-saved>
+        <h2 class='mb-2 text-xs font-semibold tracking-wide text-amber-800 uppercase'>
+          ★ Saved · a service, kept across visits
+        </h2>
+        <ul class='flex flex-wrap gap-2'>
+          {{#each this.saved.ideas as |idea|}}
+            <li>
+              <Link
+                @href='/ideas/{{idea.id}}'
+                class='block max-w-64 truncate rounded-lg bg-white px-3 py-1 text-sm text-stone-700 shadow-sm ring-1 ring-amber-200 first-letter:uppercase hover:text-stone-900'
+                data-test-saved-idea={{idea.id}}
+              >{{idea.title}}</Link>
+            </li>
+          {{/each}}
+        </ul>
+      </section>
+    {{/if}}
+
     <nav class='-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1' aria-label='Categories'>
       <Link
         @href='/ideas'
@@ -145,26 +168,26 @@ export default class IdeasIndex extends Component {
       {{this.total}}
     </p>
 
-    <InfiniteScroll @data='ideas' @buffer={{400}} class={{this.listClass}} data-test-ideas>
+    <InfiniteScroll @data='ideas' @as='ul' @buffer={{400}} class={{this.listClass}} data-test-ideas>
       <:default>
         {{#each this.ideas key='id' as |idea|}}
-          <Link
-            @href='/ideas/{{idea.id}}'
-            @prefetch={{true}}
-            class='flex flex-col rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-200 transition hover:shadow-md hover:ring-stone-300'
-            data-test-idea={{idea.id}}
-          >
-            <div class='mb-2 flex items-center justify-between gap-2'>
-              <CategoryBadge @category={{idea.category}} />
-              <span class='font-mono text-xs text-stone-500'>▲ {{idea.votes}}</span>
-            </div>
-            <h2 class='font-semibold text-balance first-letter:uppercase'>{{idea.title}}</h2>
-            <p class='mt-1 text-sm text-stone-600 first-letter:uppercase'>{{excerpt idea.body}}</p>
-          </Link>
+          <li class='flex'><Link
+              @href='/ideas/{{idea.id}}'
+              @prefetch={{true}}
+              class='flex flex-1 flex-col rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-200 transition hover:shadow-md hover:ring-stone-300'
+              data-test-idea={{idea.id}}
+            >
+              <div class='mb-2 flex items-center justify-between gap-2'>
+                <CategoryBadge @category={{idea.category}} />
+                <span class='font-mono text-xs text-stone-500'>▲ {{idea.votes}}</span>
+              </div>
+              <h2 class='font-semibold text-balance first-letter:uppercase'>{{idea.title}}</h2>
+              <p class='mt-1 text-sm text-stone-600 first-letter:uppercase'>{{excerpt idea.body}}</p>
+            </Link></li>
         {{else}}
-          <p class='col-span-full rounded-xl border border-dashed border-stone-300 p-8 text-center text-stone-500'>
+          <li class='col-span-full rounded-xl border border-dashed border-stone-300 p-8 text-center text-stone-500'>
             No ideas match. Try another search.
-          </p>
+          </li>
         {{/each}}
       </:default>
       <:loading>

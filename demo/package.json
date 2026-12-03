@@ -3,10 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently --kill-others --names server,vite --prefix-colors blue,magenta \"npm run dev:server\" \"npm run dev:vite\"",
+    "dev": "concurrently --kill-others --names server,vite,reverb --prefix-colors blue,magenta,green \"npm run dev:server\" \"npm run dev:vite\" \"npm run dev:reverb\"",
     "dev:server": "nodemon --watch src --watch database/migrations --watch Cargo.toml --watch .env --ext rs,sql,toml,env --delay 300ms --signal SIGTERM --exec \"cargo run\"",
     "dev:vite": "vite",
+    "dev:reverb": "cargo run -q -- reverb:start",
     "build": "vite build",
+    "build:ssr": "vite build && vite build --ssr",
     "e2e": "node e2e/flow.cjs",
     "setup": "cp -n .env.example .env; cargo run -q -- key:generate -n; cargo run -q -- migrate:fresh --seed -n"
   },
@@ -16,6 +18,8 @@
     "@tailwindcss/vite": "^4.3.3",
     "ember-source": "~7.4.2",
     "inertia-ember": "workspace:*",
+    "laravel-echo": "^2.6.3",
+    "pusher-js": "^8.6.0",
     "tailwindcss": "^4.3.3",
     "vite": "^8.3.0"
   },

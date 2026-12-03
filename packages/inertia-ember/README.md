@@ -22,7 +22,7 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   plugins: [
     ember(), // compiles .gjs/.gts and decorators, resolves @ember/* from ember-source
-    inertia({ frameworks: [framework], ssr: false }), // finds ./pages/**/*.gjs for you
+    inertia({ frameworks: [framework] }), // finds ./pages/**/*.gjs for you, and wires up ssr.js (see SSR)
   ],
 });
 ```
@@ -125,6 +125,46 @@ Passing a key first remembers the form in history, so it survives the back butto
 `set(path, value)`, `transform`, `defaults`, `reset`, `setError`, `clearErrors`, `resetAndClearErrors`,
 `dontRemember`, `optimistic`, `submit`, `get/post/put/patch/delete` and `cancel`.
 
+### Precognition
+
+Pass a method and URL first and the form validates against the server's rules before it's sent (the server needs
+Precognition middleware on that route):
+
+```gjs
+form = useForm('put', `/posts/${this.args.props.post.id}`, { title: '' }).setValidationTimeout(300);
+
+<template>
+  <input {{bind this.form 'title' validate=true}} />
+  {{! validates on change; validate='blur' for another event }}
+  {{#if this.form.validating}}Checking…{{/if}}
+  {{#if (this.form.valid 'title')}}✓{{/if}}
+  {{#if this.form.errors.title}}<p>{{this.form.errors.title}}</p>{{/if}}
+</template>
+```
+
+`form.validate('title')` checks one field and `form.validate()` the touched ones; with `{{on "change" (fn form.validate
+"title")}}` the event is ignored. Only fields that were touched show errors. There are also `touch`, `touched`,
+`valid`, `invalid`, `validating`, `validator()`, `validateFiles`, `withoutFileValidation`, `withAllErrors`,
+`setErrors` and `forgetError`, and `form.submit()` sends to the same method and URL. A validation still waiting out its
+debounce is dropped when the form is sent.
+
+### useHttp
+
+For JSON endpoints that aren't Inertia pages: the same fields, errors and states as `useForm`, but the request is plain
+HTTP, so the page stays put.
+
+```js
+search = useHttp({ title: '' });
+
+lookUp = async () => {
+  const matches = await this.search.get('/api/ideas/similar'); // also in this.search.response
+};
+```
+
+GET data goes in the query string, other methods send JSON (or `FormData` when there are files). A 422 fills `errors`
+and resolves to `undefined`; any other failure rejects. It takes `onSuccess`, `onError`, `onHttpException`,
+`onNetworkError`, `optimistic` (rolled back on failure) and, with `useHttp(method, url, data)`, Precognition.
+
 `<Form>` keeps no state of its own. It reads the fields from the DOM by `name`:
 
 ```gjs
@@ -136,9 +176,17 @@ Passing a key first remembers the form in history, so it survives the back butto
 ```
 
 It yields `errors`, `hasErrors`, `processing`, `progress`, `wasSuccessful`, `recentlySuccessful`, `isDirty`, `submit`,
-`reset`, `defaults`, `clearErrors`, `resetAndClearErrors`, `setError`, `cancel`, `getData` and `getFormData`. It also
-takes `@transform`, `@errorBag`, `@resetOnError`, `@setDefaultsOnSuccess`, `@disableWhileProcessing`,
-`@cancelOnUnmount`, `@invalidateCacheTags` and `@optimistic`.
+`reset`, `defaults`, `clearErrors`, `resetAndClearErrors`, `setError`, `cancel`, `getData` and `getFormData`, plus
+Precognition against its own action: `validate`, `validating`, `touch`, `touched`, `valid`, `invalid` and `validator`:
+
+```gjs
+<input name="email" {{on "change" (fn form.validate "email")}} />
+```
+
+It also takes `@transform`, `@errorBag`, `@resetOnError`, `@setDefaultsOnSuccess`, `@disableWhileProcessing`,
+`@cancelOnUnmount`, `@invalidateCacheTags`, `@optimistic`, `@validationTimeout` (1500 ms), `@validateFiles` and
+`@withAllErrors`. A component inside it gets the same API with `useFormContext(element)`. `createForm()` returns `<Form>`,
+for code that follows the Vue and Svelte adapters.
 
 ## Props that arrive later
 
@@ -161,7 +209,44 @@ takes `@transform`, `@errorBag`, `@resetOnError`, `@setDefaultsOnSuccess`, `@dis
 `<InfiniteScroll>` takes `@buffer`, `@manual`, `@manualAfter`, `@reverse`, `@autoScroll`, `@onlyNext`,
 `@onlyPrevious`, `@preserveUrl` and `@itemsElement`. It has `<:previous>`, `<:next>` and `<:loading>` blocks, which
 yield `loading`, `fetch`, `hasMore`, `autoMode` and `manualMode`. `...attributes` goes on the element that wraps the
-items.
+items. `@as` picks that element's tag on both `<InfiniteScroll>` and `<WhenVisible>`: `@as="ul"` when the items are
+`<li>`.
+
+Content that only makes sense in the browser (a chart, anything that reads `window`) goes in `<WhenMounted>`; server
+rendering shows its fallback:
+
+```gjs
+<WhenMounted>
+  <:default><Chart @data={{@props.sales}} /></:default>
+  <:fallback><Skeleton /></:fallback>
+</WhenMounted>
+```
+
+## Live props
+
+A prop the server marks as live reloads when its broadcast event arrives. With Laravel Echo (Reverb, Pusher, Ably):
+
+```js
+import Echo from 'laravel-echo';
+import Pusher from 'pusher-js';
+import { createInertiaApp, socketId } from 'inertia-ember';
+import { echo } from 'inertia-ember/echo';
+
+const instance = new Echo({
+  broadcaster: 'reverb',
+  Pusher,
+  key: import.meta.env.VITE_REVERB_APP_KEY,
+  namespace: false,
+});
+
+// So the server can leave out the tab that caused the broadcast (`.to_others()`).
+socketId.resolveUsing(() => instance.socketId());
+
+createInertiaApp({ live: echo(instance) });
+```
+
+`echo()` also takes a function that returns the instance once it's ready, and Inertia's live options such as
+`throttle`.
 
 ## Head
 
@@ -188,14 +273,72 @@ component is destroyed:
 
 ## Ember owner and services
 
-Pages are rendered with no owner unless you pass one: `createInertiaApp({ owner })`. Pass an owner to use
-`@service` or other injections.
+Pages are rendered with no owner unless you pass one. `createOwner` builds one from your service modules, the way
+Ember's strict resolver reads them, with no ember-cli or ember-resolver:
 
-## Not supported yet
+```js
+import { createInertiaApp, createOwner } from 'inertia-ember';
 
-- SSR
-- Live props over websockets (`configureLive` is set up but hasn't been tried), `useHttp`, Precognition and
-  `<WhenMounted>`
-- `@as` on `<InfiniteScroll>` and `<WhenVisible>`: they always render a `div`
+createInertiaApp({
+  // ./services/cart.js becomes `service:cart`, for `@service cart` in any page or layout.
+  owner: () => createOwner(import.meta.glob('./services/*.js', { eager: true })),
+});
+```
 
-The types in `types/` are hand-written, and component signatures follow Glint's format.
+A service lives as long as the owner, so its state carries across Inertia visits. Pass a function, not an owner:
+in the browser it's called once, and on the server once per page, so one visitor's service state never reaches the
+next.
+
+## SSR
+
+Server rendering runs your pages in Node with simple-dom: the HTML arrives complete for crawlers and link previews,
+and the browser hydrates it. The server writes Glimmer's rehydration markers (`<!--%+b:0%-->`) into the HTML, and the
+browser attaches to those nodes instead of building the page again, so anything typed before the JavaScript loaded is
+kept. Where the browser renders something different from the server (`<WhenMounted>`, say), Glimmer replaces only
+that block.
+
+```js
+// resources/js/ssr.js: the server-side twin of app.js
+import { createInertiaApp, createOwner } from 'inertia-ember';
+import AppLayout from './layouts/AppLayout.gjs';
+
+createInertiaApp({
+  layout: () => AppLayout,
+  owner: () => createOwner(import.meta.glob('./services/*.js', { eager: true })),
+});
+```
+
+`@inertiajs/vite` wraps that call: in development Vite renders each first page load, and `vite build --ssr` builds the
+server you run with `node`. Name the input in `laravel-vite-plugin` (`ssr: 'resources/js/ssr.js'`); Laravel looks for
+the bundle at `bootstrap/ssr/app.js`, so the demo names its output file that way.
+
+While rendering on the server, modifiers don't run, `router` isn't started, polls and remembered state stay inert,
+and `<WhenMounted>` shows its fallback. `<Head>` tags go to the document head.
+
+Ember's public `renderComponent` always builds the DOM from scratch, so hydration goes through the `Renderer` behind
+it, with Glimmer's serialize and rehydrate builders: the same mechanism FastBoot's `_renderMode` and
+[vite-ember-ssr](https://github.com/evoactivity/vite-ember-ssr) use, but private Ember API. A unit test pins it, and if
+an Ember release breaks it the browser falls back to rendering from scratch, with a warning in the console.
+
+## How it differs from the React, Vue and Svelte adapters
+
+The public API is the same set, plus `createOwner` and the `{{bind}}` and `{{inertia}}` modifiers. The differences:
+
+- **Hydration uses private Ember API** (see [SSR](#ssr)); the other adapters hydrate through their framework's public
+  API.
+- **Hooks take an owner** (`usePoll(this, …)`), since Ember components have no hook lifecycle.
+- **Pages get `@props`**, because Glimmer can't spread arguments.
+- **Types are hand-written.** Component signatures follow Glint's format, and `useForm`/`useHttp` are generic over
+  their fields, but templates aren't type-checked the way a TSX or Vue SFC is.
+
+## Tests
+
+```bash
+pnpm test        # Vitest: forms, useHttp, Precognition, server rendering and owners
+```
+
+```bash
+pnpm typecheck   # the declarations in types/ against type-tests/check.ts
+```
+
+The demo in this repository runs an end-to-end walk-through in Chromium, Firefox and WebKit.

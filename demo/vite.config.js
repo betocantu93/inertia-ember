@@ -4,16 +4,17 @@ import ember, { framework } from 'inertia-ember/vite';
 import laravel from 'laravel-vite-plugin';
 import { defineConfig } from 'vite';
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [
     laravel({
       input: 'resources/js/app.js',
+      ssr: 'resources/js/ssr.js',
       refresh: ['resources/views/**'],
       // The Rust server uses HTTP by default.
       detectTls: false,
     }),
     ember(),
-    inertia({ frameworks: [framework], ssr: false }),
+    inertia({ frameworks: [framework] }),
     tailwindcss(),
   ],
   server: {
@@ -21,4 +22,6 @@ export default defineConfig({
     // The app writes to storage/ and Cargo to target/: neither is a change to the frontend.
     watch: { ignored: ['**/storage/**', '**/target/**'] },
   },
-});
+  // Laravel runs the SSR server from `bootstrap/ssr/app.js`.
+  build: isSsrBuild ? { rollupOptions: { output: { entryFileNames: 'app.js' } } } : {},
+}));

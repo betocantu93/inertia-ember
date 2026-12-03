@@ -1,6 +1,6 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { hash } from '@ember/helper';
+import { element, hash } from '@ember/helper';
 import { getScrollableParent, useInfiniteScroll } from '@inertiajs/core';
 
 import { defineModifier } from '../-private/modifier.js';
@@ -256,15 +256,17 @@ export default class InfiniteScroll extends Component {
       </div>
     {{/if}}
 
-    <div {{ref this.registerItems}} {{triggers this.instance this.autoLoad}} ...attributes>
-      {{yield
-        (hash
-          loading=(if this.loadingPrevious true this.loadingNext)
-          loadingPrevious=this.loadingPrevious
-          loadingNext=this.loadingNext
-        )
-      }}
-    </div>
+    {{#let (element (if @as @as 'div')) as |Tag|}}
+      <Tag {{ref this.registerItems}} {{triggers this.instance this.autoLoad}} ...attributes>
+        {{yield
+          (hash
+            loading=(if this.loadingPrevious true this.loadingNext)
+            loadingPrevious=this.loadingPrevious
+            loadingNext=this.loadingNext
+          )
+        }}
+      </Tag>
+    {{/let}}
 
     {{#if this.showStartBottom}}
       <div {{ref this.registerStart}}>

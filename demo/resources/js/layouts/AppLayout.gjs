@@ -3,7 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { registerDestructor } from '@ember/destroyable';
 import { on } from '@ember/modifier';
 import { VERSION as emberVersion } from '@ember/version';
-import { Link, page } from 'inertia-ember';
+import { Link, page, WhenMounted } from 'inertia-ember';
 
 const NAV = [
   { href: '/', label: 'Home', match: (url) => url === '/' },
@@ -46,11 +46,8 @@ class Toast extends Component {
   </template>
 }
 
-/**
- * The persistent layout: it stays mounted while pages change, so the clock below keeps counting
- * across visits instead of starting over.
- */
-export default class AppLayout extends Component {
+// Counts the seconds since the layout mounted. It lives in the layout, so it keeps counting across visits.
+class Uptime extends Component {
   @tracked seconds = 0;
 
   constructor(owner, args) {
@@ -59,15 +56,25 @@ export default class AppLayout extends Component {
     registerDestructor(this, () => clearInterval(timer));
   }
 
+  get uptime() {
+    const minutes = Math.floor(this.seconds / 60);
+    return `${minutes}:${String(this.seconds % 60).padStart(2, '0')}`;
+  }
+
+  <template>
+    <span class='font-mono tabular-nums text-stone-700' data-test-uptime>{{this.uptime}}</span>
+  </template>
+}
+
+/**
+ * The persistent layout: it stays mounted while pages change, so the clock below keeps counting
+ * across visits instead of starting over. The clock only runs in the browser (`<WhenMounted>`): on the
+ * server there is nothing to count.
+ */
+export default class AppLayout extends Component {
   get nav() {
     const url = page.url ?? '/';
     return NAV.map((item) => ({ ...item, active: item.match(url) }));
-  }
-
-  get uptime() {
-    const minutes = Math.floor(this.seconds / 60);
-    const seconds = String(this.seconds % 60).padStart(2, '0');
-    return `${minutes}:${seconds}`;
   }
 
   <template>
@@ -96,7 +103,10 @@ export default class AppLayout extends Component {
 
           <p class='hidden text-xs text-stone-500 md:block' title='Persistent layouts keep their state between pages'>
             Layout mounted
-            <span class='font-mono tabular-nums text-stone-700' data-test-uptime>{{this.uptime}}</span>
+            <WhenMounted>
+              <:default><Uptime /></:default>
+              <:fallback><span class='font-mono text-stone-700'>–:––</span></:fallback>
+            </WhenMounted>
             ago
           </p>
         </div>

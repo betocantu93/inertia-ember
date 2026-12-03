@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "pnpm --filter inertia-ember-demo dev",
     "build": "pnpm --filter inertia-ember-demo build",
+    "test": "pnpm --filter inertia-ember test",
     "e2e": "pnpm --filter inertia-ember-demo e2e",
     "lint": "pnpm -r lint",
     "format": "prettier --write .",

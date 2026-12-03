@@ -5,6 +5,7 @@ import { propRefreshes, router } from '@inertiajs/core';
 import { cloneDeep, isEqual } from 'es-toolkit';
 import { get } from 'es-toolkit/compat';
 
+import { isServerRendering } from './-private/environment.js';
 import { page } from './page.js';
 
 // Ember has no hooks: each of these takes the component (or any destroyable) that owns it, and cleans
@@ -19,6 +20,10 @@ class PollState {
  * Pass `{ autoStart: false }` and call `poll.start()` / `poll.stop()` yourself.
  */
 export function usePoll(owner, interval, requestOptions = {}, options = {}) {
+  if (isServerRendering()) {
+    return { polling: false, start() {}, stop() {} };
+  }
+
   const autoStart = options.autoStart ?? true;
   const { start, stop, destroy } = router.poll(interval, requestOptions, {
     ...options,
@@ -58,6 +63,11 @@ class PrefetchState {
 /** Whether the current page came from the prefetch cache, and `flush()` to drop it. */
 export function usePrefetch(owner, options = {}) {
   const state = new PrefetchState();
+
+  if (isServerRendering()) {
+    return { isPrefetched: false, isPrefetching: false, lastUpdatedAt: null, flush() {} };
+  }
+
   const path = () => window.location.pathname;
   const cached = router.getCached(path(), options);
 
@@ -104,6 +114,10 @@ export function usePrefetch(owner, options = {}) {
  * It's a tracked object; every change is saved to history.
  */
 export function useRemember(initialState, key) {
+  if (isServerRendering()) {
+    return trackedObject(cloneDeep(initialState));
+  }
+
   const restored = router.restore(key);
   const target = trackedObject(restored !== undefined ? cloneDeep(restored) : cloneDeep(initialState));
   const save = () => {

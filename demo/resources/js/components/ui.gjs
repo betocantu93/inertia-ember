@@ -50,3 +50,10 @@ export const buttonClass =
 
 export const secondaryButtonClass =
   'inline-flex items-center justify-center gap-2 rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 shadow-sm transition hover:bg-stone-50 disabled:opacity-50';
+
+// A field's Precognition state: a check once the server accepted it.
+export const ValidMark = <template>
+  {{#if @valid}}
+    <span class='text-xs font-medium text-emerald-700' data-test-valid={{@field}}>✓ Looks good</span>
+  {{/if}}
+</template>;

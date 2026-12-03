@@ -56,14 +56,18 @@ function writeElement(element, value) {
  * Two-way binding between an input and a form field: `<input {{bind this.form "email"}} />`. Works with
  * text inputs, textareas, selects (single and multiple), checkboxes (boolean, or an array of values),
  * radios, number inputs and file inputs. Dot paths such as `"address.city"` reach nested fields.
+ *
+ * With a Precognition form, `validate=true` checks the field on the server when it changes (on blur for text);
+ * `validate="input"` checks as the user types, debounced by the form's validation timeout.
  */
 class BindModifier {
   element = null;
   form = null;
   field = null;
   event = null;
+  validateOn = null;
 
-  install(element, [form, field]) {
+  install(element, [form, field], named) {
     this.element = element;
     this.form = form;
     this.field = field;
@@ -72,6 +76,7 @@ class BindModifier {
     this.event =
       type === 'checkbox' || type === 'radio' || type === 'file' || tagName === 'SELECT' ? 'change' : 'input';
     element.addEventListener(this.event, this.handle);
+    this.listenForValidation(named.validate);
 
     if (!element.name) {
       element.name = field;
@@ -80,15 +85,40 @@ class BindModifier {
     writeElement(element, get(form, field));
   }
 
-  update([form, field]) {
+  update([form, field], named) {
     this.form = form;
     this.field = field;
+    this.listenForValidation(named.validate);
     writeElement(this.element, get(form, field));
   }
 
   teardown() {
     this.element.removeEventListener(this.event, this.handle);
+    this.listenForValidation(false);
   }
+
+  listenForValidation(option) {
+    const next = option === true ? 'change' : option || null;
+
+    if (next === this.validateOn) {
+      return;
+    }
+
+    if (this.validateOn) {
+      this.element.removeEventListener(this.validateOn, this.runValidation);
+    }
+
+    this.validateOn = next;
+
+    if (next) {
+      // Added after `handle`, so the field already holds the new value.
+      this.element.addEventListener(next, this.runValidation);
+    }
+  }
+
+  runValidation = () => {
+    this.form.validate(this.field);
+  };
 
   handle = () => {
     const value = readElement(this.element, get(this.form, this.field));

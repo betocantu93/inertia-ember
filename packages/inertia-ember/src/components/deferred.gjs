@@ -7,6 +7,8 @@ import { get } from 'es-toolkit/compat';
 
 import { page } from '../page.js';
 
+import { isServerRendering } from '../-private/environment.js';
+
 /**
  * Shows `<:fallback>` until the deferred props named in `@data` arrive, then the default block.
  * `<:rescue>` shows when a prop the server marked `.rescue()` failed. Both blocks get `reloading`.
@@ -22,6 +24,10 @@ export default class Deferred extends Component {
 
   constructor(owner, args) {
     super(owner, args);
+
+    if (isServerRendering()) {
+      return;
+    }
 
     const removeStart = router.on('start', ({ detail: { visit } }) => {
       if (
