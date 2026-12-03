@@ -1,5 +1,7 @@
 // Server-side rendering: Ember renders the page into a simple-dom document (no browser, no modifiers), with
 // Glimmer's rehydration markers, so the browser attaches to this markup instead of rendering it again.
+import { registerDestructor } from '@ember/destroyable';
+import { run } from '@ember/runloop';
 import { serializeBuilder } from '@glimmer/node';
 import createDocument from '@simple-dom/document';
 import HTMLSerializer from '@simple-dom/serializer';
@@ -7,7 +9,7 @@ import voidMap from '@simple-dom/void-map';
 import createServer from '@inertiajs/core/server';
 
 import { setServerRendering } from './-private/environment.ts';
-import { type Rendered, renderWith } from './-private/renderer.ts';
+import { createRenderer, type ReusableRenderer } from './-private/renderer.ts';
 
 /** A simple-dom node: the parts of the DOM the server reads. */
 interface SimpleNode {
@@ -100,6 +102,41 @@ function headTags(heads: SimpleNode[]): string[][] {
   });
 }
 
+// Pages rendered without an owner share this one, and with it a renderer.
+const SHARED_OWNER = {};
+
+type ServerDocument = ReturnType<typeof createDocument>;
+
+// One renderer per owner, kept for the next render: making one compiles every template it renders again and sets
+// aside a 4 MB program heap, which made each render several times slower. An owner made for one request takes its
+// renderer with it when it's destroyed; the shared one keeps its renderer for as long as the process runs.
+const renderers = new WeakMap<object, { document: ServerDocument; renderer: ReusableRenderer }>();
+
+function rendererFor(owner: object): { document: ServerDocument; renderer: ReusableRenderer } {
+  let entry = renderers.get(owner);
+
+  if (!entry) {
+    const document = createDocument();
+    const renderer = createRenderer(serializeBuilder, {
+      owner,
+      document: document as unknown as Document,
+      env: { isInteractive: false, hasDOM: false },
+    });
+
+    entry = { document, renderer };
+    renderers.set(owner, entry);
+
+    if (owner !== SHARED_OWNER) {
+      registerDestructor(owner, () => {
+        renderers.delete(owner);
+        renderer.destroy();
+      });
+    }
+  }
+
+  return entry;
+}
+
 /**
  * Renders a component to HTML: `{ body, heads }`, where `heads` lists the tags each `<Head>` asked for. The body
  * keeps the hidden `<inertia-head>` elements, so it matches what the browser renders when it rehydrates.
@@ -107,30 +144,28 @@ function headTags(heads: SimpleNode[]): string[][] {
  */
 export function renderToString(
   component: object,
-  { args = {}, owner = {} }: RenderToStringOptions = {},
+  { args = {}, owner = SHARED_OWNER }: RenderToStringOptions = {},
 ): RenderedComponent {
-  const document = createDocument();
+  const { document, renderer } = rendererFor(owner);
   const root = document.createElement('div');
 
-  setServerRendering(true);
+  // In a run loop, so that destroying the render at the end happens before this returns. Outside one, Ember
+  // schedules it for a later turn of the event loop, and renders that come back to back pile up until then.
+  return run(() => {
+    setServerRendering(true);
 
-  let result: Rendered;
+    let result;
 
-  try {
-    result = renderWith(serializeBuilder, component, {
-      into: root as unknown as Element,
-      owner,
-      args,
-      document: document as unknown as Document,
-      env: { isInteractive: false, hasDOM: false },
-    });
-  } finally {
-    setServerRendering(false);
-  }
+    try {
+      result = renderer.render(component, { into: root as unknown as Element, args });
+    } finally {
+      setServerRendering(false);
+    }
 
-  try {
-    return { body: serializer.serializeChildren(root), heads: headTags(findHeads(root as unknown as SimpleNode)) };
-  } finally {
-    result.destroy();
-  }
+    try {
+      return { body: serializer.serializeChildren(root), heads: headTags(findHeads(root as unknown as SimpleNode)) };
+    } finally {
+      result.destroy();
+    }
+  });
 }

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.0-beta.2
+
+- A smaller bundle: the package says it has no side effects, so a bundler leaves out what an app doesn't use. An app
+  that doesn't call `createOwner` no longer ships Ember's `Application` and router: a page with a list of links went
+  from 136 KB to 87 KB of gzipped JS.
+- Server rendering keeps one renderer per owner instead of making one per render, and destroys each render before
+  `renderToString` returns. Renders that came back to back used to pile up in memory until the event loop had a
+  turn, and each one compiled its templates again.
+- `<Link>` and `{{inertia}}` skip an update whose arguments haven't changed. A list whose rows get new objects with
+  the same values no longer reconfigures every link in it.
+
 ## 0.1.0-beta.1
 
 No changes to the adapter. The first version published from GitHub Actions, with npm provenance.

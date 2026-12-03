@@ -1,0 +1,23 @@
+{
+  "name": "inertia-ember-bench",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "bench": "node run.mjs"
+  },
+  "dependencies": {
+    "@glimmer/component": "^2.2.1",
+    "@inertiajs/core": "3.11.0",
+    "@inertiajs/react": "3.11.0",
+    "@inertiajs/vue3": "3.11.0",
+    "@vitejs/plugin-react": "^5.1.1",
+    "@vitejs/plugin-vue": "^6.0.2",
+    "ember-source": "~7.4.2",
+    "inertia-ember": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vite": "^8.3.0",
+    "vue": "3.5.47"
+  }
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "app": "react",
+    "rows": 20,
+    "p50_ms": 0.1,
+    "p95_ms": 0.1,
+    "per_second": 10460,
+    "html_kb": 4.7
+  },
+  {
+    "app": "react",
+    "rows": 1000,
+    "p50_ms": 4.5,
+    "p95_ms": 6.2,
+    "per_second": 221,
+    "html_kb": 219.5
+  },
+  {
+    "app": "vue",
+    "rows": 20,
+    "p50_ms": 0.2,
+    "p95_ms": 0.3,
+    "per_second": 4083,
+    "html_kb": 4.7
+  },
+  {
+    "app": "vue",
+    "rows": 1000,
+    "p50_ms": 8.3,
+    "p95_ms": 8.5,
+    "per_second": 114,
+    "html_kb": 219.5
+  },
+  {
+    "app": "ember",
+    "rows": 20,
+    "p50_ms": 0.9,
+    "p95_ms": 1.5,
+    "per_second": 770,
+    "html_kb": 9.8
+  },
+  {
+    "app": "ember",
+    "rows": 1000,
+    "p50_ms": 58,
+    "p95_ms": 91,
+    "per_second": 16,
+    "html_kb": 454.3
+  }
+]

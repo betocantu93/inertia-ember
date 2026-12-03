@@ -1,0 +1,42 @@
+[
+  {
+    "id": "bundle",
+    "change": "The package says it has no side effects",
+    "metric": "JS for the page, gzip",
+    "before": 136,
+    "after": 87,
+    "unit": "KB"
+  },
+  {
+    "id": "ssr-memory",
+    "change": "One renderer per owner, each render destroyed before it returns",
+    "metric": "Heap after 800 renders back to back",
+    "before": 381.3,
+    "after": 11.7,
+    "unit": "MB"
+  },
+  {
+    "id": "ssr-20",
+    "change": "One renderer per owner, each render destroyed before it returns",
+    "metric": "Server render, 20 rows (median)",
+    "before": 1.8,
+    "after": 0.9,
+    "unit": "ms"
+  },
+  {
+    "id": "vote-all",
+    "change": "A link skips updates whose arguments are the same",
+    "metric": "Vote all 1000 rows, desktop",
+    "before": 62,
+    "after": 51,
+    "unit": "ms"
+  },
+  {
+    "id": "vote-all-mobile",
+    "change": "A link skips updates whose arguments are the same",
+    "metric": "Vote all 1000 rows, mobile",
+    "before": 333,
+    "after": 298,
+    "unit": "ms"
+  }
+]

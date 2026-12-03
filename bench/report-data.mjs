@@ -1,0 +1,137 @@
+// Turns results/results.json (and the hello-world sizes) into the tables the results page draws:
+// results/data/{bundle,hello,ssr,browser,fixes}.json. `node report-data.mjs` after `node run.mjs`.
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const here = fileURLToPath(new URL('.', import.meta.url));
+const read = (file) => JSON.parse(readFileSync(`${here}results/${file}`, 'utf8'));
+const results = read('results.json');
+const APPS = ['react', 'vue', 'ember'];
+
+// Rounded the way the page prints them, so a printed number is its cell.
+const kb = (bytes) => Math.round((bytes / 1024) * 10) / 10;
+const ms = (value) => (value == null ? null : value < 10 ? Math.round(value * 10) / 10 : Math.round(value));
+const mb = (value) => Math.round(value * 10) / 10;
+
+const FRAMEWORK = {
+  react: ['react', 'react-dom', 'scheduler'],
+  vue: ['@vue/shared', '@vue/reactivity', '@vue/runtime-core', '@vue/runtime-dom'],
+  ember: ['ember-source', '@glimmer/component', 'decorator-transforms'],
+};
+const ADAPTER = { react: ['@inertiajs/react'], vue: ['@inertiajs/vue3'], ember: ['inertia-ember'] };
+const INERTIA = ['@inertiajs/core', 'es-toolkit', 'laravel-precognition'];
+const sum = (packages, names) => names.reduce((total, name) => total + (packages[name] ?? 0), 0);
+
+const bundle = APPS.map((app) => {
+  const { raw, gzip, brotli, packages } = results.apps[app].bundle;
+  const framework = sum(packages, FRAMEWORK[app]);
+  const adapter = sum(packages, ADAPTER[app]);
+  const inertia = sum(packages, INERTIA);
+  return {
+    app,
+    gzip_kb: kb(gzip),
+    brotli_kb: kb(brotli),
+    min_kb: kb(raw),
+    framework_kb: kb(framework),
+    inertia_kb: kb(inertia),
+    adapter_kb: kb(adapter),
+    other_kb: kb(raw - framework - adapter - inertia),
+  };
+});
+
+const helloSizes = JSON.parse(execFileSync(process.execPath, [`${here}hello-size.mjs`], { encoding: 'utf8' }));
+const hello = APPS.map((app) => ({
+  app,
+  gzip_kb: kb(helloSizes[app].gzip),
+  brotli_kb: kb(helloSizes[app].brotli),
+  min_kb: kb(helloSizes[app].raw),
+}));
+
+const ssr = APPS.flatMap((app) =>
+  Object.entries(results.apps[app].ssr.sizes).map(([rows, s]) => ({
+    app,
+    rows: Number(rows),
+    p50_ms: ms(s.p50),
+    p95_ms: ms(s.p95),
+    per_second: Math.round(s.perSecond),
+    html_kb: kb(s.htmlBytes),
+  })),
+);
+
+const browser = APPS.flatMap((app) =>
+  Object.entries(results.apps[app].browser).flatMap(([profile, sizes]) =>
+    Object.entries(sizes).map(([rows, b]) => ({
+      app,
+      profile,
+      rows: Number(rows),
+      ttfb_ms: ms(b.ttfb),
+      fcp_ms: ms(b.fcp),
+      lcp_ms: ms(b.lcp),
+      interactive_ms: ms(b.interactive),
+      tbt_ms: ms(b.tbt),
+      heap_mb: mb(b.heapAfterLoadMB),
+      dom_nodes: Math.round(b.domNodes),
+      vote_one_ms: ms(b.voteOne),
+      vote_all_ms: ms(b.voteAll),
+      reverse_ms: ms(b.reverse),
+      visit_show_ms: ms(b.visitShow),
+      visit_back_ms: ms(b.visitBack),
+    })),
+  ),
+);
+
+// Before and after the three fixes to inertia-ember. "Before" comes from runs of this benchmark on the published
+// 0.1.0-beta.1 (results/before-side-effects-smoke.json, one run) and on the adapter with the first two fixes only
+// (results/after-side-effects-and-ssr.json, five runs); the memory figures from tight-loop runs noted below.
+const before = read('before-side-effects-smoke.json');
+const middle = read('after-side-effects-and-ssr.json');
+const now = results.apps.ember;
+const fixes = [
+  {
+    id: 'bundle',
+    change: 'The package says it has no side effects',
+    metric: 'JS for the page, gzip',
+    before: kb(before.apps.ember.bundle.gzip),
+    after: kb(now.bundle.gzip),
+    unit: 'KB',
+  },
+  {
+    id: 'ssr-memory',
+    change: 'One renderer per owner, each render destroyed before it returns',
+    metric: 'Heap after 800 renders back to back',
+    before: 381.3,
+    after: 11.7,
+    unit: 'MB',
+  },
+  {
+    id: 'ssr-20',
+    change: 'One renderer per owner, each render destroyed before it returns',
+    metric: 'Server render, 20 rows (median)',
+    before: ms(before.apps.ember.ssr.sizes[20].p50),
+    after: ms(now.ssr.sizes[20].p50),
+    unit: 'ms',
+  },
+  {
+    id: 'vote-all',
+    change: 'A link skips updates whose arguments are the same',
+    metric: 'Vote all 1000 rows, desktop',
+    before: ms(middle.apps.ember.browser.desktop[1000].voteAll),
+    after: ms(now.browser.desktop[1000].voteAll),
+    unit: 'ms',
+  },
+  {
+    id: 'vote-all-mobile',
+    change: 'A link skips updates whose arguments are the same',
+    metric: 'Vote all 1000 rows, mobile',
+    before: ms(middle.apps.ember.browser.mobile[1000].voteAll),
+    after: ms(now.browser.mobile[1000].voteAll),
+    unit: 'ms',
+  },
+];
+
+mkdirSync(`${here}results/data`, { recursive: true });
+for (const [name, rows] of Object.entries({ bundle, hello, ssr, browser, fixes })) {
+  writeFileSync(`${here}results/data/${name}.json`, `${JSON.stringify(rows, null, 2)}\n`);
+}
+console.log('wrote results/data');

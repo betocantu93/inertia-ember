@@ -78,4 +78,24 @@ describe('{{inertia}}', () => {
 
     expect(onBeforeUpdate).toHaveBeenCalledWith({ component: 'Ideas' }, undefined);
   });
+
+  it('skips an update whose arguments are all the same, and applies one that changes', () => {
+    const target = element();
+    const setAttribute = vi.spyOn(target, 'setAttribute');
+    const onSuccess = vi.fn();
+    const modifier = new (
+      inertia as unknown as new () => {
+        install(element: HTMLElement, positional: unknown[], named: object): void;
+        update(positional: unknown[], named: object): void;
+      }
+    )();
+
+    modifier.install(target, [], { href: '/ideas/1', onSuccess });
+    // What a list row gets when its item is a new object with the same values.
+    modifier.update([], { href: '/ideas/1', onSuccess });
+    expect(setAttribute).toHaveBeenCalledTimes(1);
+
+    modifier.update([], { href: '/ideas/2', onSuccess });
+    expect(setAttribute).toHaveBeenLastCalledWith('href', '/ideas/2');
+  });
 });

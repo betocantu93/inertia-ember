@@ -1,0 +1,32 @@
+[
+  {
+    "app": "react",
+    "gzip_kb": 107.1,
+    "brotli_kb": 92.6,
+    "min_kb": 348.5,
+    "framework_kb": 213.5,
+    "inertia_kb": 112.6,
+    "adapter_kb": 18.7,
+    "other_kb": 3.7
+  },
+  {
+    "app": "vue",
+    "gzip_kb": 61.2,
+    "brotli_kb": 54.7,
+    "min_kb": 185.2,
+    "framework_kb": 67.6,
+    "inertia_kb": 101,
+    "adapter_kb": 13.6,
+    "other_kb": 3.1
+  },
+  {
+    "app": "ember",
+    "gzip_kb": 87,
+    "brotli_kb": 75.6,
+    "min_kb": 282.9,
+    "framework_kb": 171.5,
+    "inertia_kb": 95.3,
+    "adapter_kb": 12.1,
+    "other_kb": 4.1
+  }
+]

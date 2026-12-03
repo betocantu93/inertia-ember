@@ -1,0 +1,372 @@
+{
+  "date": "2026-12-03T20:42:46.980Z",
+  "runs": 1,
+  "node": "v22.23.5",
+  "apps": {
+    "react": {
+      "bundle": {
+        "files": ["assets/app-D0kYMTww.js"],
+        "raw": 356869,
+        "gzip": 109662,
+        "brotli": 94872,
+        "packages": {
+          "(unmapped)": 2441,
+          "es-toolkit": 14718,
+          "laravel-precognition": 10093,
+          "@inertiajs/core": 90456,
+          "react": 8111,
+          "react-dom": 207070,
+          "scheduler": 3475,
+          "@inertiajs/react": 19160,
+          "(app)": 1344
+        }
+      },
+      "ssr": {
+        "app": "react",
+        "importMs": 39.652688999999995,
+        "sizes": {
+          "20": {
+            "coldMs": 34.420045,
+            "p50": 0.07484800000000291,
+            "p95": 0.11364199999999869,
+            "mean": 0.0826791110000006,
+            "perSecond": 10468.543643740555,
+            "htmlBytes": 4797
+          },
+          "1000": {
+            "coldMs": 5.898397999999986,
+            "p50": 4.442974999999933,
+            "p95": 6.567843000000039,
+            "mean": 4.578978164999998,
+            "perSecond": 215.68432421602046,
+            "htmlBytes": 224799
+          }
+        },
+        "heapUsedMB": 10.794486999511719,
+        "rssMB": 100.81640625
+      },
+      "browser": {
+        "desktop": {
+          "20": {
+            "ttfb": 18.79999999993015,
+            "fcp": 68,
+            "lcp": 68,
+            "interactive": 92.89999999990687,
+            "tbt": 0,
+            "htmlTransfer": 1110,
+            "jsTransfer": 109874,
+            "heapAfterLoadMB": 2.18511962890625,
+            "heapAfterVisitsMB": 2.8682594299316406,
+            "domNodes": 205,
+            "voteOne": 1,
+            "voteAll": 1.2000000000698492,
+            "reverse": 2,
+            "visitShow": 5.199999999953434,
+            "visitBack": 5.099999999976717,
+            "problems": []
+          },
+          "1000": {
+            "ttfb": 28.699999999953434,
+            "fcp": 88,
+            "lcp": 88,
+            "interactive": 136.5,
+            "tbt": 0,
+            "htmlTransfer": 18965,
+            "jsTransfer": 109874,
+            "heapAfterLoadMB": 8.2626953125,
+            "heapAfterVisitsMB": 6.573932647705078,
+            "domNodes": 8045,
+            "voteOne": 14.800000000046566,
+            "voteAll": 21.699999999953434,
+            "reverse": 36.29999999993015,
+            "visitShow": 11,
+            "visitBack": 16.20000000006985,
+            "problems": []
+          }
+        },
+        "mobile": {
+          "20": {
+            "ttfb": 151,
+            "fcp": 204,
+            "lcp": 204,
+            "interactive": 921.2999999999302,
+            "tbt": 0,
+            "htmlTransfer": 1110,
+            "jsTransfer": 109874,
+            "heapAfterLoadMB": 2.1846694946289062,
+            "heapAfterVisitsMB": 2.867950439453125,
+            "domNodes": 205,
+            "voteOne": 2.800000000046566,
+            "voteAll": 3.900000000023283,
+            "reverse": 5.5,
+            "visitShow": 12.900000000023283,
+            "visitBack": 15.699999999953434,
+            "problems": []
+          },
+          "1000": {
+            "ttfb": 151.09999999997672,
+            "fcp": 204,
+            "lcp": 272,
+            "interactive": 1019,
+            "tbt": 103,
+            "htmlTransfer": 18965,
+            "jsTransfer": 109874,
+            "heapAfterLoadMB": 8.264389038085938,
+            "heapAfterVisitsMB": 6.564708709716797,
+            "domNodes": 8045,
+            "voteOne": 57.59999999997672,
+            "voteAll": 88.19999999995343,
+            "reverse": 194.19999999995343,
+            "visitShow": 41.199999999953434,
+            "visitBack": 64.70000000006985,
+            "problems": []
+          }
+        }
+      }
+    },
+    "vue": {
+      "bundle": {
+        "files": ["assets/app-z9NTDEdS.js"],
+        "raw": 189635,
+        "gzip": 62690,
+        "brotli": 56006,
+        "packages": {
+          "(unmapped)": 1963,
+          "@vue/shared": 3936,
+          "@vue/reactivity": 16543,
+          "@vue/runtime-core": 42470,
+          "@vue/runtime-dom": 6245,
+          "es-toolkit": 14823,
+          "laravel-precognition": 10082,
+          "@inertiajs/core": 78492,
+          "@inertiajs/vue3": 13884,
+          "(app)": 1196
+        }
+      },
+      "ssr": {
+        "app": "vue",
+        "importMs": 46.553827,
+        "sizes": {
+          "20": {
+            "coldMs": 43.073948,
+            "p50": 0.18383499999998776,
+            "p95": 0.371120000000019,
+            "mean": 0.22105044399999957,
+            "perSecond": 4005.0182638545007,
+            "htmlBytes": 4789
+          },
+          "1000": {
+            "coldMs": 10.855414999999994,
+            "p50": 8.119539999999688,
+            "p95": 13.017081999999846,
+            "mean": 8.456906635000013,
+            "perSecond": 113.89600316544325,
+            "htmlBytes": 224791
+          }
+        },
+        "heapUsedMB": 12.342170715332031,
+        "rssMB": 134.71875
+      },
+      "browser": {
+        "desktop": {
+          "20": {
+            "ttfb": 13.900000000023283,
+            "fcp": 36,
+            "lcp": 36,
+            "interactive": 46.29999999993015,
+            "tbt": 0,
+            "htmlTransfer": 1112,
+            "jsTransfer": 62768,
+            "heapAfterLoadMB": 2.02484130859375,
+            "heapAfterVisitsMB": 2.6699371337890625,
+            "domNodes": 201,
+            "voteOne": 0.5,
+            "voteAll": 0.6999999999534339,
+            "reverse": 1,
+            "visitShow": 5,
+            "visitBack": 5.900000000023283,
+            "problems": []
+          },
+          "1000": {
+            "ttfb": 37.300000000046566,
+            "fcp": 96,
+            "lcp": 96,
+            "interactive": 149.90000000002328,
+            "tbt": 12,
+            "htmlTransfer": 18966,
+            "jsTransfer": 62768,
+            "heapAfterLoadMB": 9.804573059082031,
+            "heapAfterVisitsMB": 10.985607147216797,
+            "domNodes": 8041,
+            "voteOne": 9.70000000006985,
+            "voteAll": 14.399999999906868,
+            "reverse": 27.5,
+            "visitShow": 12.900000000023283,
+            "visitBack": 35.60000000009313,
+            "problems": []
+          }
+        },
+        "mobile": {
+          "20": {
+            "ttfb": 151.20000000006985,
+            "fcp": 216,
+            "lcp": 216,
+            "interactive": 683.7000000000698,
+            "tbt": 16,
+            "htmlTransfer": 1112,
+            "jsTransfer": 62768,
+            "heapAfterLoadMB": 2.0262107849121094,
+            "heapAfterVisitsMB": 2.6711807250976562,
+            "domNodes": 201,
+            "voteOne": 2.099999999976717,
+            "voteAll": 2.599999999976717,
+            "reverse": 4.599999999976717,
+            "visitShow": 16.5,
+            "visitBack": 17.199999999953434,
+            "problems": []
+          },
+          "1000": {
+            "ttfb": 151.30000000004657,
+            "fcp": 200,
+            "lcp": 260,
+            "interactive": 877.1999999999534,
+            "tbt": 222,
+            "htmlTransfer": 18966,
+            "jsTransfer": 62768,
+            "heapAfterLoadMB": 9.80428695678711,
+            "heapAfterVisitsMB": 10.959796905517578,
+            "domNodes": 8041,
+            "voteOne": 40,
+            "voteAll": 85.10000000009313,
+            "reverse": 163.29999999993015,
+            "visitShow": 67.09999999997672,
+            "visitBack": 131.70000000006985,
+            "problems": []
+          }
+        }
+      }
+    },
+    "ember": {
+      "bundle": {
+        "files": ["assets/app-Cf6SQd5Q.js"],
+        "raw": 455007,
+        "gzip": 139268,
+        "brotli": 119176,
+        "packages": {
+          "(unmapped)": 2034,
+          "ember-source": 293323,
+          "@glimmer/component": 670,
+          "es-toolkit": 14819,
+          "laravel-precognition": 10128,
+          "@inertiajs/core": 90458,
+          "inertia-ember": 40461,
+          "decorator-transforms": 596,
+          "(app)": 2517
+        }
+      },
+      "ssr": {
+        "app": "ember",
+        "importMs": 40.15092,
+        "sizes": {
+          "20": {
+            "coldMs": 70.95214899999999,
+            "p50": 1.7935649999999441,
+            "p95": 3.6707769999998163,
+            "mean": 2.134210828500004,
+            "perSecond": 425.2675398174457,
+            "htmlBytes": 10000
+          },
+          "1000": {
+            "coldMs": 79.31898399999955,
+            "p50": 61.133914999998524,
+            "p95": 92.38548599999922,
+            "mean": 66.23041027499977,
+            "perSecond": 14.645738966815696,
+            "htmlBytes": 465202
+          }
+        },
+        "heapUsedMB": 14.773612976074219,
+        "rssMB": 282.9765625
+      },
+      "browser": {
+        "desktop": {
+          "20": {
+            "ttfb": 38,
+            "fcp": 60,
+            "lcp": 60,
+            "interactive": 114.80000000004657,
+            "tbt": 0,
+            "htmlTransfer": 1299,
+            "jsTransfer": 139468,
+            "heapAfterLoadMB": 3.218341827392578,
+            "heapAfterVisitsMB": 3.8262100219726562,
+            "domNodes": 462,
+            "voteOne": 0.5,
+            "voteAll": 1.599999999976717,
+            "reverse": 0.9000000000232831,
+            "visitShow": 5.5,
+            "visitBack": 10.900000000023283,
+            "problems": []
+          },
+          "1000": {
+            "ttfb": 178.5,
+            "fcp": 252,
+            "lcp": 252,
+            "interactive": 411.89999999990687,
+            "tbt": 127,
+            "htmlTransfer": 20166,
+            "jsTransfer": 139468,
+            "heapAfterLoadMB": 14.710319519042969,
+            "heapAfterVisitsMB": 16.172164916992188,
+            "domNodes": 20062,
+            "voteOne": 10.79999999993015,
+            "voteAll": 63.79999999993015,
+            "reverse": 35.199999999953434,
+            "visitShow": 18.900000000023283,
+            "visitBack": 90.40000000002328,
+            "problems": []
+          }
+        },
+        "mobile": {
+          "20": {
+            "ttfb": 151.09999999997672,
+            "fcp": 204,
+            "lcp": 204,
+            "interactive": 1167.0999999999767,
+            "tbt": 127,
+            "htmlTransfer": 1299,
+            "jsTransfer": 139468,
+            "heapAfterLoadMB": 3.218761444091797,
+            "heapAfterVisitsMB": 3.827228546142578,
+            "domNodes": 462,
+            "voteOne": 2.699999999953434,
+            "voteAll": 7.899999999906868,
+            "reverse": 4.400000000023283,
+            "visitShow": 15.900000000023283,
+            "visitBack": 33.199999999953434,
+            "problems": []
+          },
+          "1000": {
+            "ttfb": 162.5,
+            "fcp": 248,
+            "lcp": 248,
+            "interactive": 1840.0999999999767,
+            "tbt": 829,
+            "htmlTransfer": 20166,
+            "jsTransfer": 139468,
+            "heapAfterLoadMB": 14.713890075683594,
+            "heapAfterVisitsMB": 16.137187957763672,
+            "domNodes": 20062,
+            "voteOne": 49.79999999993015,
+            "voteAll": 363.4000000000233,
+            "reverse": 223.60000000009313,
+            "visitShow": 102.90000000002328,
+            "visitBack": 475.60000000009313,
+            "problems": []
+          }
+        }
+      }
+    }
+  },
+  "browser": "Chromium 158.0.8127.36"
+}

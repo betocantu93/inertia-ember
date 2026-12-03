@@ -1,5 +1,7 @@
 import Component from '@glimmer/component';
 import type { TOC } from '@ember/component/template-only';
+import { registerDestructor } from '@ember/destroyable';
+import type Owner from '@ember/owner';
 import Service, { service } from '@ember/service';
 import { describe, expect, it } from 'vitest';
 
@@ -77,6 +79,35 @@ describe('renderToString', () => {
     const body = strip(renderToString(List, {}).body);
 
     expect(body).toMatch(/<ul>\s*<li>one<\/li>\s*<\/ul>/);
+  });
+});
+
+let destroyed = 0;
+
+class Tracked extends Component<{ Args: { name: string } }> {
+  constructor(owner: Owner, args: { name: string }) {
+    super(owner, args);
+    registerDestructor(this, () => destroyed++);
+  }
+
+  <template>
+    <p>{{@name}}</p>
+  </template>
+}
+
+describe('renderToString, render after render', () => {
+  it('renders each one on its own and destroys it before returning', () => {
+    destroyed = 0;
+
+    const first = strip(renderToString(Tracked, { args: { name: 'uno' } }).body);
+    expect(destroyed).toBe(1);
+
+    const second = strip(renderToString(Tracked, { args: { name: 'dos' } }).body);
+    expect(destroyed).toBe(2);
+
+    // The renderer is shared between them; neither render shows up in the other.
+    expect(first).toBe('<p>uno</p>');
+    expect(second).toBe('<p>dos</p>');
   });
 });
 

@@ -59,15 +59,25 @@ export default class Link extends Component<LinkSignature> {
     return !this.isAnchor && !this.isButton;
   }
 
+  #hrefFor: { inputs: unknown[]; href: string } | undefined;
+
   /** The URL with a GET link's `@data` in its query string, so the server-rendered `href` has it too. */
   get href(): string {
-    const [href] = mergeDataIntoQueryString(
-      this.method,
-      this.url,
-      this.args.data ?? {},
-      this.args.queryStringArrayFormat ?? 'brackets',
-    );
-    return href;
+    const inputs = [this.method, this.url, this.args.data, this.args.queryStringArrayFormat];
+
+    // Kept while its inputs stay the same: in a list, a row that re-renders for another reason (a new object with
+    // the same id) would otherwise parse its URL again.
+    if (!this.#hrefFor || inputs.some((input, i) => input !== this.#hrefFor!.inputs[i])) {
+      const [href] = mergeDataIntoQueryString(
+        this.method,
+        this.url,
+        this.args.data ?? {},
+        this.args.queryStringArrayFormat ?? 'brackets',
+      );
+      this.#hrefFor = { inputs, href };
+    }
+
+    return this.#hrefFor.href;
   }
 
   <template>

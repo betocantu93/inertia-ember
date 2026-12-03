@@ -1,0 +1,1826 @@
+{
+  "react|desktop|20": [
+    {
+      "ttfb": 12.899999999906868,
+      "fcp": 44,
+      "lcp": 44,
+      "interactive": 53.300000000046566,
+      "tbt": 0,
+      "htmlTransfer": 1110,
+      "jsTransfer": 109874,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.184833526611328,
+        "scriptSeconds": 0.012482,
+        "nodes": 205
+      },
+      "afterVisits": {
+        "heapMB": 2.867950439453125,
+        "scriptSeconds": 0.035189,
+        "nodes": 202
+      },
+      "updates": {
+        "voteOne": 0.6999999999534339,
+        "voteAll": 1,
+        "reverse": 1.3999999999068677
+      },
+      "visits": {
+        "toShow": 4.400000000139698,
+        "back": 4.699999999953434
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 2.9000000001396984,
+      "fcp": 28,
+      "lcp": 28,
+      "interactive": 49.800000000046566,
+      "tbt": 0,
+      "htmlTransfer": 1110,
+      "jsTransfer": 109874,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.1848182678222656,
+        "scriptSeconds": 0.018061,
+        "nodes": 205
+      },
+      "afterVisits": {
+        "heapMB": 2.867969512939453,
+        "scriptSeconds": 0.039805,
+        "nodes": 202
+      },
+      "updates": {
+        "voteOne": 0.6999999999534339,
+        "voteAll": 0.6999999999534339,
+        "reverse": 1.2999999998137355
+      },
+      "visits": {
+        "toShow": 4.099999999860302,
+        "back": 4.5
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 2.8999999999068677,
+      "fcp": 28,
+      "lcp": 28,
+      "interactive": 42.60000000009313,
+      "tbt": 0,
+      "htmlTransfer": 1110,
+      "jsTransfer": 109874,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.184833526611328,
+        "scriptSeconds": 0.014098,
+        "nodes": 205
+      },
+      "afterVisits": {
+        "heapMB": 2.867961883544922,
+        "scriptSeconds": 0.037164,
+        "nodes": 202
+      },
+      "updates": {
+        "voteOne": 0.8000000000465661,
+        "voteAll": 0.8999999999068677,
+        "reverse": 1.3999999999068677
+      },
+      "visits": {
+        "toShow": 4.5,
+        "back": 5
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 2.2000000001862645,
+      "fcp": 28,
+      "lcp": 28,
+      "interactive": 40.60000000009313,
+      "tbt": 0,
+      "htmlTransfer": 1110,
+      "jsTransfer": 109874,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.1870079040527344,
+        "scriptSeconds": 0.012446,
+        "nodes": 205
+      },
+      "afterVisits": {
+        "heapMB": 2.867961883544922,
+        "scriptSeconds": 0.035829,
+        "nodes": 202
+      },
+      "updates": {
+        "voteOne": 0.6999999999534339,
+        "voteAll": 0.9000000001396984,
+        "reverse": 1.5
+      },
+      "visits": {
+        "toShow": 5.100000000093132,
+        "back": 5.5
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 1.8000000000465661,
+      "fcp": 20,
+      "lcp": 20,
+      "interactive": 41.5,
+      "tbt": 0,
+      "htmlTransfer": 1110,
+      "jsTransfer": 109874,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.187122344970703,
+        "scriptSeconds": 0.012927,
+        "nodes": 205
+      },
+      "afterVisits": {
+        "heapMB": 2.8683242797851562,
+        "scriptSeconds": 0.035572,
+        "nodes": 202
+      },
+      "updates": {
+        "voteOne": 0.6999999999534339,
+        "voteAll": 0.8999999999068677,
+        "reverse": 1.1999999999534339
+      },
+      "visits": {
+        "toShow": 4.300000000046566,
+        "back": 4.5
+      },
+      "problems": []
+    }
+  ],
+  "vue|desktop|20": [
+    {
+      "ttfb": 12.399999999906868,
+      "fcp": 32,
+      "lcp": 32,
+      "interactive": 41.199999999953434,
+      "tbt": 0,
+      "htmlTransfer": 1112,
+      "jsTransfer": 62768,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.02484130859375,
+        "scriptSeconds": 0.002579,
+        "nodes": 201
+      },
+      "afterVisits": {
+        "heapMB": 2.669811248779297,
+        "scriptSeconds": 0.010495,
+        "nodes": 201
+      },
+      "updates": {
+        "voteOne": 0.5999999998603016,
+        "voteAll": 0.6999999999534339,
+        "reverse": 1
+      },
+      "visits": {
+        "toShow": 5.099999999860302,
+        "back": 5.2999999998137355
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 2.699999999953434,
+      "fcp": 20,
+      "lcp": 20,
+      "interactive": 31.5,
+      "tbt": 0,
+      "htmlTransfer": 1112,
+      "jsTransfer": 62768,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.02484130859375,
+        "scriptSeconds": 0.002598,
+        "nodes": 201
+      },
+      "afterVisits": {
+        "heapMB": 2.669788360595703,
+        "scriptSeconds": 0.010571,
+        "nodes": 201
+      },
+      "updates": {
+        "voteOne": 0.5,
+        "voteAll": 0.6999999999534339,
+        "reverse": 1
+      },
+      "visits": {
+        "toShow": 4.899999999906868,
+        "back": 5.099999999860302
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 3.300000000046566,
+      "fcp": 24,
+      "lcp": 24,
+      "interactive": 41,
+      "tbt": 0,
+      "htmlTransfer": 1112,
+      "jsTransfer": 62768,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.024829864501953,
+        "scriptSeconds": 0.002589,
+        "nodes": 201
+      },
+      "afterVisits": {
+        "heapMB": 2.6697769165039062,
+        "scriptSeconds": 0.011317,
+        "nodes": 201
+      },
+      "updates": {
+        "voteOne": 0.6000000000931323,
+        "voteAll": 0.8000000000465661,
+        "reverse": 1.1999999999534339
+      },
+      "visits": {
+        "toShow": 6,
+        "back": 6.5
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 2.699999999953434,
+      "fcp": 36,
+      "lcp": 36,
+      "interactive": 31.0999999998603,
+      "tbt": 0,
+      "htmlTransfer": 1112,
+      "jsTransfer": 62768,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.02484130859375,
+        "scriptSeconds": 0.002668,
+        "nodes": 201
+      },
+      "afterVisits": {
+        "heapMB": 2.6699600219726562,
+        "scriptSeconds": 0.011706,
+        "nodes": 201
+      },
+      "updates": {
+        "voteOne": 0.5999999998603016,
+        "voteAll": 0.7999999998137355,
+        "reverse": 1.0999999998603016
+      },
+      "visits": {
+        "toShow": 4.899999999906868,
+        "back": 5.400000000139698
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 2.800000000046566,
+      "fcp": 36,
+      "lcp": 36,
+      "interactive": 30.600000000093132,
+      "tbt": 0,
+      "htmlTransfer": 1112,
+      "jsTransfer": 62768,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.02484130859375,
+        "scriptSeconds": 0.002457,
+        "nodes": 201
+      },
+      "afterVisits": {
+        "heapMB": 2.6699600219726562,
+        "scriptSeconds": 0.010263,
+        "nodes": 201
+      },
+      "updates": {
+        "voteOne": 0.4000000001396984,
+        "voteAll": 0.6000000000931323,
+        "reverse": 0.9000000001396984
+      },
+      "visits": {
+        "toShow": 4.600000000093132,
+        "back": 5.7000000001862645
+      },
+      "problems": []
+    }
+  ],
+  "ember|desktop|20": [
+    {
+      "ttfb": 26.100000000093132,
+      "fcp": 44,
+      "lcp": 44,
+      "interactive": 78.80000000004657,
+      "tbt": 0,
+      "htmlTransfer": 1299,
+      "jsTransfer": 89268,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.853412628173828,
+        "scriptSeconds": 0.004554,
+        "nodes": 460
+      },
+      "afterVisits": {
+        "heapMB": 3.4586334228515625,
+        "scriptSeconds": 0.01258,
+        "nodes": 375
+      },
+      "updates": {
+        "voteOne": 0.5,
+        "voteAll": 1.5,
+        "reverse": 1.0999999998603016
+      },
+      "visits": {
+        "toShow": 6,
+        "back": 9.600000000093132
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 12,
+      "fcp": 32,
+      "lcp": 32,
+      "interactive": 68.5,
+      "tbt": 0,
+      "htmlTransfer": 1299,
+      "jsTransfer": 89268,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.853229522705078,
+        "scriptSeconds": 0.004979,
+        "nodes": 460
+      },
+      "afterVisits": {
+        "heapMB": 3.4586448669433594,
+        "scriptSeconds": 0.012739,
+        "nodes": 375
+      },
+      "updates": {
+        "voteOne": 0.5,
+        "voteAll": 1.5,
+        "reverse": 1
+      },
+      "visits": {
+        "toShow": 5.399999999906868,
+        "back": 8.900000000139698
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 13.800000000046566,
+      "fcp": 32,
+      "lcp": 32,
+      "interactive": 72.10000000009313,
+      "tbt": 0,
+      "htmlTransfer": 1299,
+      "jsTransfer": 89268,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.8531532287597656,
+        "scriptSeconds": 0.005129,
+        "nodes": 460
+      },
+      "afterVisits": {
+        "heapMB": 3.4581146240234375,
+        "scriptSeconds": 0.013853,
+        "nodes": 375
+      },
+      "updates": {
+        "voteOne": 0.6999999999534339,
+        "voteAll": 1.8000000000465661,
+        "reverse": 1.1000000000931323
+      },
+      "visits": {
+        "toShow": 6.5,
+        "back": 10.699999999953434
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 11.5,
+      "fcp": 32,
+      "lcp": 32,
+      "interactive": 75,
+      "tbt": 0,
+      "htmlTransfer": 1299,
+      "jsTransfer": 89268,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.8532180786132812,
+        "scriptSeconds": 0.005117,
+        "nodes": 460
+      },
+      "afterVisits": {
+        "heapMB": 3.4587135314941406,
+        "scriptSeconds": 0.013477,
+        "nodes": 375
+      },
+      "updates": {
+        "voteOne": 0.5999999998603016,
+        "voteAll": 1.6000000000931323,
+        "reverse": 1.1000000000931323
+      },
+      "visits": {
+        "toShow": 5.399999999906868,
+        "back": 10
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 5.599999999860302,
+      "fcp": 24,
+      "lcp": 24,
+      "interactive": 77.5999999998603,
+      "tbt": 0,
+      "htmlTransfer": 1299,
+      "jsTransfer": 89268,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.8531532287597656,
+        "scriptSeconds": 0.005942,
+        "nodes": 460
+      },
+      "afterVisits": {
+        "heapMB": 3.4587059020996094,
+        "scriptSeconds": 0.012937,
+        "nodes": 375
+      },
+      "updates": {
+        "voteOne": 0.4000000001396984,
+        "voteAll": 1.5,
+        "reverse": 0.9000000001396984
+      },
+      "visits": {
+        "toShow": 4.5,
+        "back": 8.5
+      },
+      "problems": []
+    }
+  ],
+  "react|desktop|1000": [
+    {
+      "ttfb": 38.60000000009313,
+      "fcp": 92,
+      "lcp": 92,
+      "interactive": 124.89999999990687,
+      "tbt": 0,
+      "htmlTransfer": 18965,
+      "jsTransfer": 109874,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 8.262535095214844,
+        "scriptSeconds": 0.050732,
+        "nodes": 8045
+      },
+      "afterVisits": {
+        "heapMB": 6.571220397949219,
+        "scriptSeconds": 0.29225,
+        "nodes": 8042
+      },
+      "updates": {
+        "voteOne": 9.900000000139698,
+        "voteAll": 17.4000000001397,
+        "reverse": 36.4000000001397
+      },
+      "visits": {
+        "toShow": 11.5,
+        "back": 19.5
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 22.300000000046566,
+      "fcp": 88,
+      "lcp": 88,
+      "interactive": 123.39999999990687,
+      "tbt": 0,
+      "htmlTransfer": 18965,
+      "jsTransfer": 109874,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 8.262481689453125,
+        "scriptSeconds": 0.056075,
+        "nodes": 8045
+      },
+      "afterVisits": {
+        "heapMB": 6.570045471191406,
+        "scriptSeconds": 0.371691,
+        "nodes": 8042
+      },
+      "updates": {
+        "voteOne": 15.300000000046566,
+        "voteAll": 17.800000000046566,
+        "reverse": 40.800000000046566
+      },
+      "visits": {
+        "toShow": 9.600000000093132,
+        "back": 16.699999999953434
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 16.300000000046566,
+      "fcp": 84,
+      "lcp": 84,
+      "interactive": 118.30000000004657,
+      "tbt": 0,
+      "htmlTransfer": 18965,
+      "jsTransfer": 109874,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 8.262710571289062,
+        "scriptSeconds": 0.053835,
+        "nodes": 8045
+      },
+      "afterVisits": {
+        "heapMB": 6.572734832763672,
+        "scriptSeconds": 0.353082,
+        "nodes": 8042
+      },
+      "updates": {
+        "voteOne": 13.699999999953434,
+        "voteAll": 18.199999999953434,
+        "reverse": 42.299999999813735
+      },
+      "visits": {
+        "toShow": 11,
+        "back": 17.5
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 12.300000000046566,
+      "fcp": 88,
+      "lcp": 88,
+      "interactive": 129.4000000001397,
+      "tbt": 0,
+      "htmlTransfer": 18965,
+      "jsTransfer": 109874,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 8.262622833251953,
+        "scriptSeconds": 0.066133,
+        "nodes": 8045
+      },
+      "afterVisits": {
+        "heapMB": 6.577053070068359,
+        "scriptSeconds": 0.417557,
+        "nodes": 8042
+      },
+      "updates": {
+        "voteOne": 19.100000000093132,
+        "voteAll": 23.5,
+        "reverse": 50.799999999813735
+      },
+      "visits": {
+        "toShow": 10.400000000139698,
+        "back": 15.899999999906868
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 16.399999999906868,
+      "fcp": 80,
+      "lcp": 80,
+      "interactive": 116.89999999990687,
+      "tbt": 0,
+      "htmlTransfer": 18965,
+      "jsTransfer": 109874,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 8.26263427734375,
+        "scriptSeconds": 0.06001,
+        "nodes": 8045
+      },
+      "afterVisits": {
+        "heapMB": 6.572254180908203,
+        "scriptSeconds": 0.370435,
+        "nodes": 8042
+      },
+      "updates": {
+        "voteOne": 14.5,
+        "voteAll": 22.4000000001397,
+        "reverse": 33.89999999990687
+      },
+      "visits": {
+        "toShow": 9.800000000046566,
+        "back": 16.199999999953434
+      },
+      "problems": []
+    }
+  ],
+  "vue|desktop|1000": [
+    {
+      "ttfb": 33.199999999953434,
+      "fcp": 92,
+      "lcp": 92,
+      "interactive": 142.69999999995343,
+      "tbt": 11,
+      "htmlTransfer": 18966,
+      "jsTransfer": 62768,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 9.807525634765625,
+        "scriptSeconds": 0.003086,
+        "nodes": 8041
+      },
+      "afterVisits": {
+        "heapMB": 10.97833251953125,
+        "scriptSeconds": 0.016808,
+        "nodes": 8041
+      },
+      "updates": {
+        "voteOne": 7.599999999860302,
+        "voteAll": 15.699999999953434,
+        "reverse": 29
+      },
+      "visits": {
+        "toShow": 13.300000000046566,
+        "back": 32
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 25.600000000093132,
+      "fcp": 108,
+      "lcp": 108,
+      "interactive": 155.80000000004657,
+      "tbt": 9,
+      "htmlTransfer": 18966,
+      "jsTransfer": 62768,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 9.804668426513672,
+        "scriptSeconds": 0.003165,
+        "nodes": 8041
+      },
+      "afterVisits": {
+        "heapMB": 10.985847473144531,
+        "scriptSeconds": 0.015952,
+        "nodes": 8041
+      },
+      "updates": {
+        "voteOne": 7.5,
+        "voteAll": 15.800000000046566,
+        "reverse": 26
+      },
+      "visits": {
+        "toShow": 16.699999999953434,
+        "back": 27.600000000093132
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 27,
+      "fcp": 100,
+      "lcp": 100,
+      "interactive": 152.19999999995343,
+      "tbt": 14,
+      "htmlTransfer": 18966,
+      "jsTransfer": 62768,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 9.805309295654297,
+        "scriptSeconds": 0.003159,
+        "nodes": 8041
+      },
+      "afterVisits": {
+        "heapMB": 10.989543914794922,
+        "scriptSeconds": 0.020335,
+        "nodes": 8041
+      },
+      "updates": {
+        "voteOne": 7.7999999998137355,
+        "voteAll": 15.600000000093132,
+        "reverse": 29.199999999953434
+      },
+      "visits": {
+        "toShow": 11.899999999906868,
+        "back": 28.699999999953434
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 15,
+      "fcp": 72,
+      "lcp": 72,
+      "interactive": 122.10000000009313,
+      "tbt": 10,
+      "htmlTransfer": 18966,
+      "jsTransfer": 62768,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 9.80569839477539,
+        "scriptSeconds": 0.003678,
+        "nodes": 8041
+      },
+      "afterVisits": {
+        "heapMB": 10.991020202636719,
+        "scriptSeconds": 0.017397,
+        "nodes": 8041
+      },
+      "updates": {
+        "voteOne": 7.899999999906868,
+        "voteAll": 16,
+        "reverse": 28.399999999906868
+      },
+      "visits": {
+        "toShow": 13.400000000139698,
+        "back": 27.299999999813735
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 14.899999999906868,
+      "fcp": 72,
+      "lcp": 72,
+      "interactive": 121.0999999998603,
+      "tbt": 9,
+      "htmlTransfer": 18966,
+      "jsTransfer": 62768,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 9.804630279541016,
+        "scriptSeconds": 0.003054,
+        "nodes": 8041
+      },
+      "afterVisits": {
+        "heapMB": 10.988853454589844,
+        "scriptSeconds": 0.016172,
+        "nodes": 8041
+      },
+      "updates": {
+        "voteOne": 8.5,
+        "voteAll": 17.0999999998603,
+        "reverse": 27.9000000001397
+      },
+      "visits": {
+        "toShow": 11.900000000139698,
+        "back": 30.399999999906868
+      },
+      "problems": []
+    }
+  ],
+  "ember|desktop|1000": [
+    {
+      "ttfb": 179.69999999995343,
+      "fcp": 264,
+      "lcp": 264,
+      "interactive": 433.19999999995343,
+      "tbt": 139,
+      "htmlTransfer": 20166,
+      "jsTransfer": 89268,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 14.575164794921875,
+        "scriptSeconds": 0.00561,
+        "nodes": 20060
+      },
+      "afterVisits": {
+        "heapMB": 16.009830474853516,
+        "scriptSeconds": 0.017842,
+        "nodes": 16055
+      },
+      "updates": {
+        "voteOne": 9.300000000046566,
+        "voteAll": 51.0999999998603,
+        "reverse": 33
+      },
+      "visits": {
+        "toShow": 16.5,
+        "back": 90.5
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 156.10000000009313,
+      "fcp": 236,
+      "lcp": 236,
+      "interactive": 427.80000000004657,
+      "tbt": 165,
+      "htmlTransfer": 20166,
+      "jsTransfer": 89268,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 14.576248168945312,
+        "scriptSeconds": 0.006457,
+        "nodes": 20060
+      },
+      "afterVisits": {
+        "heapMB": 16.015609741210938,
+        "scriptSeconds": 0.01906,
+        "nodes": 16055
+      },
+      "updates": {
+        "voteOne": 10.300000000046566,
+        "voteAll": 57.60000000009313,
+        "reverse": 37.699999999953434
+      },
+      "visits": {
+        "toShow": 16.800000000046566,
+        "back": 101.5
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 148.20000000018626,
+      "fcp": 220,
+      "lcp": 220,
+      "interactive": 407.4000000001397,
+      "tbt": 150,
+      "htmlTransfer": 20166,
+      "jsTransfer": 89268,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 14.57461166381836,
+        "scriptSeconds": 0.005484,
+        "nodes": 20060
+      },
+      "afterVisits": {
+        "heapMB": 16.01272964477539,
+        "scriptSeconds": 0.017361,
+        "nodes": 16055
+      },
+      "updates": {
+        "voteOne": 7.699999999953434,
+        "voteAll": 51.0999999998603,
+        "reverse": 31.800000000046566
+      },
+      "visits": {
+        "toShow": 17.5,
+        "back": 114.29999999981374
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 161,
+      "fcp": 244,
+      "lcp": 244,
+      "interactive": 398.19999999995343,
+      "tbt": 133,
+      "htmlTransfer": 20166,
+      "jsTransfer": 89268,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 14.573448181152344,
+        "scriptSeconds": 0.005454,
+        "nodes": 20060
+      },
+      "afterVisits": {
+        "heapMB": 16.017742156982422,
+        "scriptSeconds": 0.018116,
+        "nodes": 16055
+      },
+      "updates": {
+        "voteOne": 10.099999999860302,
+        "voteAll": 51,
+        "reverse": 33.10000000009313
+      },
+      "visits": {
+        "toShow": 17.600000000093132,
+        "back": 95.5999999998603
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 180.10000000009313,
+      "fcp": 264,
+      "lcp": 264,
+      "interactive": 431.80000000004657,
+      "tbt": 139,
+      "htmlTransfer": 20166,
+      "jsTransfer": 89268,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 14.575153350830078,
+        "scriptSeconds": 0.00564,
+        "nodes": 20060
+      },
+      "afterVisits": {
+        "heapMB": 16.01443862915039,
+        "scriptSeconds": 0.018374,
+        "nodes": 16055
+      },
+      "updates": {
+        "voteOne": 10.600000000093132,
+        "voteAll": 54.300000000046566,
+        "reverse": 35
+      },
+      "visits": {
+        "toShow": 19.300000000046566,
+        "back": 97.19999999995343
+      },
+      "problems": []
+    }
+  ],
+  "react|mobile|20": [
+    {
+      "ttfb": 151.4000000001397,
+      "fcp": 200,
+      "lcp": 200,
+      "interactive": 910.6000000000931,
+      "tbt": 0,
+      "htmlTransfer": 1110,
+      "jsTransfer": 109874,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.184833526611328,
+        "scriptSeconds": 0.050635,
+        "nodes": 205
+      },
+      "afterVisits": {
+        "heapMB": 2.868022918701172,
+        "scriptSeconds": 0.144865,
+        "nodes": 202
+      },
+      "updates": {
+        "voteOne": 3.699999999953434,
+        "voteAll": 3.800000000046566,
+        "reverse": 5.699999999953434
+      },
+      "visits": {
+        "toShow": 15.199999999953434,
+        "back": 14.5
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151,
+      "fcp": 220,
+      "lcp": 220,
+      "interactive": 930.1999999999534,
+      "tbt": 0,
+      "htmlTransfer": 1110,
+      "jsTransfer": 109874,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.1848297119140625,
+        "scriptSeconds": 0.060407,
+        "nodes": 205
+      },
+      "afterVisits": {
+        "heapMB": 2.8680191040039062,
+        "scriptSeconds": 0.167883,
+        "nodes": 202
+      },
+      "updates": {
+        "voteOne": 3,
+        "voteAll": 4.5,
+        "reverse": 5.7999999998137355
+      },
+      "visits": {
+        "toShow": 13.399999999906868,
+        "back": 14.900000000139698
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.19999999995343,
+      "fcp": 208,
+      "lcp": 208,
+      "interactive": 938.2999999998137,
+      "tbt": 0,
+      "htmlTransfer": 1110,
+      "jsTransfer": 109874,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.1870079040527344,
+        "scriptSeconds": 0.064821,
+        "nodes": 205
+      },
+      "afterVisits": {
+        "heapMB": 2.867961883544922,
+        "scriptSeconds": 0.186348,
+        "nodes": 202
+      },
+      "updates": {
+        "voteOne": 4.099999999860302,
+        "voteAll": 6.599999999860302,
+        "reverse": 5.899999999906868
+      },
+      "visits": {
+        "toShow": 17.199999999953434,
+        "back": 15.599999999860302
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.39999999990687,
+      "fcp": 212,
+      "lcp": 212,
+      "interactive": 921.1999999999534,
+      "tbt": 0,
+      "htmlTransfer": 1110,
+      "jsTransfer": 109874,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.1848297119140625,
+        "scriptSeconds": 0.054405,
+        "nodes": 205
+      },
+      "afterVisits": {
+        "heapMB": 2.8680076599121094,
+        "scriptSeconds": 0.137752,
+        "nodes": 202
+      },
+      "updates": {
+        "voteOne": 2.5,
+        "voteAll": 3.5,
+        "reverse": 5.400000000139698
+      },
+      "visits": {
+        "toShow": 13.599999999860302,
+        "back": 14.699999999953434
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.0999999998603,
+      "fcp": 212,
+      "lcp": 212,
+      "interactive": 923.8999999999069,
+      "tbt": 0,
+      "htmlTransfer": 1110,
+      "jsTransfer": 109874,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.184833526611328,
+        "scriptSeconds": 0.05709,
+        "nodes": 205
+      },
+      "afterVisits": {
+        "heapMB": 2.868022918701172,
+        "scriptSeconds": 0.153407,
+        "nodes": 202
+      },
+      "updates": {
+        "voteOne": 3.6000000000931323,
+        "voteAll": 3.6000000000931323,
+        "reverse": 6.199999999953434
+      },
+      "visits": {
+        "toShow": 13.5,
+        "back": 14.300000000046566
+      },
+      "problems": []
+    }
+  ],
+  "vue|mobile|20": [
+    {
+      "ttfb": 151.0999999998603,
+      "fcp": 208,
+      "lcp": 208,
+      "interactive": 674.5999999998603,
+      "tbt": 9,
+      "htmlTransfer": 1112,
+      "jsTransfer": 62768,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.0262107849121094,
+        "scriptSeconds": 0.011945,
+        "nodes": 201
+      },
+      "afterVisits": {
+        "heapMB": 2.6711807250976562,
+        "scriptSeconds": 0.052165,
+        "nodes": 201
+      },
+      "updates": {
+        "voteOne": 3.0999999998603016,
+        "voteAll": 3.800000000046566,
+        "reverse": 4.600000000093132
+      },
+      "visits": {
+        "toShow": 14,
+        "back": 20.800000000046566
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151,
+      "fcp": 204,
+      "lcp": 204,
+      "interactive": 679.8000000000466,
+      "tbt": 14,
+      "htmlTransfer": 1112,
+      "jsTransfer": 62768,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.0262107849121094,
+        "scriptSeconds": 0.01253,
+        "nodes": 201
+      },
+      "afterVisits": {
+        "heapMB": 2.6711807250976562,
+        "scriptSeconds": 0.045958,
+        "nodes": 201
+      },
+      "updates": {
+        "voteOne": 2.300000000046566,
+        "voteAll": 2.3999999999068677,
+        "reverse": 4.400000000139698
+      },
+      "visits": {
+        "toShow": 13.700000000186265,
+        "back": 16.5
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.19999999995343,
+      "fcp": 224,
+      "lcp": 224,
+      "interactive": 685.3999999999069,
+      "tbt": 14,
+      "htmlTransfer": 1112,
+      "jsTransfer": 62768,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.026203155517578,
+        "scriptSeconds": 0.012982,
+        "nodes": 201
+      },
+      "afterVisits": {
+        "heapMB": 2.6712188720703125,
+        "scriptSeconds": 0.046431,
+        "nodes": 201
+      },
+      "updates": {
+        "voteOne": 2.199999999953434,
+        "voteAll": 2.800000000046566,
+        "reverse": 4.099999999860302
+      },
+      "visits": {
+        "toShow": 14.899999999906868,
+        "back": 20.5
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.19999999995343,
+      "fcp": 212,
+      "lcp": 212,
+      "interactive": 705.4000000001397,
+      "tbt": 35,
+      "htmlTransfer": 1112,
+      "jsTransfer": 62768,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.0262107849121094,
+        "scriptSeconds": 0.022465,
+        "nodes": 201
+      },
+      "afterVisits": {
+        "heapMB": 2.6713180541992188,
+        "scriptSeconds": 0.057523,
+        "nodes": 201
+      },
+      "updates": {
+        "voteOne": 3,
+        "voteAll": 4.5,
+        "reverse": 6.199999999953434
+      },
+      "visits": {
+        "toShow": 16.0999999998603,
+        "back": 18.5999999998603
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.39999999990687,
+      "fcp": 204,
+      "lcp": 204,
+      "interactive": 676.3000000000466,
+      "tbt": 14,
+      "htmlTransfer": 1112,
+      "jsTransfer": 62768,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.0262107849121094,
+        "scriptSeconds": 0.012411,
+        "nodes": 201
+      },
+      "afterVisits": {
+        "heapMB": 2.670623779296875,
+        "scriptSeconds": 0.049147,
+        "nodes": 201
+      },
+      "updates": {
+        "voteOne": 4.199999999953434,
+        "voteAll": 4.399999999906868,
+        "reverse": 8.600000000093132
+      },
+      "visits": {
+        "toShow": 13.199999999953434,
+        "back": 15
+      },
+      "problems": []
+    }
+  ],
+  "ember|mobile|20": [
+    {
+      "ttfb": 150.89999999990687,
+      "fcp": 204,
+      "lcp": 204,
+      "interactive": 887,
+      "tbt": 97,
+      "htmlTransfer": 1299,
+      "jsTransfer": 89268,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.8539466857910156,
+        "scriptSeconds": 0.025236,
+        "nodes": 460
+      },
+      "afterVisits": {
+        "heapMB": 3.4597816467285156,
+        "scriptSeconds": 0.063691,
+        "nodes": 375
+      },
+      "updates": {
+        "voteOne": 2.199999999953434,
+        "voteAll": 7.400000000139698,
+        "reverse": 4.800000000046566
+      },
+      "visits": {
+        "toShow": 18.800000000046566,
+        "back": 34.9000000001397
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.0999999998603,
+      "fcp": 220,
+      "lcp": 220,
+      "interactive": 909.5,
+      "tbt": 112,
+      "htmlTransfer": 1299,
+      "jsTransfer": 89268,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.854084014892578,
+        "scriptSeconds": 0.023624,
+        "nodes": 460
+      },
+      "afterVisits": {
+        "heapMB": 3.4599075317382812,
+        "scriptSeconds": 0.062018,
+        "nodes": 375
+      },
+      "updates": {
+        "voteOne": 3.300000000046566,
+        "voteAll": 8.100000000093132,
+        "reverse": 6.100000000093132
+      },
+      "visits": {
+        "toShow": 19,
+        "back": 35.800000000046566
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 154.9000000001397,
+      "fcp": 220,
+      "lcp": 220,
+      "interactive": 925.3000000000466,
+      "tbt": 124,
+      "htmlTransfer": 1299,
+      "jsTransfer": 89268,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.854419708251953,
+        "scriptSeconds": 0.037113,
+        "nodes": 460
+      },
+      "afterVisits": {
+        "heapMB": 3.4596633911132812,
+        "scriptSeconds": 0.070482,
+        "nodes": 375
+      },
+      "updates": {
+        "voteOne": 3.1000000000931323,
+        "voteAll": 7,
+        "reverse": 4.899999999906868
+      },
+      "visits": {
+        "toShow": 16.199999999953434,
+        "back": 35.699999999953434
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.30000000004657,
+      "fcp": 216,
+      "lcp": 216,
+      "interactive": 916.6000000000931,
+      "tbt": 106,
+      "htmlTransfer": 1299,
+      "jsTransfer": 89268,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.854473114013672,
+        "scriptSeconds": 0.027149,
+        "nodes": 460
+      },
+      "afterVisits": {
+        "heapMB": 3.4603500366210938,
+        "scriptSeconds": 0.065245,
+        "nodes": 375
+      },
+      "updates": {
+        "voteOne": 3.199999999953434,
+        "voteAll": 7.900000000139698,
+        "reverse": 5.099999999860302
+      },
+      "visits": {
+        "toShow": 24.5,
+        "back": 32.5999999998603
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151,
+      "fcp": 204,
+      "lcp": 204,
+      "interactive": 893,
+      "tbt": 98,
+      "htmlTransfer": 1299,
+      "jsTransfer": 89268,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.8544273376464844,
+        "scriptSeconds": 0.022639,
+        "nodes": 460
+      },
+      "afterVisits": {
+        "heapMB": 3.4595603942871094,
+        "scriptSeconds": 0.064653,
+        "nodes": 375
+      },
+      "updates": {
+        "voteOne": 3.300000000046566,
+        "voteAll": 10.699999999953434,
+        "reverse": 4.600000000093132
+      },
+      "visits": {
+        "toShow": 18.600000000093132,
+        "back": 38.5
+      },
+      "problems": []
+    }
+  ],
+  "react|mobile|1000": [
+    {
+      "ttfb": 151,
+      "fcp": 232,
+      "lcp": 232,
+      "interactive": 1034.8000000000466,
+      "tbt": 112,
+      "htmlTransfer": 18965,
+      "jsTransfer": 109874,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 8.264156341552734,
+        "scriptSeconds": 0.222145,
+        "nodes": 8045
+      },
+      "afterVisits": {
+        "heapMB": 6.579143524169922,
+        "scriptSeconds": 1.6096,
+        "nodes": 8042
+      },
+      "updates": {
+        "voteOne": 61.299999999813735,
+        "voteAll": 96.9000000001397,
+        "reverse": 232.80000000004657
+      },
+      "visits": {
+        "toShow": 42.89999999990687,
+        "back": 61.89999999990687
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.20000000018626,
+      "fcp": 200,
+      "lcp": 264,
+      "interactive": 1009.5,
+      "tbt": 91,
+      "htmlTransfer": 18965,
+      "jsTransfer": 109874,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 8.262916564941406,
+        "scriptSeconds": 0.197631,
+        "nodes": 8045
+      },
+      "afterVisits": {
+        "heapMB": 6.568611145019531,
+        "scriptSeconds": 1.483463,
+        "nodes": 8042
+      },
+      "updates": {
+        "voteOne": 56.200000000186265,
+        "voteAll": 82.70000000018626,
+        "reverse": 213.0999999998603
+      },
+      "visits": {
+        "toShow": 40.5,
+        "back": 69.69999999995343
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.10000000009313,
+      "fcp": 204,
+      "lcp": 304,
+      "interactive": 1032.6000000000931,
+      "tbt": 112,
+      "htmlTransfer": 18965,
+      "jsTransfer": 109874,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 8.264400482177734,
+        "scriptSeconds": 0.214285,
+        "nodes": 8045
+      },
+      "afterVisits": {
+        "heapMB": 6.578128814697266,
+        "scriptSeconds": 1.503063,
+        "nodes": 8042
+      },
+      "updates": {
+        "voteOne": 53.5999999998603,
+        "voteAll": 101,
+        "reverse": 215.19999999995343
+      },
+      "visits": {
+        "toShow": 35.39999999990687,
+        "back": 58.10000000009313
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.30000000004657,
+      "fcp": 208,
+      "lcp": 292,
+      "interactive": 1068.5,
+      "tbt": 126,
+      "htmlTransfer": 18965,
+      "jsTransfer": 109874,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 8.264434814453125,
+        "scriptSeconds": 0.250591,
+        "nodes": 8045
+      },
+      "afterVisits": {
+        "heapMB": 6.564720153808594,
+        "scriptSeconds": 1.478446,
+        "nodes": 8042
+      },
+      "updates": {
+        "voteOne": 51.4000000001397,
+        "voteAll": 87.69999999995343,
+        "reverse": 212.89999999990687
+      },
+      "visits": {
+        "toShow": 39.10000000009313,
+        "back": 89.9000000001397
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151,
+      "fcp": 196,
+      "lcp": 260,
+      "interactive": 1020.2000000001863,
+      "tbt": 108,
+      "htmlTransfer": 18965,
+      "jsTransfer": 109874,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 8.262466430664062,
+        "scriptSeconds": 0.214004,
+        "nodes": 8045
+      },
+      "afterVisits": {
+        "heapMB": 6.564105987548828,
+        "scriptSeconds": 1.40931,
+        "nodes": 8042
+      },
+      "updates": {
+        "voteOne": 60.89999999990687,
+        "voteAll": 97.4000000001397,
+        "reverse": 169.0999999998603
+      },
+      "visits": {
+        "toShow": 37.5,
+        "back": 67
+      },
+      "problems": []
+    }
+  ],
+  "vue|mobile|1000": [
+    {
+      "ttfb": 151.19999999995343,
+      "fcp": 200,
+      "lcp": 232,
+      "interactive": 827.6999999999534,
+      "tbt": 170,
+      "htmlTransfer": 18966,
+      "jsTransfer": 62768,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 9.804943084716797,
+        "scriptSeconds": 0.012911,
+        "nodes": 8041
+      },
+      "afterVisits": {
+        "heapMB": 10.960685729980469,
+        "scriptSeconds": 0.077622,
+        "nodes": 8041
+      },
+      "updates": {
+        "voteOne": 36.9000000001397,
+        "voteAll": 77.80000000004657,
+        "reverse": 164.9000000001397
+      },
+      "visits": {
+        "toShow": 51.200000000186265,
+        "back": 128.39999999990687
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.10000000009313,
+      "fcp": 244,
+      "lcp": 244,
+      "interactive": 851.2000000001863,
+      "tbt": 193,
+      "htmlTransfer": 18966,
+      "jsTransfer": 62768,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 9.804939270019531,
+        "scriptSeconds": 0.013402,
+        "nodes": 8041
+      },
+      "afterVisits": {
+        "heapMB": 10.962909698486328,
+        "scriptSeconds": 0.068261,
+        "nodes": 8041
+      },
+      "updates": {
+        "voteOne": 36.60000000009313,
+        "voteAll": 75,
+        "reverse": 188.69999999995343
+      },
+      "visits": {
+        "toShow": 52.10000000009313,
+        "back": 161.19999999995343
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.0999999998603,
+      "fcp": 208,
+      "lcp": 276,
+      "interactive": 920.8999999999069,
+      "tbt": 256,
+      "htmlTransfer": 18966,
+      "jsTransfer": 62768,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 9.807964324951172,
+        "scriptSeconds": 0.013383,
+        "nodes": 8041
+      },
+      "afterVisits": {
+        "heapMB": 10.964332580566406,
+        "scriptSeconds": 0.086626,
+        "nodes": 8041
+      },
+      "updates": {
+        "voteOne": 29,
+        "voteAll": 80.89999999990687,
+        "reverse": 182.19999999995343
+      },
+      "visits": {
+        "toShow": 58.39999999990687,
+        "back": 145.4000000001397
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.19999999995343,
+      "fcp": 316,
+      "lcp": 316,
+      "interactive": 865.6999999999534,
+      "tbt": 196,
+      "htmlTransfer": 18966,
+      "jsTransfer": 62768,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 9.804611206054688,
+        "scriptSeconds": 0.014803,
+        "nodes": 8041
+      },
+      "afterVisits": {
+        "heapMB": 10.973003387451172,
+        "scriptSeconds": 0.070514,
+        "nodes": 8041
+      },
+      "updates": {
+        "voteOne": 28.699999999953434,
+        "voteAll": 75.60000000009313,
+        "reverse": 171
+      },
+      "visits": {
+        "toShow": 51.4000000001397,
+        "back": 110.80000000004657
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.19999999995343,
+      "fcp": 204,
+      "lcp": 264,
+      "interactive": 890.6999999999534,
+      "tbt": 229,
+      "htmlTransfer": 18966,
+      "jsTransfer": 62768,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 9.804096221923828,
+        "scriptSeconds": 0.012277,
+        "nodes": 8041
+      },
+      "afterVisits": {
+        "heapMB": 10.962051391601562,
+        "scriptSeconds": 0.068335,
+        "nodes": 8041
+      },
+      "updates": {
+        "voteOne": 37.60000000009313,
+        "voteAll": 84.89999999990687,
+        "reverse": 194.89999999990687
+      },
+      "visits": {
+        "toShow": 42.5,
+        "back": 128.0999999998603
+      },
+      "problems": []
+    }
+  ],
+  "ember|mobile|1000": [
+    {
+      "ttfb": 184.19999999995343,
+      "fcp": 268,
+      "lcp": 268,
+      "interactive": 1506.6999999999534,
+      "tbt": 727,
+      "htmlTransfer": 20166,
+      "jsTransfer": 89268,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 14.572822570800781,
+        "scriptSeconds": 0.018057,
+        "nodes": 20060
+      },
+      "afterVisits": {
+        "heapMB": 16.003807067871094,
+        "scriptSeconds": 0.075454,
+        "nodes": 16055
+      },
+      "updates": {
+        "voteOne": 56.800000000046566,
+        "voteAll": 298,
+        "reverse": 172.89999999990687
+      },
+      "visits": {
+        "toShow": 114.19999999995343,
+        "back": 476.80000000004657
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 177.5,
+      "fcp": 260,
+      "lcp": 260,
+      "interactive": 1557.2000000001863,
+      "tbt": 783,
+      "htmlTransfer": 20166,
+      "jsTransfer": 89268,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 14.571491241455078,
+        "scriptSeconds": 0.022162,
+        "nodes": 20060
+      },
+      "afterVisits": {
+        "heapMB": 16.000598907470703,
+        "scriptSeconds": 0.079506,
+        "nodes": 16055
+      },
+      "updates": {
+        "voteOne": 38,
+        "voteAll": 279.5999999998603,
+        "reverse": 245.29999999981374
+      },
+      "visits": {
+        "toShow": 81,
+        "back": 446.60000000009313
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 165.5,
+      "fcp": 244,
+      "lcp": 244,
+      "interactive": 1557.3999999999069,
+      "tbt": 794,
+      "htmlTransfer": 20166,
+      "jsTransfer": 89268,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 14.571109771728516,
+        "scriptSeconds": 0.04392,
+        "nodes": 20060
+      },
+      "afterVisits": {
+        "heapMB": 16.132720947265625,
+        "scriptSeconds": 0.149082,
+        "nodes": 16055
+      },
+      "updates": {
+        "voteOne": 41.300000000046566,
+        "voteAll": 308.39999999990687,
+        "reverse": 228.20000000018626
+      },
+      "visits": {
+        "toShow": 80.0999999998603,
+        "back": 461
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 170.60000000009313,
+      "fcp": 256,
+      "lcp": 256,
+      "interactive": 1528,
+      "tbt": 765,
+      "htmlTransfer": 20166,
+      "jsTransfer": 89268,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 14.57242202758789,
+        "scriptSeconds": 0.026239,
+        "nodes": 20060
+      },
+      "afterVisits": {
+        "heapMB": 16.140865325927734,
+        "scriptSeconds": 0.13252,
+        "nodes": 16055
+      },
+      "updates": {
+        "voteOne": 40.300000000046566,
+        "voteAll": 293.5999999998603,
+        "reverse": 214.9000000001397
+      },
+      "visits": {
+        "toShow": 97.60000000009313,
+        "back": 436.30000000004657
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 169.19999999995343,
+      "fcp": 256,
+      "lcp": 256,
+      "interactive": 1554.6000000000931,
+      "tbt": 785,
+      "htmlTransfer": 20166,
+      "jsTransfer": 89268,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 14.571281433105469,
+        "scriptSeconds": 0.024047,
+        "nodes": 20060
+      },
+      "afterVisits": {
+        "heapMB": 15.99954605102539,
+        "scriptSeconds": 0.097161,
+        "nodes": 16055
+      },
+      "updates": {
+        "voteOne": 47.89999999990687,
+        "voteAll": 316.5,
+        "reverse": 187.9000000001397
+      },
+      "visits": {
+        "toShow": 116.89999999990687,
+        "back": 425.5
+      },
+      "problems": []
+    }
+  ]
+}

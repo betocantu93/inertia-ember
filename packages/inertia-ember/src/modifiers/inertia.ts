@@ -44,6 +44,11 @@ const CALLBACKS: Record<string, string> = {
   onPrefetched: 'prefetched',
 };
 
+function sameArgs(a: NamedArgs, b: NamedArgs): boolean {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((key) => key in b && a[key] === b[key]);
+}
+
 /**
  * Turns any element into an Inertia link: `<a href="/users" {{inertia}}>`,
  * `<button {{inertia href="/logout" method="post"}}>`, or `{{inertia href="/" prefetch="mount"}}`.
@@ -60,6 +65,7 @@ class InertiaModifier {
   baseParams: VisitOptions = {};
   visitParams: VisitOptions = {};
   listeners: Array<[string, Handler]> = [];
+  named: NamedArgs = {};
 
   install(element: HTMLElement, _positional: unknown[], named: NamedArgs): void {
     this.element = element;
@@ -71,6 +77,12 @@ class InertiaModifier {
   }
 
   update(_positional: unknown[], named: NamedArgs): void {
+    // Ember updates a modifier when anything its arguments were read from changed, even if the values are the same:
+    // a list row given a new object with the same id updates every link in it. Same values, nothing to do.
+    if (sameArgs(named, this.named)) {
+      return;
+    }
+
     this.configure(named);
   }
 
@@ -79,16 +91,19 @@ class InertiaModifier {
     this.removeListeners();
   }
 
-  configure({
-    cacheFor = 0,
-    prefetch = false,
-    cacheTags = [],
-    viewTransition = false,
-    component,
-    instant = false,
-    pageProps = null,
-    ...rest
-  }: NamedArgs): void {
+  configure(named: NamedArgs): void {
+    this.named = named;
+
+    const {
+      cacheFor = 0,
+      prefetch = false,
+      cacheTags = [],
+      viewTransition = false,
+      component,
+      instant = false,
+      pageProps = null,
+      ...rest
+    } = named;
     const params = rest as LinkOptions & Record<string, Callback | undefined>;
     const element = this.element;
 
