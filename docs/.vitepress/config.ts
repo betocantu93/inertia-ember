@@ -23,6 +23,7 @@ export default defineConfig({
     logo: '/logo.svg',
     nav: [
       { text: 'Guide', link: '/guide/introduction', activeMatch: '/guide/' },
+      { text: 'API', link: '/api/', activeMatch: '/api/' },
       { text: 'Examples', link: '/examples/', activeMatch: '/examples/' },
       { text: 'Live demo', link: DEMO_URL },
     ],
@@ -60,6 +61,51 @@ export default defineConfig({
             { text: 'Owner and services', link: '/guide/services' },
             { text: 'Server-side rendering', link: '/guide/ssr' },
             { text: 'Compared to other adapters', link: '/guide/differences' },
+          ],
+        },
+      ],
+      '/api/': [
+        { text: 'Overview', link: '/api/' },
+        {
+          // Sidebar labels are HTML, so the angle brackets are escaped.
+          text: 'Components',
+          items: [
+            { text: '&lt;Link&gt;', link: '/api/link' },
+            { text: '&lt;Form&gt;', link: '/api/form' },
+            { text: '&lt;Head&gt;', link: '/api/head' },
+            { text: '&lt;Deferred&gt;', link: '/api/deferred' },
+            { text: '&lt;WhenVisible&gt;', link: '/api/when-visible' },
+            { text: '&lt;WhenMounted&gt;', link: '/api/when-mounted' },
+            { text: '&lt;InfiniteScroll&gt;', link: '/api/infinite-scroll' },
+          ],
+        },
+        {
+          text: 'Forms and requests',
+          items: [
+            { text: 'useForm', link: '/api/use-form' },
+            { text: 'useHttp', link: '/api/use-http' },
+            { text: '{{bind}}', link: '/api/bind' },
+          ],
+        },
+        {
+          text: 'Visits',
+          items: [
+            { text: 'router', link: '/api/router' },
+            { text: '{{inertia}}', link: '/api/inertia-modifier' },
+          ],
+        },
+        {
+          text: 'Page and hooks',
+          items: [
+            { text: 'usePage and layout props', link: '/api/page' },
+            { text: 'usePoll, useRemember…', link: '/api/hooks' },
+          ],
+        },
+        {
+          text: 'Setup',
+          items: [
+            { text: 'createInertiaApp', link: '/api/create-inertia-app' },
+            { text: 'Types', link: '/api/types' },
           ],
         },
       ],

@@ -41,8 +41,9 @@ On the demo's idea page, "similar ideas" is deferred and the comments load when 
 `@onlyPrevious`, `@preserveUrl` and `@itemsElement`. It has `<:previous>`, `<:next>` and `<:loading>` blocks, which
 yield `loading`, `fetch`, `hasMore`, `autoMode` and `manualMode`.
 
-`...attributes` goes on the element that wraps the items. `@as` picks that element's tag, on both `<InfiniteScroll>`
-and `<WhenVisible>`: `@as="ul"` when the items are `<li>`.
+On `<InfiniteScroll>`, `...attributes` goes on the element that wraps the items, and `@as` picks its tag: `@as="ul"`
+when the items are `<li>`. On `<WhenVisible>`, `@as` is the tag of the empty element it watches, placed before the
+content (a `<li>` inside a list, say); the content isn't wrapped.
 
 The demo's Ideas page loads 12 ideas at a time as you scroll. See its [source](/examples/ideas), or
 <DemoLink path="/ideas">try it</DemoLink>.

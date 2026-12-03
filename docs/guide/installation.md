@@ -58,7 +58,8 @@ createInertiaApp({ resolve: (name) => pages[`./pages/${name}.gts`]!() });
 ## The server side
 
 Any Inertia v3 server works: Laravel, Laravel Rust, Rails, Django and so on. Its root view loads `app.ts` and has the
-usual `<div id="app" data-page="…">`, or the `<script data-page>` that v3 writes. The demo's root view, with Laravel
+`<script data-page="app" type="application/json">` that v3 writes with the first page (an older
+`<div id="app" data-page="…">` isn't read). The demo's root view, with Laravel
 Rust's template syntax:
 
 <<< @/../demo/resources/views/app.html

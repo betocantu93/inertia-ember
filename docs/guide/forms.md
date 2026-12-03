@@ -6,7 +6,7 @@ There are two ways to send a form, as in the other adapters: `useForm`, which ke
 ## useForm
 
 `useForm` gives you tracked fields, errors and state. The `{{bind}}` modifier connects an input to a field: text,
-number, checkbox (a boolean, or an array when there's a `value`), radio, select, multi-select and file.
+number, checkbox (a boolean, or a list of values when the field holds an array), radio, select, multi-select and file.
 
 ```gts
 import Component from '@glimmer/component';

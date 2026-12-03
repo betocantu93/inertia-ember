@@ -4,6 +4,16 @@ name: Demo image
 on:
   push:
     branches: [main]
+    # Only what goes into the image; a docs-only change doesn't rebuild it.
+    paths:
+      - demo/**
+      - packages/**
+      - deploy/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - .dockerignore
+      - .github/workflows/demo-image.yml
   workflow_dispatch:
 
 permissions:

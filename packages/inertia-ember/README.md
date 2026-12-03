@@ -48,7 +48,8 @@ createInertiaApp({ resolve: (name) => pages[`./pages/${name}.gts`]!() });
 ```
 
 The server side is any Inertia v3 server: Laravel, Laravel Rust, Rails, Django, and so on. The page has to load
-`app.ts` and have the usual `<div id="app" data-page="…">` (or the `<script data-page>` that v3 writes).
+`app.ts` and have the `<script data-page="app" type="application/json">` that v3 writes with the first page (an older
+`<div id="app" data-page="…">` isn't read).
 
 ## Pages and layouts
 
@@ -134,7 +135,7 @@ To turn your own element into a link, use the `{{inertia}}` modifier, which take
 ## Forms
 
 `useForm` gives you tracked fields, errors and state. `{{bind}}` connects an input to a field: text, number,
-checkbox (a boolean, or an array when there's a `value`), radio, select, multi-select and file.
+checkbox (a boolean, or a list of values when the field holds an array), radio, select, multi-select and file.
 
 ```gts
 import Component from '@glimmer/component';
@@ -248,8 +249,8 @@ for code that follows the Vue and Svelte adapters.
 `<InfiniteScroll>` takes `@buffer`, `@manual`, `@manualAfter`, `@reverse`, `@autoScroll`, `@onlyNext`,
 `@onlyPrevious`, `@preserveUrl` and `@itemsElement`. It has `<:previous>`, `<:next>` and `<:loading>` blocks, which
 yield `loading`, `fetch`, `hasMore`, `autoMode` and `manualMode`. `...attributes` goes on the element that wraps the
-items. `@as` picks that element's tag on both `<InfiniteScroll>` and `<WhenVisible>`: `@as="ul"` when the items are
-`<li>`.
+items, and `@as` picks its tag: `@as="ul"` when the items are `<li>`. On `<WhenVisible>`, `@as` is the tag of the empty
+element it watches, placed before the content; the content isn't wrapped.
 
 Content that only makes sense in the browser (a chart, anything that reads `window`) goes in `<WhenMounted>`; server
 rendering shows its fallback:
