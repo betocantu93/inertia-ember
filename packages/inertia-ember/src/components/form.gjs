@@ -82,8 +82,8 @@ export default class Form extends Component {
 
   setup = (element) => {
     this.element = element;
+    // The form's own fields live in the DOM; `isDirty` compares against this snapshot.
     this.defaultData = this.getFormData();
-    this.form.defaults(this.getData());
 
     const update = (event) => this.updateDirtyState(event);
     const events = ['input', 'change', 'reset'];

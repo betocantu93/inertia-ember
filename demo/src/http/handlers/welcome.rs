@@ -1,5 +1,10 @@
 use laravel::inertia::{self, Page, props};
 
-pub async fn show() -> Page {
-    inertia::render("Welcome", props! { laravelVersion => laravel::VERSION })
+use crate::models::{Comment, Idea};
+
+pub async fn show() -> laravel::Result<Page> {
+    let ideas = Idea::query().count().await?;
+    let comments = Comment::query().count().await?;
+
+    Ok(inertia::render("Welcome", props! { ideas, comments }))
 }

@@ -6,7 +6,9 @@
     "dev": "concurrently --kill-others --names server,vite --prefix-colors blue,magenta \"npm run dev:server\" \"npm run dev:vite\"",
     "dev:server": "nodemon --watch src --watch database/migrations --watch Cargo.toml --watch .env --ext rs,sql,toml,env --delay 300ms --signal SIGTERM --exec \"cargo run\"",
     "dev:vite": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "e2e": "node e2e/flow.cjs",
+    "setup": "cp -n .env.example .env; cargo run -q -- key:generate -n; cargo run -q -- migrate:fresh --seed -n"
   },
   "dependencies": {
     "@glimmer/component": "^2.2.1",

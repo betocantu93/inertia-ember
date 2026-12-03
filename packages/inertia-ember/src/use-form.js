@@ -48,6 +48,8 @@ export class InertiaForm {
   @tracked _defaults;
 
   #store;
+  // Field names, kept out of tracking so data() can run while defaults change.
+  #keys = [];
   #rememberKey;
   #resolveData;
   #isDataFunction;
@@ -74,6 +76,7 @@ export class InertiaForm {
       );
     }
 
+    this.#keys = Object.keys(initial);
     this.#store = trackedObject(cloneDeep(initial));
     this._defaults = cloneDeep(initial);
     this.errors = restored?.errors ?? {};
@@ -102,7 +105,7 @@ export class InertiaForm {
 
   /** The form's fields as a plain object. */
   data() {
-    return Object.keys(this._defaults).reduce((carry, key) => {
+    return this.#keys.reduce((carry, key) => {
       carry[key] = cloneDeep(this.#store[key]);
       return carry;
     }, {});
@@ -116,6 +119,10 @@ export class InertiaForm {
     }
 
     const [root, ...rest] = String(path).split('.');
+
+    if (!this.#keys.includes(root)) {
+      this.#keys.push(root);
+    }
 
     if (rest.length === 0) {
       this.#store[root] = value;
@@ -147,6 +154,12 @@ export class InertiaForm {
       this._defaults = set(cloneDeep(this._defaults), fieldOrFields, maybeValue);
     } else {
       this._defaults = Object.assign(cloneDeep(this._defaults), fieldOrFields);
+    }
+
+    for (const key of Object.keys(this._defaults)) {
+      if (!this.#keys.includes(key)) {
+        this.#keys.push(key);
+      }
     }
 
     return this;

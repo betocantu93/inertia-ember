@@ -109,6 +109,7 @@ class InertiaModifier {
       preserveUrl: params.preserveUrl || false,
       only: params.only || [],
       except: params.except || [],
+      reset: params.reset || [],
       headers: params.headers || {},
       async: params.async || false,
       component: resolvedComponent,

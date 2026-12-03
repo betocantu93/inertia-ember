@@ -6,7 +6,7 @@ import inertia from '../modifiers/inertia.js';
 /**
  * `<Link @href="/users">Users</Link>` visits a page without a full reload. Every Inertia link option is an
  * argument: `@method`, `@data`, `@replace`, `@preserveScroll`, `@preserveState`, `@only`, `@except`,
- * `@prefetch` (true, "hover", "click", "mount" or a list), `@cacheFor`, `@viewTransition`, and the visit
+ * `@reset` (merge props to replace instead of append), `@prefetch` (true, "hover", "click", "mount" or a list), `@cacheFor`, `@viewTransition`, and the visit
  * callbacks such as `@onSuccess`. A link with a method other than GET renders a `<button>`.
  */
 export default class Link extends Component {
@@ -50,6 +50,7 @@ export default class Link extends Component {
           preserveUrl=@preserveUrl
           only=@only
           except=@except
+          reset=@reset
           headers=@headers
           queryStringArrayFormat=@queryStringArrayFormat
           async=@async
@@ -89,6 +90,7 @@ export default class Link extends Component {
           preserveUrl=@preserveUrl
           only=@only
           except=@except
+          reset=@reset
           headers=@headers
           queryStringArrayFormat=@queryStringArrayFormat
           async=@async
@@ -128,6 +130,7 @@ export default class Link extends Component {
           preserveState=@preserveState
           only=@only
           except=@except
+          reset=@reset
           prefetch=@prefetch
           cacheFor=@cacheFor
           onSuccess=@onSuccess

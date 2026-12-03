@@ -1,0 +1,162 @@
+import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
+import { array, fn, hash } from '@ember/helper';
+import { on } from '@ember/modifier';
+import { InfiniteScroll, Link, router, useRemember } from 'inertia-ember';
+
+import { CategoryBadge, inputClass, PageHeader } from '../../components/ui.gjs';
+
+const eq = (a, b) => a === b;
+
+const excerpt = (text) => (text.length > 140 ? `${text.slice(0, 140).trimEnd()}…` : text);
+
+export default class IdeasIndex extends Component {
+  // Kept in browser history: go to an idea and come back, and the view you picked is still there.
+  view = useRemember({ mode: 'grid' }, 'Ideas/Index:view');
+
+  @tracked search = this.args.props.filters.search ?? '';
+  timer = null;
+
+  get category() {
+    return this.args.props.filters.category ?? null;
+  }
+
+  get ideas() {
+    return this.args.props.ideas.data;
+  }
+
+  get total() {
+    return this.args.props.ideas.total;
+  }
+
+  get listClass() {
+    return this.view.mode === 'grid' ? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3' : 'flex flex-col gap-3';
+  }
+
+  // Swap the list for the first page of the new results, keeping the input focused.
+  visit(params) {
+    router.get('/ideas', params, {
+      preserveState: true,
+      preserveScroll: true,
+      replace: true,
+      only: ['ideas', 'filters'],
+      reset: ['ideas'],
+    });
+  }
+
+  updateSearch = (event) => {
+    this.search = event.target.value;
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.visit({ search: this.search || undefined, category: this.category || undefined }), 250);
+  };
+
+  setView = (mode) => {
+    this.view.mode = mode;
+  };
+
+  willDestroy() {
+    super.willDestroy();
+    clearTimeout(this.timer);
+  }
+
+  <template>
+    <PageHeader
+      @eyebrow="InfiniteScroll · partial reloads"
+      @title="Ideas"
+      @lead="Scroll to load more. Filters change the URL with partial reloads that only ask for the list."
+    >
+      <Link
+        @href="/ideas/new"
+        class="rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-stone-700"
+      >New idea</Link>
+    </PageHeader>
+
+    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <label class="relative flex-1">
+        <span class="sr-only">Search ideas</span>
+        <input
+          type="search"
+          value={{this.search}}
+          placeholder="Search titles and descriptions…"
+          class={{inputClass}}
+          data-test-search
+          {{on "input" this.updateSearch}}
+        />
+      </label>
+      <div class="flex shrink-0 rounded-lg bg-white p-1 shadow-sm ring-1 ring-stone-200" role="group" aria-label="View">
+        <button
+          type="button"
+          class="rounded-md px-3 py-1 text-sm {{if (eq this.view.mode 'grid') 'bg-stone-900 text-white' 'text-stone-600'}}"
+          aria-pressed={{if (eq this.view.mode "grid") "true" "false"}}
+          data-test-view="grid"
+          {{on "click" (fn this.setView "grid")}}
+        >Grid</button>
+        <button
+          type="button"
+          class="rounded-md px-3 py-1 text-sm {{if (eq this.view.mode 'list') 'bg-stone-900 text-white' 'text-stone-600'}}"
+          aria-pressed={{if (eq this.view.mode "list") "true" "false"}}
+          data-test-view="list"
+          {{on "click" (fn this.setView "list")}}
+        >List</button>
+      </div>
+    </div>
+
+    <nav class="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Categories">
+      <Link
+        @href="/ideas"
+        @data={{if this.search (hash search=this.search)}}
+        @only={{array "ideas" "filters"}}
+        @reset={{array "ideas"}}
+        @preserveState={{true}}
+        class="shrink-0 rounded-full px-3 py-1 text-sm font-medium ring-1
+          {{if this.category 'bg-white text-stone-600 ring-stone-200' 'bg-stone-900 text-white ring-stone-900'}}"
+      >All</Link>
+      {{#each @props.categories as |category|}}
+        <Link
+          @href="/ideas"
+          @data={{hash category=category search=(if this.search this.search)}}
+          @only={{array "ideas" "filters"}}
+          @reset={{array "ideas"}}
+          @preserveState={{true}}
+          class="shrink-0 rounded-full px-3 py-1 text-sm font-medium ring-1
+            {{if (eq category this.category) 'bg-stone-900 text-white ring-stone-900' 'bg-white text-stone-600 ring-stone-200'}}"
+          data-test-category={{category}}
+        >{{category}}</Link>
+      {{/each}}
+    </nav>
+
+    <p class="mb-4 text-sm text-stone-500" data-test-count>
+      Showing
+      {{this.ideas.length}}
+      of
+      {{this.total}}
+    </p>
+
+    <InfiniteScroll @data="ideas" @buffer={{400}} class={{this.listClass}} data-test-ideas>
+      <:default>
+        {{#each this.ideas key="id" as |idea|}}
+          <Link
+            @href="/ideas/{{idea.id}}"
+            @prefetch={{true}}
+            class="flex flex-col rounded-xl bg-white p-4 shadow-sm ring-1 ring-stone-200 transition hover:shadow-md hover:ring-stone-300"
+            data-test-idea={{idea.id}}
+          >
+            <div class="mb-2 flex items-center justify-between gap-2">
+              <CategoryBadge @category={{idea.category}} />
+              <span class="font-mono text-xs text-stone-500">▲ {{idea.votes}}</span>
+            </div>
+            <h2 class="font-semibold text-balance">{{idea.title}}</h2>
+            <p class="mt-1 text-sm text-stone-600">{{excerpt idea.body}}</p>
+          </Link>
+        {{else}}
+          <p class="col-span-full rounded-xl border border-dashed border-stone-300 p-8 text-center text-stone-500">
+            No ideas match. Try another search.
+          </p>
+        {{/each}}
+      </:default>
+      <:loading>
+        <p class="py-6 text-center text-sm text-stone-500" data-test-loading-more>Loading more ideas…</p>
+      </:loading>
+    </InfiniteScroll>
+  </template>
+}
