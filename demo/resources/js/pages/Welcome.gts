@@ -4,28 +4,8 @@ import { on } from '@ember/modifier';
 import { bind, Link, type PageSignature, useHttp } from 'inertia-ember';
 
 import { buttonClass, FieldError, inputClass } from '../components/ui.gts';
-
-// Kept in a string so formatters leave its line breaks alone.
-const SAMPLE = `interface Props {
-  idea: Idea;
-  similar?: Idea[]; // deferred
-}
-
-export default class Show
-  extends Component<PageSignature<Props>> {
-  <template>
-    <h1>{{@props.idea.title}}</h1>
-
-    <Deferred @data="similar">
-      <:default>…</:default>
-      <:fallback><Skeleton /></:fallback>
-    </Deferred>
-
-    <Link @href={{this.voteUrl}} @method="post" @preserveScroll={{true}}>
-      Vote
-    </Link>
-  </template>
-}`;
+// The hero's code sample, shown as text: a plain file, so formatters leave its line breaks alone.
+import SAMPLE from '../hero-sample.txt?raw';
 
 // useHttp posts JSON to an API route: no visit, the page stays, and a 422 fills form.errors.
 class Subscribe extends Component {

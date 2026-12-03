@@ -1,0 +1,20 @@
+interface Props {
+  idea: Idea;
+  similar?: Idea[]; // deferred
+}
+
+export default class Show
+  extends Component<PageSignature<Props>> {
+  <template>
+    <h1>{{@props.idea.title}}</h1>
+
+    <Deferred @data="similar">
+      <:default>…</:default>
+      <:fallback><Skeleton /></:fallback>
+    </Deferred>
+
+    <Link @href={{this.voteUrl}} @method="post" @preserveScroll={{true}}>
+      Vote
+    </Link>
+  </template>
+}
