@@ -9,7 +9,9 @@ const check = (name, ok, detail = '') => {
 
 (async () => {
   const browser = await chromium.launch();
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+  });
   await context.route(/fonts\.bunny\.net/, (route) => route.fulfill({ status: 200, body: '' }));
   const page = await context.newPage();
   const errors = [];
@@ -48,10 +50,16 @@ const check = (name, ok, detail = '') => {
     const first = await page.locator('[data-test-idea]').count();
     check('pages come in twelves', first > 0 && first % 12 === 0, String(first));
     await page.mouse.wheel(0, 20000);
-    await page.waitForFunction((n) => document.querySelectorAll('[data-test-idea]').length > n, first, { timeout: 8000 });
+    await page.waitForFunction((n) => document.querySelectorAll('[data-test-idea]').length > n, first, {
+      timeout: 8000,
+    });
     const second = await page.locator('[data-test-idea]').count();
     check('scrolling loads the next page', second === first + 12, `${first} -> ${second}`);
-    check('count text follows', (await page.locator('[data-test-count]').innerText()).includes(`${second} of 60`), await page.locator('[data-test-count]').innerText());
+    check(
+      'count text follows',
+      (await page.locator('[data-test-count]').innerText()).includes(`${second} of 60`),
+      await page.locator('[data-test-count]').innerText(),
+    );
   });
 
   await step('category filter', async () => {
@@ -71,7 +79,10 @@ const check = (name, ok, detail = '') => {
     await page.waitForTimeout(400);
     const n = await page.locator('[data-test-idea]').count();
     check('search narrows the list', n >= 1, `"${word}" -> ${n}`);
-    check('search input kept focus', await page.evaluate(() => document.activeElement?.hasAttribute('data-test-search')));
+    check(
+      'search input kept focus',
+      await page.evaluate(() => document.activeElement?.hasAttribute('data-test-search')),
+    );
   });
 
   await step('remember view', async () => {
@@ -82,7 +93,10 @@ const check = (name, ok, detail = '') => {
     await page.goBack();
     await page.waitForURL('**/ideas');
     await page.waitForTimeout(300);
-    check('list view survives back button', (await page.locator('[data-test-view="list"]').getAttribute('aria-pressed')) === 'true');
+    check(
+      'list view survives back button',
+      (await page.locator('[data-test-view="list"]').getAttribute('aria-pressed')) === 'true',
+    );
   });
 
   await step('show: deferred + when visible', async () => {
@@ -92,10 +106,19 @@ const check = (name, ok, detail = '') => {
     await page.locator('[data-test-similar]').waitFor({ timeout: 5000 });
     check('similar ideas arrive', true);
     const firstVisit = await page.evaluate(async () => {
-      const response = await fetch('/ideas/1', { headers: { 'X-Inertia': 'true', Accept: 'text/html, application/xhtml+xml' } });
+      const response = await fetch('/ideas/1', {
+        headers: {
+          'X-Inertia': 'true',
+          Accept: 'text/html, application/xhtml+xml',
+        },
+      });
       return Object.keys((await response.json()).props);
     });
-    check('first response leaves comments out', !firstVisit.includes('comments') && !firstVisit.includes('similar'), firstVisit.join(','));
+    check(
+      'first response leaves comments out',
+      !firstVisit.includes('comments') && !firstVisit.includes('similar'),
+      firstVisit.join(','),
+    );
     await page.locator('#comments-title').scrollIntoViewIfNeeded();
     await page.locator('[data-test-comments]').waitFor({ timeout: 5000 });
     check('comments load when visible', (await page.locator('[data-test-comments] li').count()) >= 1);
@@ -105,7 +128,9 @@ const check = (name, ok, detail = '') => {
     await page.evaluate(() => window.scrollTo(0, 0));
     const before = Number(await page.locator('[data-test-votes]').innerText());
     await page.locator('[data-test-vote]').click();
-    await page.waitForFunction((n) => Number(document.querySelector('[data-test-votes]').innerText) === n + 1, before, { timeout: 5000 });
+    await page.waitForFunction((n) => Number(document.querySelector('[data-test-votes]').innerText) === n + 1, before, {
+      timeout: 5000,
+    });
     check('vote adds one', true, `${before} -> ${before + 1}`);
   });
 
@@ -119,9 +144,15 @@ const check = (name, ok, detail = '') => {
     await page.locator('#comment-body').fill('Glimmer and Rust, what a pair.');
     await page.getByRole('button', { name: 'Post comment' }).click();
     await page.locator('[data-test-toast]').waitFor({ timeout: 5000 });
-    await page.waitForFunction((n) => document.querySelectorAll('[data-test-comments] li').length === n + 1, count, { timeout: 5000 });
+    await page.waitForFunction((n) => document.querySelectorAll('[data-test-comments] li').length === n + 1, count, {
+      timeout: 5000,
+    });
     check('comment appears and toast shows', true, await page.locator('[data-test-toast]').innerText());
-    check('body field reset, name kept', (await page.locator('#comment-body').inputValue()) === '' && (await page.locator('#comment-author').inputValue()) === 'Ada');
+    check(
+      'body field reset, name kept',
+      (await page.locator('#comment-body').inputValue()) === '' &&
+        (await page.locator('#comment-author').inputValue()) === 'Ada',
+    );
   });
 
   await step('create with <Form>', async () => {
@@ -136,7 +167,11 @@ const check = (name, ok, detail = '') => {
     await page.locator('[data-test-submit]').click();
     await page.waitForURL(/\/ideas\/\d+$/);
     await page.locator('[data-test-toast]').waitFor();
-    check('redirects to the new idea with a toast', (await page.locator('[data-test-title]').innerText()) === 'Ship inertia-ember', await page.locator('[data-test-toast]').innerText());
+    check(
+      'redirects to the new idea with a toast',
+      (await page.locator('[data-test-title]').innerText()) === 'Ship inertia-ember',
+      await page.locator('[data-test-toast]').innerText(),
+    );
   });
 
   await step('edit with useForm + bind', async () => {
@@ -172,7 +207,11 @@ const check = (name, ok, detail = '') => {
     check('tab title from <Head>', (await page.title()).includes('votes · Live'), await page.title());
     const votes = Number(await page.locator('[data-test-stat="votes"]').innerText());
     await page.locator('[data-test-simulate]').click();
-    await page.waitForFunction((n) => Number(document.querySelector('[data-test-stat="votes"]').innerText) >= n + 10, votes, { timeout: 5000 });
+    await page.waitForFunction(
+      (n) => Number(document.querySelector('[data-test-stat="votes"]').innerText) >= n + 10,
+      votes,
+      { timeout: 5000 },
+    );
     check('simulate adds 10 votes', true);
     await page.locator('[data-test-toggle]').click();
     const t3 = await page.locator('[data-test-stat="time"]').innerText();
@@ -190,11 +229,20 @@ const check = (name, ok, detail = '') => {
   });
 
   await step('404 page', async () => {
-    const response = await page.goto(BASE + '/nope', { waitUntil: 'networkidle' });
-    check('unknown URL renders the Error page', response.status() === 404 && (await page.locator('[data-test-status]').innerText()) === '404');
+    const response = await page.goto(BASE + '/nope', {
+      waitUntil: 'networkidle',
+    });
+    check(
+      'unknown URL renders the Error page',
+      response.status() === 404 && (await page.locator('[data-test-status]').innerText()) === '404',
+    );
   });
 
   console.log(results.join('\n'));
   console.log(errors.length ? `\nBrowser errors:\n${[...new Set(errors)].join('\n')}` : '\nNo browser errors.');
   await browser.close();
+
+  if (results.some((line) => line.startsWith('FAIL'))) {
+    process.exitCode = 1;
+  }
 })();

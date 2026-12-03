@@ -20,7 +20,10 @@ class PollState {
  */
 export function usePoll(owner, interval, requestOptions = {}, options = {}) {
   const autoStart = options.autoStart ?? true;
-  const { start, stop, destroy } = router.poll(interval, requestOptions, { ...options, autoStart: false });
+  const { start, stop, destroy } = router.poll(interval, requestOptions, {
+    ...options,
+    autoStart: false,
+  });
   const state = new PollState();
 
   const api = {

@@ -69,13 +69,13 @@ export default class Deferred extends Component {
     {{#if this.showContent}}
       {{yield (hash reloading=this.reloading)}}
     {{else if this.failed}}
-      {{#if (has-block "rescue")}}
-        {{yield (hash reloading=this.reloading) to="rescue"}}
+      {{#if (has-block 'rescue')}}
+        {{yield (hash reloading=this.reloading) to='rescue'}}
       {{else}}
-        {{yield to="fallback"}}
+        {{yield to='fallback'}}
       {{/if}}
     {{else}}
-      {{yield to="fallback"}}
+      {{yield to='fallback'}}
     {{/if}}
   </template>
 }

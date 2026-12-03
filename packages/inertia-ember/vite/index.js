@@ -62,7 +62,9 @@ export default function ember(options = {}) {
 
       config() {
         return {
-          resolve: { extensions: ['.mjs', '.js', '.mts', '.ts', '.gjs', '.gts', '.json'] },
+          resolve: {
+            extensions: ['.mjs', '.js', '.mts', '.ts', '.gjs', '.gts', '.json'],
+          },
           optimizeDeps: {
             // Pre-bundling would skip the template compiler below.
             exclude: ['inertia-ember', 'ember-source', '@glimmer/component'],
@@ -85,7 +87,12 @@ export default function ember(options = {}) {
           sourceMaps: true,
           plugins: [
             ...(typescript
-              ? [[require.resolve('@babel/plugin-transform-typescript'), { allowDeclareFields: true, onlyRemoveTypeImports: true }]]
+              ? [
+                  [
+                    require.resolve('@babel/plugin-transform-typescript'),
+                    { allowDeclareFields: true, onlyRemoveTypeImports: true },
+                  ],
+                ]
               : []),
             [require.resolve('decorator-transforms'), { runtime: { import: DECORATOR_RUNTIME } }],
             [require.resolve('babel-plugin-ember-template-compilation'), { compiler, targetFormat: 'wire' }],
@@ -128,7 +135,10 @@ export default function ember(options = {}) {
         let map;
 
         if (TEMPLATE_FILE.test(file)) {
-          const result = new Preprocessor().process(code, { filename: file, inline_source_map: false });
+          const result = new Preprocessor().process(code, {
+            filename: file,
+            inline_source_map: false,
+          });
           source = result.code;
           map = result.map;
         } else if (!NEEDS_BABEL.test(code)) {

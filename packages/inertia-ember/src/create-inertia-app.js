@@ -102,7 +102,12 @@ export default async function createInertiaApp({
   const result = renderComponent(App, {
     into: element,
     owner,
-    args: { initialPage, initialComponent, resolveComponent, defaultLayout: layout },
+    args: {
+      initialPage,
+      initialComponent,
+      resolveComponent,
+      defaultLayout: layout,
+    },
   });
 
   if (progress) {

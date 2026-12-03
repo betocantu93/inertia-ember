@@ -79,7 +79,7 @@ export default class Link extends Component {
       >{{yield}}</a>
     {{else if this.isButton}}
       <button
-        type="button"
+        type='button'
         {{inertia
           href=this.url
           method=this.method
@@ -119,8 +119,8 @@ export default class Link extends Component {
       >{{yield}}</button>
     {{else}}
       <span
-        role="link"
-        tabindex="0"
+        role='link'
+        tabindex='0'
         {{inertia
           href=this.url
           method=this.method

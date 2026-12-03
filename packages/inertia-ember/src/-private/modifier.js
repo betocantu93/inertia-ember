@@ -14,7 +14,9 @@ export function defineModifier(Definition) {
       },
 
       installModifier(state, element, args) {
-        state.instance.install(element, [...args.positional], { ...args.named });
+        state.instance.install(element, [...args.positional], {
+          ...args.named,
+        });
       },
 
       updateModifier(state, args) {

@@ -90,7 +90,7 @@ export default class WhenVisible extends Component {
     {{#if this.loaded}}
       {{yield (hash fetching=this.fetching)}}
     {{else}}
-      {{yield to="fallback"}}
+      {{yield to='fallback'}}
     {{/if}}
   </template>
 }

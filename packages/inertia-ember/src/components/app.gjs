@@ -60,7 +60,7 @@ const Render = <template>
       <Render @node={{@node.child}} />
     </@node.component>
   {{else}}
-    {{#each @node.keys key="id"}}
+    {{#each @node.keys key='id'}}
       <@node.component @props={{@node.props}} />
     {{/each}}
   {{/if}}

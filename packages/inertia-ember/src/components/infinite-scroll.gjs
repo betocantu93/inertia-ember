@@ -238,20 +238,20 @@ export default class InfiniteScroll extends Component {
   <template>
     {{#if this.showStartTop}}
       <div {{ref this.registerStart}}>
-        {{#if (has-block "previous")}}
-          {{yield this.previous to="previous"}}
+        {{#if (has-block 'previous')}}
+          {{yield this.previous to='previous'}}
         {{else if this.loadingPrevious}}
-          {{yield this.previous to="loading"}}
+          {{yield this.previous to='loading'}}
         {{/if}}
       </div>
     {{/if}}
 
     {{#if this.showEndTop}}
       <div {{ref this.registerEnd}}>
-        {{#if (has-block "next")}}
-          {{yield this.next to="next"}}
+        {{#if (has-block 'next')}}
+          {{yield this.next to='next'}}
         {{else if this.loadingNext}}
-          {{yield this.next to="loading"}}
+          {{yield this.next to='loading'}}
         {{/if}}
       </div>
     {{/if}}
@@ -268,20 +268,20 @@ export default class InfiniteScroll extends Component {
 
     {{#if this.showStartBottom}}
       <div {{ref this.registerStart}}>
-        {{#if (has-block "previous")}}
-          {{yield this.previous to="previous"}}
+        {{#if (has-block 'previous')}}
+          {{yield this.previous to='previous'}}
         {{else if this.loadingPrevious}}
-          {{yield this.previous to="loading"}}
+          {{yield this.previous to='loading'}}
         {{/if}}
       </div>
     {{/if}}
 
     {{#if this.showEndBottom}}
       <div {{ref this.registerEnd}}>
-        {{#if (has-block "next")}}
-          {{yield this.next to="next"}}
+        {{#if (has-block 'next')}}
+          {{yield this.next to='next'}}
         {{else if this.loadingNext}}
-          {{yield this.next to="loading"}}
+          {{yield this.next to='loading'}}
         {{/if}}
       </div>
     {{/if}}

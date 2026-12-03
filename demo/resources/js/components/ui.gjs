@@ -8,34 +8,34 @@ const COLORS = {
 const colorFor = (category) => COLORS[category] ?? 'bg-stone-100 text-stone-700';
 
 export const CategoryBadge = <template>
-  <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium {{colorFor @category}}">
+  <span class='inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium {{colorFor @category}}'>
     {{@category}}
   </span>
 </template>;
 
 export const Skeleton = <template>
-  <div class="animate-pulse space-y-2" aria-hidden="true" data-test-skeleton>
-    <div class="h-4 w-2/3 rounded bg-stone-200"></div>
-    <div class="h-3 w-full rounded bg-stone-200"></div>
-    <div class="h-3 w-5/6 rounded bg-stone-200"></div>
+  <div class='animate-pulse space-y-2' aria-hidden='true' data-test-skeleton>
+    <div class='h-4 w-2/3 rounded bg-stone-200'></div>
+    <div class='h-3 w-full rounded bg-stone-200'></div>
+    <div class='h-3 w-5/6 rounded bg-stone-200'></div>
   </div>
 </template>;
 
 export const FieldError = <template>
   {{#if @message}}
-    <p class="mt-1 text-sm text-red-600" data-test-error={{@field}}>{{@message}}</p>
+    <p class='mt-1 text-sm text-red-600' data-test-error={{@field}}>{{@message}}</p>
   {{/if}}
 </template>;
 
 export const PageHeader = <template>
-  <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+  <div class='mb-8 flex flex-wrap items-end justify-between gap-4'>
     <div>
       {{#if @eyebrow}}
-        <p class="mb-1 text-xs font-semibold tracking-wider text-[#e04e39] uppercase">{{@eyebrow}}</p>
+        <p class='mb-1 text-xs font-semibold tracking-wider text-[#e04e39] uppercase'>{{@eyebrow}}</p>
       {{/if}}
-      <h1 class="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{{@title}}</h1>
+      <h1 class='text-3xl font-semibold tracking-tight text-balance sm:text-4xl'>{{@title}}</h1>
       {{#if @lead}}
-        <p class="mt-2 max-w-2xl text-stone-600">{{@lead}}</p>
+        <p class='mt-2 max-w-2xl text-stone-600'>{{@lead}}</p>
       {{/if}}
     </div>
     {{yield}}

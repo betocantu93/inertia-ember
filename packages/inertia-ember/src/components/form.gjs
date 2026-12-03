@@ -125,7 +125,8 @@ export default class Form extends Component {
     };
 
     const component =
-      args.component ?? (args.instant && isUrlMethodPair(args.action) ? resolveUrlMethodPairComponent(args.action) : null);
+      args.component ??
+      (args.instant && isUrlMethodPair(args.action) ? resolveUrlMethodPairComponent(args.action) : null);
 
     const options = {
       headers: args.headers ?? {},
@@ -205,8 +206,8 @@ export default class Form extends Component {
       method={{this.method}}
       inert={{this.inert}}
       {{register this.setup}}
-      {{on "submit" this.handleSubmit}}
-      {{on "reset" this.handleReset}}
+      {{on 'submit' this.handleSubmit}}
+      {{on 'reset' this.handleReset}}
       ...attributes
     >
       {{yield

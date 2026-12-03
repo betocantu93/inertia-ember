@@ -4,9 +4,9 @@
   "type": "module",
   "packageManager": "pnpm@10.28.0",
   "scripts": {
-    "build": "pnpm --filter inertia-ember build",
     "dev": "pnpm --filter inertia-ember-demo dev",
-    "test": "pnpm --filter inertia-ember test",
+    "build": "pnpm --filter inertia-ember-demo build",
+    "e2e": "pnpm --filter inertia-ember-demo e2e",
     "lint": "pnpm -r lint",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

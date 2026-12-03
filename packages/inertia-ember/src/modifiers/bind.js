@@ -69,7 +69,8 @@ class BindModifier {
     this.field = field;
 
     const { type, tagName } = element;
-    this.event = type === 'checkbox' || type === 'radio' || type === 'file' || tagName === 'SELECT' ? 'change' : 'input';
+    this.event =
+      type === 'checkbox' || type === 'radio' || type === 'file' || tagName === 'SELECT' ? 'change' : 'input';
     element.addEventListener(this.event, this.handle);
 
     if (!element.name) {

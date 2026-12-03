@@ -1,7 +1,13 @@
 import { tracked } from '@glimmer/tracking';
 
 class PageState {
-  @tracked current = { component: '', props: {}, url: '', version: null, flash: {} };
+  @tracked current = {
+    component: '',
+    props: {},
+    url: '',
+    version: null,
+    flash: {},
+  };
 }
 
 const state = new PageState();
