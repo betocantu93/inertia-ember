@@ -147,7 +147,7 @@ class InertiaModifier {
     this.method = method;
     this.data = data as VisitOptions['data'];
 
-    if (setHref && element.tagName === 'A') {
+    if (setHref && element.tagName === 'A' && element.getAttribute('href') !== href) {
       element.setAttribute('href', href);
     }
 
@@ -266,10 +266,21 @@ class InertiaModifier {
     }
   }
 
+  delegated = false;
+
   addListeners(): void {
     this.removeListeners();
 
-    const handlers: Record<string, Handler> = this.prefetchModes.includes('hover')
+    const isHover = this.prefetchModes.includes('hover');
+    const isClickPrefetch = !isHover && this.prefetchModes.includes('click');
+
+    if (!isHover && !isClickPrefetch && ensureDelegatedClick(this.element)) {
+      this.delegated = true;
+      delegatedLinks.set(this.element, this);
+      return;
+    }
+
+    const handlers: Record<string, Handler> = isHover
       ? {
           mouseenter: () => {
             this.hoverTimeout = setTimeout(() => this.prefetch(), config.get('prefetch.hoverDelay') as number);
@@ -284,7 +295,7 @@ class InertiaModifier {
             }
           },
         }
-      : this.prefetchModes.includes('click')
+      : isClickPrefetch
         ? {
             mousedown: (event) => {
               if (shouldIntercept(event)) {
@@ -330,8 +341,15 @@ class InertiaModifier {
   }
 
   removeListeners(): void {
-    this.listeners.forEach(([event, handler]) => this.element.removeEventListener(event, handler as EventListener));
-    this.listeners = [];
+    if (this.delegated) {
+      delegatedLinks.delete(this.element);
+      this.delegated = false;
+    }
+
+    if (this.listeners.length > 0) {
+      this.listeners.forEach(([event, handler]) => this.element.removeEventListener(event, handler as EventListener));
+      this.listeners = [];
+    }
   }
 }
 
@@ -417,7 +435,9 @@ class AnchorPrefetchModifier extends InertiaModifier {
   }
 }
 
-const delegatedLinks = new WeakMap<Element, FastLinkState>();
+type DelegatedEntry = FastLinkState | InertiaModifier;
+
+const delegatedLinks = new WeakMap<Element, DelegatedEntry>();
 const delegatedDocuments = new WeakSet<object>();
 
 function handleDelegatedClick(event: Event): void {
@@ -428,9 +448,9 @@ function handleDelegatedClick(event: Event): void {
   }
 
   while (node) {
-    const state = delegatedLinks.get(node as Element);
+    const entry = delegatedLinks.get(node as Element);
 
-    if (state) {
+    if (entry) {
       const clickEvent = event as MouseEvent;
       const interceptEvent = {
         currentTarget: node,
@@ -445,18 +465,23 @@ function handleDelegatedClick(event: Event): void {
 
       if (shouldIntercept(interceptEvent as unknown as MouseEvent)) {
         event.preventDefault();
-        const named = { ...(state.source.args as NamedArgs) };
-        let modifier = state.modifier;
 
-        if (!modifier) {
-          modifier = state.modifier = new InertiaModifier();
-          modifier.element = node as HTMLElement;
-          modifier.configure(named, false, false);
-        } else if (!sameArgs(named, modifier.named)) {
-          modifier.configure(named, false, false);
+        if (entry instanceof InertiaModifier) {
+          entry.visit();
+        } else {
+          const named = { ...(entry.source.args as NamedArgs) };
+          let modifier = entry.modifier;
+
+          if (!modifier) {
+            modifier = entry.modifier = new InertiaModifier();
+            modifier.element = node as HTMLElement;
+            modifier.configure(named, false, false);
+          } else if (!sameArgs(named, modifier.named)) {
+            modifier.configure(named, false, false);
+          }
+
+          modifier.visit();
         }
-
-        modifier.visit();
       }
 
       return;
@@ -466,15 +491,19 @@ function handleDelegatedClick(event: Event): void {
   }
 }
 
-function ensureDelegatedClick(element: Element): void {
+function ensureDelegatedClick(element: Element): boolean {
   const doc = element.ownerDocument ?? (typeof document !== 'undefined' ? document : null);
 
-  if (!doc || delegatedDocuments.has(doc)) {
-    return;
+  if (!doc) {
+    return false;
   }
 
-  delegatedDocuments.add(doc);
-  doc.addEventListener('click', handleDelegatedClick);
+  if (!delegatedDocuments.has(doc)) {
+    delegatedDocuments.add(doc);
+    doc.addEventListener('click', handleDelegatedClick);
+  }
+
+  return true;
 }
 
 /**

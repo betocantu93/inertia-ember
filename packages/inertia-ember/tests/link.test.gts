@@ -325,4 +325,54 @@ describe('anchorLinkManager', () => {
       (globalThis as { HTMLElement?: unknown }).HTMLElement = originalHTMLElement;
     }
   });
+
+  it('delegates plain {{inertia}} clicks through the same document listener and skips redundant href writes', () => {
+    const originalHTMLElement = globalThis.HTMLElement;
+
+    if (typeof globalThis.HTMLElement === 'undefined') {
+      (globalThis as { HTMLElement?: unknown }).HTMLElement = class HTMLElement {};
+    }
+
+    try {
+      const visit = vi.spyOn(router, 'visit').mockImplementation(() => {});
+      const doc = createMockDocument();
+      const target = {
+        ...createAnchor(doc),
+        getAttribute: (name: string) => (name === 'href' ? '/ideas/9' : null),
+      } as unknown as HTMLElement & {
+        setAttribute: ReturnType<typeof vi.fn>;
+        addEventListener: ReturnType<typeof vi.fn>;
+      };
+
+      const modifier = new (
+        inertia as unknown as new () => {
+          install(element: HTMLElement, positional: unknown[], named: object): void;
+          teardown(): void;
+        }
+      )();
+
+      modifier.install(target, [], {});
+
+      expect(doc.addEventListener).toHaveBeenCalledTimes(1);
+      expect(target.addEventListener).not.toHaveBeenCalled();
+      expect(target.setAttribute).not.toHaveBeenCalled();
+
+      const preventDefault = vi.fn();
+      doc.dispatch('click', { target, defaultPrevented: false, button: 0, preventDefault });
+
+      expect(preventDefault).toHaveBeenCalledTimes(1);
+      expect(visit).toHaveBeenCalledTimes(1);
+      expect(visit.mock.calls[0]![0]).toBe('/ideas/9');
+
+      modifier.teardown();
+
+      const afterTeardownPrevent = vi.fn();
+      doc.dispatch('click', { target, defaultPrevented: false, button: 0, preventDefault: afterTeardownPrevent });
+
+      expect(afterTeardownPrevent).not.toHaveBeenCalled();
+      expect(visit).toHaveBeenCalledTimes(1);
+    } finally {
+      (globalThis as { HTMLElement?: unknown }).HTMLElement = originalHTMLElement;
+    }
+  });
 });
