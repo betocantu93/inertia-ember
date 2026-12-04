@@ -173,6 +173,19 @@ function condenseWhitespace() {
   };
 }
 
+function stripSsrModifiers() {
+  return {
+    name: 'inertia-ember:strip-ssr-modifiers',
+    visitor: {
+      ElementNode(node: { modifiers?: unknown[] }) {
+        if (node.modifiers && node.modifiers.length > 0) {
+          node.modifiers.length = 0;
+        }
+      },
+    },
+  };
+}
+
 export interface EmberPluginOptions {
   /**
    * Extra files to run through Babel. By default every source file outside node_modules is checked, plus this
@@ -189,7 +202,8 @@ export interface EmberPluginOptions {
   experimental?: {
     /**
      * Disables Glimmer autotracking and updating-VM bookkeeping during non-interactive (`isInteractive: false`) SSR
-     * renders. Only transforms `ember-source` modules in SSR environments; client bundles are untouched.
+     * renders, and strips element modifiers (which never run on the server) from SSR templates. Only affects SSR
+     * environments; client bundles are untouched.
      */
     nonTrackingSsr?: boolean;
   };
@@ -199,8 +213,9 @@ export interface EmberPluginOptions {
 export default function ember(options: EmberPluginOptions = {}): Plugin[] {
   let emberRoot: string | undefined;
   let development = true;
-  let babelOptions: (typescript: boolean) => TransformOptions = () => ({});
-  const transforms = options.whitespace === 'preserve' ? [] : [condenseWhitespace];
+  let babelOptions: (typescript: boolean, ssr: boolean) => TransformOptions = () => ({});
+  const baseTransforms = options.whitespace === 'preserve' ? [] : [condenseWhitespace];
+  const ssrTransforms = options.experimental?.nonTrackingSsr ? [...baseTransforms, stripSsrModifiers] : baseTransforms;
 
   const shouldTransform = (id: string): boolean => {
     const file = id.split('?')[0] ?? id;
@@ -248,7 +263,7 @@ export default function ember(options: EmberPluginOptions = {}): Plugin[] {
         const compilerPath = join(root, 'dist/dev/packages/ember-template-compiler/index.js');
         const compiler = await import(pathToFileURL(compilerPath).href);
 
-        babelOptions = (typescript) => ({
+        babelOptions = (typescript, ssr) => ({
           babelrc: false,
           configFile: false,
           sourceMaps: true,
@@ -264,7 +279,7 @@ export default function ember(options: EmberPluginOptions = {}): Plugin[] {
             [require.resolve('decorator-transforms'), { runtime: { import: DECORATOR_RUNTIME } }],
             [
               require.resolve('babel-plugin-ember-template-compilation'),
-              { compiler, targetFormat: 'wire', transforms },
+              { compiler, targetFormat: 'wire', transforms: ssr ? ssrTransforms : baseTransforms },
             ],
           ],
         });
@@ -295,7 +310,7 @@ export default function ember(options: EmberPluginOptions = {}): Plugin[] {
       name: 'inertia-ember:compile',
       enforce: 'pre',
 
-      async transform(code, id) {
+      async transform(code, id, transformOptions) {
         if (!shouldTransform(id)) {
           return null;
         }
@@ -316,7 +331,7 @@ export default function ember(options: EmberPluginOptions = {}): Plugin[] {
         }
 
         const result = await transformAsync(source, {
-          ...babelOptions(/\.(gts|ts|mts)$/.test(file)),
+          ...babelOptions(/\.(gts|ts|mts)$/.test(file), Boolean(transformOptions?.ssr)),
           filename: file.replace(/\.gjs$/, '.js').replace(/\.gts$/, '.ts'),
           inputSourceMap: map ? (typeof map === 'string' ? JSON.parse(map) : map) : undefined,
         });

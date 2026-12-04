@@ -81,6 +81,23 @@ function patchReference(code: string): string | null {
         `    return ref.lastValue;\n` +
         `  }`,
     },
+    {
+      pattern: /const type = parentRef\[REFERENCE\];/,
+      replacement: (m) =>
+        `${m}\n` +
+        `  if (type === UNBOUND && __inertiaSsrState.active) {\n` +
+        `    const parent = parentRef.lastValue;\n` +
+        `    if (isDict(parent)) {\n` +
+        `      const value = parent[path];\n` +
+        `      if (value === undefined) return UNDEFINED_REFERENCE;\n` +
+        `      if (value === null) return NULL_REFERENCE;\n` +
+        `      if (value === true) return TRUE_REFERENCE;\n` +
+        `      if (value === false) return FALSE_REFERENCE;\n` +
+        `      return createUnboundRef(value);\n` +
+        `    }\n` +
+        `    return UNDEFINED_REFERENCE;\n` +
+        `  }`,
+    },
   ]);
 
   return patched ? `${STATE_IMPORT}${patched}` : null;
