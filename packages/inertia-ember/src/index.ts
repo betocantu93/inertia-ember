@@ -19,7 +19,7 @@ export {
 export type { FormField, FormData as FormDataShape, OptimisticCallback } from './form-state.ts';
 export { type Poll, type Prefetch, type Prop, usePoll, usePrefetch, useProp, useRemember } from './hooks.ts';
 export { resetLayoutProps, setLayoutProps } from './layout-props.ts';
-export { createOwner, type Modules } from './owner.ts';
+export { createOwner, type InertiaOwner, type Modules } from './owner.ts';
 export { default as bind, type BindSignature } from './modifiers/bind.ts';
 export { default as inertia, type InertiaSignature, type LinkOptions } from './modifiers/inertia.ts';
 export { default as page, usePage } from './page.ts';
