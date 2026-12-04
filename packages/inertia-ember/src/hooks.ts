@@ -163,11 +163,21 @@ function watch<T extends object>(target: T, onChange: () => void, proxies = new 
       return value !== null && typeof value === 'object' ? watch(value, onChange, proxies) : value;
     },
     set(object, property, value) {
+      const previous = Reflect.get(object, property);
+
+      if (Object.is(previous, value)) {
+        return true;
+      }
+
       Reflect.set(object, property, deepTracked(value));
       onChange();
       return true;
     },
     deleteProperty(object, property) {
+      if (!(property in object)) {
+        return true;
+      }
+
       Reflect.deleteProperty(object, property);
       onChange();
       return true;
@@ -188,16 +198,22 @@ export function useRemember<T extends object>(initialState: T, key?: string): T 
   }
 
   const restored = router.restore(key);
-  const target = deepTracked(restored !== undefined ? (cloneDeep(restored) as T) : cloneDeep(initialState));
+  const initialSnapshot = cloneDeep(restored !== undefined ? (restored as T) : initialState);
+  const target = deepTracked(initialSnapshot);
+  let lastSaved: unknown = restored;
+
   const save = () => {
     const snapshot = cloneDeep(target);
 
-    if (!isEqual(router.restore(key), snapshot)) {
+    if (!isEqual(lastSaved, snapshot)) {
+      lastSaved = snapshot;
       router.remember(snapshot, key);
     }
   };
 
-  save();
+  if (restored === undefined) {
+    save();
+  }
 
   return watch(target, save);
 }
