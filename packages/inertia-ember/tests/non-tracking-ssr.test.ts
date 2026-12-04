@@ -21,7 +21,7 @@ function collectJsFiles(dir: string): string[] {
 
     if (entry.isDirectory()) {
       out.push(...collectJsFiles(full));
-    } else if (entry.name.endsWith('.js')) {
+    } else if (/\.m?js$/.test(entry.name)) {
       out.push(full);
     }
   }
@@ -75,6 +75,7 @@ describe('experimental nonTrackingSsr Vite plugin', () => {
       `import Component from '@glimmer/component';
 import { cached, tracked } from '@glimmer/tracking';
 import { registerDestructor } from '@ember/destroyable';
+import { on } from '@ember/modifier';
 import { Head, Link, createInertiaApp } from 'inertia-ember';
 import { renderToString } from 'inertia-ember/server';
 
@@ -91,6 +92,12 @@ export class SharedCounter {
 
 export const shared = new SharedCounter();
 export const destroyed: string[] = [];
+export let modifierHelperCalls = 0;
+
+function makeHandler(id: number) {
+  modifierHelperCalls++;
+  return () => id;
+}
 
 class Row extends Component<{ Args: { item: { id: number; name: string } } }> {
   constructor(owner: unknown, args: { item: { id: number; name: string } }) {
@@ -103,6 +110,7 @@ class Row extends Component<{ Args: { item: { id: number; name: string } } }> {
   <template>
     <li>
       <Link @href="/items/{{@item.id}}">{{@item.name}}</Link>
+      <button type="button" {{on "click" (makeHandler @item.id)}}>Vote</button>
     </li>
   </template>
 }
@@ -158,8 +166,11 @@ export class ReactiveBox {
 
     writeFileSync(
       join(work, 'client.gts'),
-      `import { createInertiaApp } from 'inertia-ember';
-export { createInertiaApp };
+      `import { on } from '@ember/modifier';
+import { createInertiaApp } from 'inertia-ember';
+const noop = () => {};
+const ClientButton = <template><button type="button" {{on "click" noop}}>Click</button></template>;
+createInertiaApp({ resolve: () => ClientButton });
 `,
     );
 
@@ -193,20 +204,25 @@ export { createInertiaApp };
       return outDir;
     };
 
-    // Build client with nonTrackingSsr enabled — verify 0 bytes of SSR state leaked into client output.
+    // Build client with nonTrackingSsr enabled — verify 0 bytes of SSR state leaked and modifiers stay intact.
     const clientDir = await buildApp('opt', true, false);
     const clientCode = collectJsFiles(clientDir)
       .map((f) => readFileSync(f, 'utf8'))
       .join('\n');
     expect(clientCode).not.toContain('__inertiaSsrState');
     expect(clientCode).not.toContain('__SSR_CACHE_TAG');
+    expect(clientCode).toContain('"click"');
 
     // Build SSR both with default ember() and with experimental.nonTrackingSsr: true.
     const defaultSsrDir = await buildApp('default', false, true);
     const fastSsrDir = await buildApp('opt', true, true);
 
+    const defaultSsrCode = readFileSync(join(defaultSsrDir, 'ssr.mjs'), 'utf8');
     const fastSsrCode = readFileSync(join(fastSsrDir, 'ssr.mjs'), 'utf8');
     expect(fastSsrCode).toContain('__inertiaSsrState');
+    // Default SSR still compiles element modifiers into wire-format bytecode; nonTrackingSsr strips them.
+    expect(defaultSsrCode).toContain('makeHandler');
+    expect(fastSsrCode).not.toContain('makeHandler');
 
     const defaultMod = (await import(pathToFileURL(join(defaultSsrDir, 'ssr.mjs')).href)) as {
       renderPage: (page: unknown) => Promise<{ body: string; head: string[] }>;
