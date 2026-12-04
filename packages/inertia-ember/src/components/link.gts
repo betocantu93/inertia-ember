@@ -41,22 +41,25 @@ class LinkComponent {
 
   readonly args: Readonly<LinkSignature['Args']>;
   readonly #onlyHref: boolean;
+  readonly #isServer: boolean;
 
   constructor(args: Readonly<LinkSignature['Args']>) {
     this.args = args;
+    const server = isServerRendering();
+    this.#isServer = server;
 
     // Glimmer's named-args set is fixed for the lifetime of a component invocation: check once whether the caller
     // passed only `@href` so plain links avoid reading unused args and skip attaching a per-link modifier.
-    let onlyHref = true;
-
-    for (const key in args) {
-      if (key !== 'href') {
-        onlyHref = false;
-        break;
-      }
+    if (server) {
+      // On the server only `@as`, `@method`, and `@data` affect the rendered HTML; `in` avoids Proxy `ownKeys` and
+      // `getOwnPropertyDescriptor` allocations completely.
+      this.#onlyHref = !('as' in args || 'method' in args || 'data' in args);
+    } else {
+      // `Reflect.ownKeys` skips the per-key `getOwnPropertyDescriptor` allocation that `for..in` triggers on
+      // Glimmer's `NamedArgsProxy`.
+      const keys = Reflect.ownKeys(args);
+      this.#onlyHref = keys.length === 0 || (keys.length === 1 && keys[0] === 'href');
     }
-
-    this.#onlyHref = onlyHref;
   }
 
   get method(): Method {
@@ -94,7 +97,7 @@ class LinkComponent {
   }
 
   get isPlainBrowserAnchor(): boolean {
-    if (!this.#onlyHref || isServerRendering()) {
+    if (!this.#onlyHref || this.#isServer) {
       return false;
     }
 
