@@ -448,9 +448,11 @@ function handleDelegatedClick(event: Event): void {
   }
 
   while (node) {
-    const entry = delegatedLinks.get(node as Element);
+    const el = node as HTMLElement;
+    const entry = delegatedLinks.get(el);
+    const isPlainLink = !entry && typeof el.hasAttribute === 'function' && el.hasAttribute('data-inertia-link');
 
-    if (entry) {
+    if (entry || isPlainLink) {
       const clickEvent = event as MouseEvent;
       const interceptEvent = {
         currentTarget: node,
@@ -466,15 +468,27 @@ function handleDelegatedClick(event: Event): void {
       if (shouldIntercept(interceptEvent as unknown as MouseEvent)) {
         event.preventDefault();
 
-        if (entry instanceof InertiaModifier) {
+        if (isPlainLink) {
+          const modifier = new InertiaModifier();
+          modifier.element = el;
+          modifier.configure({}, false, false);
+          delegatedLinks.set(el, modifier);
+          modifier.visit();
+        } else if (entry instanceof InertiaModifier) {
+          if (typeof el.hasAttribute === 'function' && el.hasAttribute('data-inertia-link')) {
+            const currentHref = el.getAttribute('href') || '';
+            if (entry.href !== currentHref) {
+              entry.configure({}, false, false);
+            }
+          }
           entry.visit();
-        } else {
+        } else if (entry) {
           const named = { ...(entry.source.args as NamedArgs) };
           let modifier = entry.modifier;
 
           if (!modifier) {
             modifier = entry.modifier = new InertiaModifier();
-            modifier.element = node as HTMLElement;
+            modifier.element = el;
             modifier.configure(named, false, false);
           } else if (!sameArgs(named, modifier.named)) {
             modifier.configure(named, false, false);
@@ -487,13 +501,13 @@ function handleDelegatedClick(event: Event): void {
       return;
     }
 
-    node = (node as Element).parentElement ?? null;
+    node = el.parentElement ?? null;
   }
 }
 
-function ensureDelegatedClick(element: Element): boolean {
-  const doc = element.ownerDocument ?? (typeof document !== 'undefined' ? document : null);
-
+export function ensureDocumentDelegatedClick(
+  doc: Document | null = typeof document !== 'undefined' ? document : null,
+): boolean {
   if (!doc) {
     return false;
   }
@@ -504,6 +518,10 @@ function ensureDelegatedClick(element: Element): boolean {
   }
 
   return true;
+}
+
+function ensureDelegatedClick(element: Element): boolean {
+  return ensureDocumentDelegatedClick(element.ownerDocument ?? (typeof document !== 'undefined' ? document : null));
 }
 
 /**

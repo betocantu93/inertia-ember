@@ -3,7 +3,12 @@ import { router } from '@inertiajs/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Link, WhenVisible } from '../src/index.ts';
-import inertia, { anchorLinkManager, linkModifier, type LinkOptions } from '../src/modifiers/inertia.ts';
+import inertia, {
+  anchorLinkManager,
+  ensureDocumentDelegatedClick,
+  linkModifier,
+  type LinkOptions,
+} from '../src/modifiers/inertia.ts';
 import { renderToString } from '../src/server.ts';
 
 afterEach(() => vi.restoreAllMocks());
@@ -371,6 +376,56 @@ describe('anchorLinkManager', () => {
 
       expect(afterTeardownPrevent).not.toHaveBeenCalled();
       expect(visit).toHaveBeenCalledTimes(1);
+    } finally {
+      (globalThis as { HTMLElement?: unknown }).HTMLElement = originalHTMLElement;
+    }
+  });
+
+  it('delegates plain data-inertia-link anchors without any modifier and tracks href changes', () => {
+    const originalHTMLElement = globalThis.HTMLElement;
+
+    if (typeof globalThis.HTMLElement === 'undefined') {
+      (globalThis as { HTMLElement?: unknown }).HTMLElement = class HTMLElement {};
+    }
+
+    try {
+      const visit = vi.spyOn(router, 'visit').mockImplementation(() => {});
+      const doc = createMockDocument();
+      let href = '/items/10';
+      const anchor = {
+        ...createAnchor(doc),
+        hasAttribute: (name: string) => name === 'data-inertia-link' || name === 'href',
+        getAttribute: (name: string) => (name === 'href' ? href : name === 'data-inertia-link' ? '' : null),
+      } as unknown as HTMLElement;
+
+      expect(ensureDocumentDelegatedClick(doc as unknown as Document)).toBe(true);
+      expect(doc.addEventListener).toHaveBeenCalledTimes(1);
+
+      const prevent1 = vi.fn();
+      doc.dispatch('click', { target: anchor, defaultPrevented: false, button: 0, preventDefault: prevent1 });
+      expect(prevent1).toHaveBeenCalledTimes(1);
+      expect(visit).toHaveBeenCalledTimes(1);
+      expect(visit.mock.calls[0]![0]).toBe('/items/10');
+
+      // Dynamic href updates on the same element are picked up on the next click.
+      href = '/items/20';
+      const prevent2 = vi.fn();
+      doc.dispatch('click', { target: anchor, defaultPrevented: false, button: 0, preventDefault: prevent2 });
+      expect(prevent2).toHaveBeenCalledTimes(1);
+      expect(visit).toHaveBeenCalledTimes(2);
+      expect(visit.mock.calls[1]![0]).toBe('/items/20');
+
+      // Cmd/Ctrl-click still falls through to browser default.
+      const skipped = vi.fn();
+      doc.dispatch('click', {
+        target: anchor,
+        defaultPrevented: false,
+        button: 0,
+        metaKey: true,
+        preventDefault: skipped,
+      });
+      expect(skipped).not.toHaveBeenCalled();
+      expect(visit).toHaveBeenCalledTimes(2);
     } finally {
       (globalThis as { HTMLElement?: unknown }).HTMLElement = originalHTMLElement;
     }
