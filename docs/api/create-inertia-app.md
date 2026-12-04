@@ -125,15 +125,16 @@ createInertiaApp({ serverHead: 'meta' });
 
 ## `createOwner`
 
-Builds an Ember owner from your service modules, the way Ember's strict resolver reads them, with no ember-cli or
-ember-resolver. Pass it to `createInertiaApp`'s `owner` so pages and layouts can use `@service`.
+Builds a lightweight `@ember/owner` (`InertiaOwner`) from your service modules, the way Ember's strict resolver reads
+them, with no `@ember/application`, ember-cli, or ember-resolver. Pass it to `createInertiaApp`'s `owner` so pages,
+layouts, and services can use `@service`.
 
 ```ts
 import { createInertiaApp, createOwner } from 'inertia-ember';
 
 createInertiaApp({
-  // ./services/cart.ts becomes `service:cart`, for `@service cart` in any page or layout.
-  owner: () => createOwner(import.meta.glob('./services/*.ts', { eager: true })),
+  // ./services/cart.ts becomes `service:cart`, for `@service declare cart` in any page or layout.
+  owner: () => createOwner(import.meta.glob('./services/**/*.ts', { eager: true })),
 });
 ```
 
@@ -141,18 +142,42 @@ createInertiaApp({
 
 ```ts
 type Modules = Record<string, unknown>;
+type ServiceEntry = Factory<object> | (new (...args: never[]) => object) | object;
 
-function createOwner(modules?: Modules): Promise<ApplicationInstance>;
+interface CreateOwnerOptions {
+  modules?: Modules;
+  services?: Record<string, ServiceEntry>;
+}
+
+interface InertiaOwner extends Owner {
+  readonly isDestroying: boolean;
+  readonly isDestroyed: boolean;
+  destroy(): void;
+  ownerInjection(): object;
+  resolveRegistration(fullName: FullName): Factory<object> | object | undefined;
+  hasRegistration(fullName: FullName): boolean;
+  unregister(fullName: FullName): void;
+  registerOptions(fullName: FullName, options: RegisterOptions): void;
+  registeredOption<K extends keyof RegisterOptions>(fullName: FullName, optionName: K): RegisterOptions[K] | undefined;
+  registeredOptions(fullName: FullName): RegisterOptions | undefined;
+  registerOptionsForType(type: string, options: RegisterOptions): void;
+  registeredOptionsForType(type: string): RegisterOptions | undefined;
+}
+
+function createOwner(modulesOrOptions?: Modules | CreateOwnerOptions): Promise<InertiaOwner>;
 ```
 
 ### Arguments
 
-| Name      | Type      | Default | Description                                                                                                                                                           |
-| --------- | --------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `modules` | `Modules` | `{}`    | Module paths to modules, as an eager `import.meta.glob` gives them. Keys are paths from the folder the glob starts in: `./services/cart.ts` registers `service:cart`. |
+| Name               | Type                            | Default | Description                                                                                                                                                                             |
+| ------------------ | ------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `modulesOrOptions` | `Modules \| CreateOwnerOptions` | `{}`    | Either a module map from an eager `import.meta.glob` (`./services/cart.ts` → `service:cart`), or `{ modules?, services? }` where `services` maps service names to classes or instances. |
 
-It resolves to a booted `ApplicationInstance`. Inertia does the routing, so the owner has no Ember router and starts no
-event dispatcher. Destroying the instance destroys the application behind it too.
+It resolves to a lightweight `InertiaOwner` that does not boot `@ember/application`, keeping Ember's classic router and
+container out of your bundle and making per-request SSR owners fast. Classes and Ember factories are instantiated lazily
+on first lookup (via `.create(ownerInjection)` for `@ember/service` subclasses or `new Class(owner)` for plain classes)
+and destroyed along with their registered destructors when `owner.destroy()` is called; plain objects in `services` are
+registered with `{ instantiate: false }`.
 
 ### Examples
 
@@ -191,6 +216,23 @@ export default class Show extends Component<PageSignature<{ product: { id: strin
     <p>{{this.cart.items.length}} in the cart</p>
   </template>
 }
+```
+
+#### Provide services by name (without a glob)
+
+```ts
+import { createInertiaApp, createOwner } from 'inertia-ember';
+import CartService from './services/cart.ts';
+
+createInertiaApp({
+  owner: () =>
+    createOwner({
+      services: {
+        cart: CartService,
+        config: { env: 'production' },
+      },
+    }),
+});
 ```
 
 #### Pass a function, not an owner
