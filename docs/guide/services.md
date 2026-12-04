@@ -26,34 +26,40 @@ Inertia visits.
 
 ### Explicitly (without a glob)
 
-You can also pass service classes directly, or register instances and factories on the owner before returning it:
+Pass a `{ services }` map when you'd rather wire services up by name — classes (`Service` subclasses or plain ES
+classes) are instantiated lazily on first lookup, and plain objects are registered as pre-built instances:
 
 ```ts
 import { createInertiaApp, createOwner } from 'inertia-ember';
 
 import CartService from './services/cart.ts';
-import ThemeService from './services/theme.ts';
+import JwtService from './services/auth/jwt.ts';
 
 createInertiaApp({
-  owner: async () => {
-    const owner = await createOwner({
-      './services/cart.ts': CartService,
-      './services/theme.ts': ThemeService,
-    });
-
-    // Register a pre-built object or config (not instantiated via `.create()` or `new`):
-    owner.register('config:app', { apiBase: '/api' }, { instantiate: false });
-
-    // Or register a factory that returns a fresh instance on every lookup:
-    owner.register('service:draft', DraftService, { singleton: false });
-
-    return owner;
-  },
+  owner: () =>
+    createOwner({
+      services: {
+        cart: CartService,
+        'auth/jwt': JwtService,
+        config: { apiBase: '/api' }, // plain object -> registered with { instantiate: false }
+      },
+    }),
 });
 ```
 
-Keys accept either ES module namespaces (`{ default: CartService }`, as `import.meta.glob` produces) or bare classes
-(`CartService`).
+You can also combine a glob with `services` overrides (handy in tests for mocking a single service), or call
+`owner.register(...)` directly for non-singleton factories:
+
+```ts
+const owner = await createOwner({
+  modules: import.meta.glob('./services/**/*.ts', { eager: true }),
+  services: {
+    auth: { user: { name: 'Ada' } }, // overrides ./services/auth.ts
+  },
+});
+
+owner.register('service:draft', DraftService, { singleton: false });
+```
 
 ## Writing a service
 

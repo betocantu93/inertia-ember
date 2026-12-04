@@ -1,7 +1,7 @@
 # Server-side rendering
 
-Server rendering runs your pages in Node with simple-dom: the HTML arrives complete, for crawlers, link previews and a
-fast first paint, and the browser hydrates it.
+Server rendering runs your pages in Node, streaming HTML directly to a string without building a virtual DOM: the HTML
+arrives complete, for crawlers, link previews and a fast first paint, and the browser hydrates it.
 
 ## Setup
 
@@ -22,15 +22,16 @@ and `<WhenMounted>` shows its fallback. `<Head>` tags go to the document head.
 
 ## Hydration
 
-The server writes Glimmer's rehydration markers (`<!--%+b:0%-->`) into the HTML. The browser attaches to those nodes
-instead of building the page again, so anything typed before the JavaScript loaded is kept. Where the browser renders
-something different from the server (`<WhenMounted>`, say), Glimmer replaces only that block.
+The server wraps the root in a compact marker pair (`<!--%+b:0%-->` … `<!--%-b:0%-->`, with no per-block comments inside
+lists or components). The browser lazily loads the hydration builder only when that marker is present and attaches to
+the existing DOM nodes in place, so anything typed before JavaScript loaded is kept. Where the browser renders something
+different from the server (`<WhenMounted>`, say), it replaces only the mismatched nodes.
 
 ::: warning Private Ember API
 Ember's public `renderComponent` always builds the DOM from scratch, so hydration goes through the `Renderer` behind
-it, with Glimmer's serialize and rehydrate builders. FastBoot's `_renderMode` and
-[vite-ember-ssr](https://github.com/evoactivity/vite-ember-ssr) use the same mechanism, but it's private API. A unit
-test pins it, and if an Ember release breaks it, the browser falls back to rendering from scratch, with a warning in
+it, with Glimmer's `TreeBuilder` hook. FastBoot's `_renderMode` and
+[vite-ember-ssr](https://github.com/evoactivity/vite-ember-ssr) use the same mechanism, but it's private API. Unit
+tests pin it, and if an Ember release breaks it, the browser falls back to rendering from scratch, with a warning in
 the console.
 :::
 

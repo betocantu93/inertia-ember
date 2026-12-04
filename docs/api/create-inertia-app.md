@@ -142,6 +142,12 @@ createInertiaApp({
 
 ```ts
 type Modules = Record<string, unknown>;
+type ServiceEntry = Factory<object> | (new (...args: never[]) => object) | object;
+
+interface CreateOwnerOptions {
+  modules?: Modules;
+  services?: Record<string, ServiceEntry>;
+}
 
 interface InertiaOwner extends Owner {
   readonly isDestroying: boolean;
@@ -158,19 +164,20 @@ interface InertiaOwner extends Owner {
   registeredOptionsForType(type: string): RegisterOptions | undefined;
 }
 
-function createOwner(modules?: Modules): Promise<InertiaOwner>;
+function createOwner(modulesOrOptions?: Modules | CreateOwnerOptions): Promise<InertiaOwner>;
 ```
 
 ### Arguments
 
-| Name      | Type      | Default | Description                                                                                                                                                                           |
-| --------- | --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `modules` | `Modules` | `{}`    | Module paths to modules or bare classes, as an eager `import.meta.glob` gives them. Keys are paths from the folder the glob starts in: `./services/cart.ts` registers `service:cart`. |
+| Name               | Type                            | Default | Description                                                                                                                                                                             |
+| ------------------ | ------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `modulesOrOptions` | `Modules \| CreateOwnerOptions` | `{}`    | Either a module map from an eager `import.meta.glob` (`./services/cart.ts` → `service:cart`), or `{ modules?, services? }` where `services` maps service names to classes or instances. |
 
 It resolves to a lightweight `InertiaOwner` that does not boot `@ember/application`, keeping Ember's classic router and
-container out of your bundle and making per-request SSR owners fast. Services are instantiated lazily on first lookup
-(via `.create(ownerInjection)` for `@ember/service` factories or `new Class(owner)` for plain classes) and destroyed
-along with their registered destructors when `owner.destroy()` is called.
+container out of your bundle and making per-request SSR owners fast. Classes and Ember factories are instantiated lazily
+on first lookup (via `.create(ownerInjection)` for `@ember/service` subclasses or `new Class(owner)` for plain classes)
+and destroyed along with their registered destructors when `owner.destroy()` is called; plain objects in `services` are
+registered with `{ instantiate: false }`.
 
 ### Examples
 
@@ -211,19 +218,20 @@ export default class Show extends Component<PageSignature<{ product: { id: strin
 }
 ```
 
-#### Register services or values manually
+#### Provide services by name (without a glob)
 
 ```ts
 import { createInertiaApp, createOwner } from 'inertia-ember';
 import CartService from './services/cart.ts';
 
 createInertiaApp({
-  owner: async () => {
-    const owner = await createOwner();
-    owner.register('service:cart', CartService);
-    owner.register('config:app', { env: 'production' }, { instantiate: false });
-    return owner;
-  },
+  owner: () =>
+    createOwner({
+      services: {
+        cart: CartService,
+        config: { env: 'production' },
+      },
+    }),
 });
 ```
 
