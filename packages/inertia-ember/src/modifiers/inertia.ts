@@ -1,3 +1,4 @@
+import { capabilities, setModifierManager } from '@ember/modifier';
 import type { ModifierLike } from '@glint/template';
 import {
   type CacheForOption,
@@ -45,8 +46,29 @@ const CALLBACKS: Record<string, string> = {
 };
 
 function sameArgs(a: NamedArgs, b: NamedArgs): boolean {
-  const keys = Object.keys(a);
-  return keys.length === Object.keys(b).length && keys.every((key) => key in b && a[key] === b[key]);
+  let countA = 0;
+
+  for (const key in a) {
+    if (!Object.hasOwn(a, key)) {
+      continue;
+    }
+
+    if (!Object.hasOwn(b, key) || a[key] !== b[key]) {
+      return false;
+    }
+
+    countA++;
+  }
+
+  let countB = 0;
+
+  for (const key in b) {
+    if (Object.hasOwn(b, key)) {
+      countB++;
+    }
+  }
+
+  return countA === countB;
 }
 
 /**
@@ -92,7 +114,7 @@ class InertiaModifier {
     this.removeListeners();
   }
 
-  configure(named: NamedArgs): void {
+  configure(named: NamedArgs, setHref = true, listen = true): void {
     this.named = named;
     this.#params = undefined;
 
@@ -125,11 +147,13 @@ class InertiaModifier {
     this.method = method;
     this.data = data as VisitOptions['data'];
 
-    if (element.tagName === 'A') {
+    if (setHref && element.tagName === 'A' && element.getAttribute('href') !== href) {
       element.setAttribute('href', href);
     }
 
-    this.addListeners();
+    if (listen) {
+      this.addListeners();
+    }
   }
 
   // The options for a visit, built the first time the link is used: a page with a thousand links makes a thousand
@@ -242,10 +266,21 @@ class InertiaModifier {
     }
   }
 
+  delegated = false;
+
   addListeners(): void {
     this.removeListeners();
 
-    const handlers: Record<string, Handler> = this.prefetchModes.includes('hover')
+    const isHover = this.prefetchModes.includes('hover');
+    const isClickPrefetch = !isHover && this.prefetchModes.includes('click');
+
+    if (!isHover && !isClickPrefetch && ensureDelegatedClick(this.element)) {
+      this.delegated = true;
+      delegatedLinks.set(this.element, this);
+      return;
+    }
+
+    const handlers: Record<string, Handler> = isHover
       ? {
           mouseenter: () => {
             this.hoverTimeout = setTimeout(() => this.prefetch(), config.get('prefetch.hoverDelay') as number);
@@ -260,7 +295,7 @@ class InertiaModifier {
             }
           },
         }
-      : this.prefetchModes.includes('click')
+      : isClickPrefetch
         ? {
             mousedown: (event) => {
               if (shouldIntercept(event)) {
@@ -306,12 +341,19 @@ class InertiaModifier {
   }
 
   removeListeners(): void {
-    this.listeners.forEach(([event, handler]) => this.element.removeEventListener(event, handler as EventListener));
-    this.listeners = [];
+    if (this.delegated) {
+      delegatedLinks.delete(this.element);
+      this.delegated = false;
+    }
+
+    if (this.listeners.length > 0) {
+      this.listeners.forEach(([event, handler]) => this.element.removeEventListener(event, handler as EventListener));
+      this.listeners = [];
+    }
   }
 }
 
-export default defineModifier(InertiaModifier) as unknown as ModifierLike<InertiaSignature>;
+export default /*#__PURE__*/ defineModifier(InertiaModifier) as unknown as ModifierLike<InertiaSignature>;
 
 /**
  * `<Link>`'s own modifier: the same, with the options in one object, the link's arguments. Reading them here, and not
@@ -328,7 +370,229 @@ class LinkModifier extends InertiaModifier {
   }
 }
 
-export const linkModifier = defineModifier(LinkModifier) as unknown as ModifierLike<{
+export const linkModifier = /*#__PURE__*/ defineModifier(LinkModifier) as unknown as ModifierLike<{
   Element: HTMLElement;
   Args: { Positional: [options: LinkOptions] };
+}>;
+
+export interface AnchorLinkSource {
+  readonly args: LinkOptions;
+}
+
+export interface FastLinkState {
+  element: HTMLElement | null;
+  source: AnchorLinkSource;
+  modifier: InertiaModifier | undefined;
+  delegated: boolean;
+}
+
+interface AnchorLinkArgs {
+  positional: readonly [source: AnchorLinkSource, prefetch?: LinkOptions['prefetch']];
+  named: NamedArgs;
+}
+
+class AnchorPrefetchModifier extends InertiaModifier {
+  source: AnchorLinkSource;
+
+  constructor(source: AnchorLinkSource) {
+    super();
+    this.source = source;
+  }
+
+  override install(element: HTMLElement, _positional: unknown[], named: NamedArgs): void {
+    this.element = element;
+    this.configure(named, false, true);
+
+    if (this.prefetchModes.includes('mount')) {
+      this.prefetch();
+    }
+  }
+
+  override update(_positional: unknown[], named: NamedArgs): void {
+    if (sameArgs(named, this.named)) {
+      return;
+    }
+
+    this.configure(named, false, true);
+  }
+
+  syncSource(): void {
+    const named = { ...(this.source.args as NamedArgs) };
+
+    if (!sameArgs(named, this.named)) {
+      this.configure(named, false, false);
+    }
+  }
+
+  override visit(): void {
+    this.syncSource();
+    super.visit();
+  }
+
+  override prefetch(): void {
+    this.syncSource();
+    super.prefetch();
+  }
+}
+
+type DelegatedEntry = FastLinkState | InertiaModifier;
+
+const delegatedLinks = new WeakMap<Element, DelegatedEntry>();
+const delegatedDocuments = new WeakSet<object>();
+
+function handleDelegatedClick(event: Event): void {
+  let node = event.target as Node | null;
+
+  if (node && node.nodeType !== undefined && node.nodeType !== 1) {
+    node = node.parentElement;
+  }
+
+  while (node) {
+    const entry = delegatedLinks.get(node as Element);
+
+    if (entry) {
+      const clickEvent = event as MouseEvent;
+      const interceptEvent = {
+        currentTarget: node,
+        target: event.target,
+        defaultPrevented: event.defaultPrevented,
+        altKey: clickEvent.altKey,
+        ctrlKey: clickEvent.ctrlKey,
+        metaKey: clickEvent.metaKey,
+        shiftKey: clickEvent.shiftKey,
+        ...('button' in event ? { button: clickEvent.button } : {}),
+      };
+
+      if (shouldIntercept(interceptEvent as unknown as MouseEvent)) {
+        event.preventDefault();
+
+        if (entry instanceof InertiaModifier) {
+          entry.visit();
+        } else {
+          const named = { ...(entry.source.args as NamedArgs) };
+          let modifier = entry.modifier;
+
+          if (!modifier) {
+            modifier = entry.modifier = new InertiaModifier();
+            modifier.element = node as HTMLElement;
+            modifier.configure(named, false, false);
+          } else if (!sameArgs(named, modifier.named)) {
+            modifier.configure(named, false, false);
+          }
+
+          modifier.visit();
+        }
+      }
+
+      return;
+    }
+
+    node = (node as Element).parentElement ?? null;
+  }
+}
+
+function ensureDelegatedClick(element: Element): boolean {
+  const doc = element.ownerDocument ?? (typeof document !== 'undefined' ? document : null);
+
+  if (!doc) {
+    return false;
+  }
+
+  if (!delegatedDocuments.has(doc)) {
+    delegatedDocuments.add(doc);
+    doc.addEventListener('click', handleDelegatedClick);
+  }
+
+  return true;
+}
+
+/**
+ * Fast-path modifier for `<Link>` anchors (`<a>`): disables auto-tracking so list re-renders trigger zero
+ * `updateModifier` calls, and delegates non-prefetch clicks through a single `document` listener.
+ */
+export const anchorLinkManager = {
+  capabilities: /*#__PURE__*/ capabilities('3.22', { disableAutoTracking: true }),
+
+  createModifier(_definition: unknown, args: AnchorLinkArgs): FastLinkState {
+    return {
+      element: null,
+      source: args.positional[0],
+      modifier: undefined,
+      delegated: false,
+    };
+  },
+
+  installModifier(state: FastLinkState, element: HTMLElement, args: AnchorLinkArgs): void {
+    state.element = element;
+    state.source = args.positional[0];
+    const prefetch = args.positional[1];
+
+    if (!prefetch) {
+      state.delegated = true;
+      delegatedLinks.set(element, state);
+      ensureDelegatedClick(element);
+      return;
+    }
+
+    const modifier = new AnchorPrefetchModifier(state.source);
+    state.modifier = modifier;
+    modifier.install(element, [], { ...(state.source.args as NamedArgs) });
+  },
+
+  updateModifier(state: FastLinkState, args: AnchorLinkArgs): void {
+    state.source = args.positional[0];
+    const prefetch = args.positional[1];
+    const element = state.element;
+
+    if (!element) {
+      return;
+    }
+
+    if (!prefetch) {
+      if (!state.delegated) {
+        state.modifier?.teardown();
+        state.modifier = undefined;
+        state.delegated = true;
+        delegatedLinks.set(element, state);
+        ensureDelegatedClick(element);
+      }
+      return;
+    }
+
+    if (state.delegated) {
+      delegatedLinks.delete(element);
+      state.delegated = false;
+      state.modifier = undefined;
+    }
+
+    if (!state.modifier) {
+      const modifier = new AnchorPrefetchModifier(state.source);
+      state.modifier = modifier;
+      modifier.install(element, [], { ...(state.source.args as NamedArgs) });
+    } else {
+      if (state.modifier instanceof AnchorPrefetchModifier) {
+        state.modifier.source = state.source;
+      }
+      state.modifier.update([], { ...(state.source.args as NamedArgs) });
+    }
+  },
+
+  destroyModifier(state: FastLinkState): void {
+    if (state.delegated && state.element) {
+      delegatedLinks.delete(state.element);
+      state.delegated = false;
+    }
+
+    state.modifier?.teardown();
+  },
+};
+
+class AnchorLinkModifier {}
+
+export const anchorLinkModifier = /*#__PURE__*/ setModifierManager(
+  () => anchorLinkManager as never,
+  AnchorLinkModifier,
+) as unknown as ModifierLike<{
+  Element: HTMLAnchorElement;
+  Args: { Positional: [source: AnchorLinkSource, prefetch?: LinkOptions['prefetch']] };
 }>;

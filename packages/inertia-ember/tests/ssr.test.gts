@@ -3,6 +3,7 @@ import type { TOC } from '@ember/component/template-only';
 import { registerDestructor } from '@ember/destroyable';
 import type Owner from '@ember/owner';
 import Service, { service } from '@ember/service';
+import { trustHTML } from '@ember/template';
 import { describe, expect, it } from 'vitest';
 
 import type { Page as InertiaPage } from '@inertiajs/core';
@@ -60,6 +61,49 @@ describe('renderToString', () => {
     expect(heads).toEqual([
       ['<meta name="description" content="A page" data-inertia="description">', '<title data-inertia="">Hello</title>'],
     ]);
+  });
+
+  it('returns no heads when the page renders without <Head>', () => {
+    // Render a page with <Head> first to verify the per-render head flag resets.
+    expect(renderToString(Page, { args: { props: { greeting: 'Hola' } } }).heads).toHaveLength(1);
+
+    const Plain = <template>
+      <main>
+        <h1>Plain</h1>
+        <p>No head here</p>
+      </main>
+    </template>;
+
+    const { body, heads } = renderToString(Plain, {});
+
+    expect(heads).toEqual([]);
+    expect(strip(body)).toBe('<main><h1>Plain</h1><p>No head here</p></main>');
+  });
+
+  it('renders trustHTML raw HTML sections', () => {
+    const snippet = trustHTML('<strong>bold</strong> &amp; <em>italic</em>');
+    const Raw = <template>
+      <div class='rich'>{{snippet}}</div>
+    </template>;
+
+    const { body, heads } = renderToString(Raw, {});
+
+    expect(heads).toEqual([]);
+    expect(strip(body)).toBe('<div class="rich"><strong>bold</strong> &amp; <em>italic</em></div>');
+  });
+
+  it('condenses template indentation while preserving <pre> and inline spaces', () => {
+    const Sample = <template>
+      <div>
+        <p>Hello <span>world</span></p>
+        <pre>line 1
+          line 2</pre>
+      </div>
+    </template>;
+
+    const body = strip(renderToString(Sample, {}).body);
+
+    expect(body).toBe('<div><p>Hello <span>world</span></p><pre>line 1\n    line 2</pre></div>');
   });
 
   it('renders the fallback of <WhenMounted> and the tag in @as', () => {

@@ -10,6 +10,7 @@ export interface RenderOptions {
   args?: Record<string, unknown>;
   document: Document;
   env: { isInteractive: boolean; hasDOM: boolean };
+  appendOperations?: unknown;
 }
 
 export interface Rendered {
@@ -41,7 +42,7 @@ export interface ReusableRenderer {
  */
 export function createRenderer(
   builder: Builder,
-  { owner = {}, document, env }: Omit<RenderOptions, 'into' | 'args'>,
+  { owner = {}, document, env, appendOperations }: Omit<RenderOptions, 'into' | 'args'>,
 ): ReusableRenderer {
   const renderer = new Renderer(
     owner as RendererArgs[0],
@@ -51,6 +52,10 @@ export function createRenderer(
     {},
     builder,
   );
+
+  if (appendOperations) {
+    (renderer.state.env as unknown as { appendOperations: unknown }).appendOperations = appendOperations;
+  }
 
   return {
     render(component, { into, args }) {
