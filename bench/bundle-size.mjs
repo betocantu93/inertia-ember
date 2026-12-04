@@ -1,6 +1,6 @@
 // What each app sends the browser: the JS a first load downloads, raw, gzip and brotli, and which packages it's
 // made of (attributed through the hidden source maps). `node bundle-size.mjs` prints JSON.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
@@ -89,9 +89,14 @@ export function bundleSizes(app) {
     raw += code.length;
     gzip += gzipSync(code, { level: 9 }).length;
     brotli += brotliCompressSync(code, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length;
-    const map = JSON.parse(readFileSync(join(client, `${file}.map`), 'utf8'));
-    for (const [name, size] of Object.entries(attribute(code.toString(), map)))
-      packages[name] = (packages[name] ?? 0) + size;
+    const mapPath = join(client, `${file}.map`);
+    if (existsSync(mapPath)) {
+      const map = JSON.parse(readFileSync(mapPath, 'utf8'));
+      for (const [name, size] of Object.entries(attribute(code.toString(), map)))
+        packages[name] = (packages[name] ?? 0) + size;
+    } else {
+      packages['(unmapped)'] = (packages['(unmapped)'] ?? 0) + code.length;
+    }
   }
   return { files: [...files], raw, gzip, brotli, packages };
 }
