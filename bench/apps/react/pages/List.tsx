@@ -15,12 +15,14 @@ export default function List({ title, items: initial }: ListProps) {
       <p className="summary">
         {items.length} items · {totalVotes(items)} votes
       </p>
-      <button id="vote-all" type="button" onClick={() => setItems(voteAll(items))}>
-        Vote all
-      </button>
-      <button id="reverse" type="button" onClick={() => setItems(reversed(items))}>
-        Reverse
-      </button>
+      <div className="actions">
+        <button id="vote-all" type="button" onClick={() => setItems(voteAll(items))}>
+          Vote all
+        </button>
+        <button id="reverse" type="button" onClick={() => setItems(reversed(items))}>
+          Reverse
+        </button>
+      </div>
       <ul>
         {items.map((item) => (
           <li key={item.id}>

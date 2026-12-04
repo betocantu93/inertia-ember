@@ -17,8 +17,10 @@ onMounted(markMounted);
   <main>
     <h1>{{ title }}</h1>
     <p class="summary">{{ items.length }} items · {{ total }} votes</p>
-    <button id="vote-all" type="button" @click="items = voteAll(items)">Vote all</button>
-    <button id="reverse" type="button" @click="items = reversed(items)">Reverse</button>
+    <div class="actions">
+      <button id="vote-all" type="button" @click="items = voteAll(items)">Vote all</button>
+      <button id="reverse" type="button" @click="items = reversed(items)">Reverse</button>
+    </div>
     <ul>
       <li v-for="item in items" :key="item.id">
         <Link :href="`/items/${item.id}`">{{ item.title }}</Link>

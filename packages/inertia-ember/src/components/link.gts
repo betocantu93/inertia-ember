@@ -1,10 +1,11 @@
 import Component from '@glimmer/component';
-import { isUrlMethodPair, mergeDataIntoQueryString, type Method } from '@inertiajs/core';
+import { isUrlMethodPair, type Method } from '@inertiajs/core';
 
 import type { ComponentLike, HelperLike } from '@glint/template';
 
 import { element } from '../-private/element.ts';
-import inertia, { type LinkOptions } from '../modifiers/inertia.ts';
+import { mergeDataIntoQueryString } from '../-private/url.ts';
+import { type LinkOptions, linkModifier } from '../modifiers/inertia.ts';
 
 // The element can be an `<a>`, a `<button>` or any other tag; typed as an anchor so Glint accepts `href` and `type`.
 const linkElement = element as unknown as HelperLike<{
@@ -81,51 +82,21 @@ export default class Link extends Component<LinkSignature> {
   }
 
   <template>
-    {{! One element whatever the tag, so every tag gets every option. }}
-    {{#let (linkElement this.tag) as |Tag|}}
-      <Tag
-        href={{if this.isAnchor this.href}}
-        type={{if this.isButton 'button'}}
-        role={{if this.isOther 'link'}}
-        tabindex={{if this.isOther '0'}}
-        {{inertia
-          href=@href
-          method=this.method
-          data=@data
-          replace=@replace
-          preserveScroll=@preserveScroll
-          preserveState=@preserveState
-          preserveUrl=@preserveUrl
-          only=@only
-          except=@except
-          reset=@reset
-          headers=@headers
-          queryStringArrayFormat=@queryStringArrayFormat
-          async=@async
-          prefetch=@prefetch
-          cacheFor=@cacheFor
-          cacheTags=@cacheTags
-          viewTransition=@viewTransition
-          component=@component
-          instant=@instant
-          pageProps=@pageProps
-          onBefore=@onBefore
-          onBeforeUpdate=@onBeforeUpdate
-          onStart=@onStart
-          onProgress=@onProgress
-          onFinish=@onFinish
-          onCancel=@onCancel
-          onSuccess=@onSuccess
-          onError=@onError
-          onHttpException=@onHttpException
-          onNetworkError=@onNetworkError
-          onFlash=@onFlash
-          onCancelToken=@onCancelToken
-          onPrefetching=@onPrefetching
-          onPrefetched=@onPrefetched
-        }}
-        ...attributes
-      >{{yield}}</Tag>
-    {{/let}}
+    {{~! A plain link, the usual case, is a static <a>; any other tag goes through one dynamic element. The modifier
+        reads the options from the arguments this link was given, so a link with one argument passes one.
+        The "~" keep this template's line breaks out of the page: two text nodes per link otherwise. ~}}
+    {{~#if this.isAnchor~}}
+      <a href={{this.href}} {{linkModifier this.args}} ...attributes>{{yield}}</a>
+    {{~else~}}
+      {{~#let (linkElement this.tag) as |Tag|~}}
+        <Tag
+          type={{if this.isButton 'button'}}
+          role={{if this.isOther 'link'}}
+          tabindex={{if this.isOther '0'}}
+          {{linkModifier this.args}}
+          ...attributes
+        >{{yield}}</Tag>
+      {{~/let~}}
+    {{~/if~}}
   </template>
 }

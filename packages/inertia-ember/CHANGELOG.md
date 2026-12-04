@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.0-beta.3
+
+- `<Link>` and `{{inertia}}` no longer parse a plain path like `/items/1` with `new URL()` when there's no
+  `@data` to put in its query string; the href is used as written, which is what parsing gave.
+- A lighter `<Link>`. A GET link is a plain `<a>` (other tags still work), it hands its arguments to its modifier as
+  one object instead of 34 named arguments, and it builds the options of a visit the first time it's used instead of
+  for every link on the page. In the benchmark's list of 1000 links: server render -25%, memory -31%, updating every
+  row -38%, and coming back to the list -33%.
+- `<Link>` no longer puts whitespace around its element. `Read the <Link>guide</Link>.` used to render a space before
+  the period, which React's and Vue's links don't.
+- `{{inertia}}` also builds a visit's options when the link is first used.
+
 ## 0.1.0-beta.2
 
 - A smaller bundle: the package says it has no side effects, so a bundler leaves out what an app doesn't use. An app

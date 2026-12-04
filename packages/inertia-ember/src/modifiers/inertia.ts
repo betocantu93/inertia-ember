@@ -6,7 +6,6 @@ import {
   type Method,
   type VisitOptions,
   isUrlMethodPair,
-  mergeDataIntoQueryString,
   resolveUrlMethodPairComponent,
   router,
   shouldIntercept,
@@ -14,6 +13,7 @@ import {
 } from '@inertiajs/core';
 
 import { defineModifier, type NamedArgs } from '../-private/modifier.ts';
+import { mergeDataIntoQueryString } from '../-private/url.ts';
 import { config } from '../config.ts';
 
 /** `<Link>`'s and `{{inertia}}`'s named arguments, the same as the other adapters' `<Link>` props. */
@@ -62,8 +62,9 @@ class InertiaModifier {
   cacheFor: CacheForOption | CacheForOption[] = 0;
   cacheTags: string[] = [];
   href = '';
-  baseParams: VisitOptions = {};
-  visitParams: VisitOptions = {};
+  method: Method = 'get';
+  data: VisitOptions['data'] = {};
+  #params: { base: VisitOptions; visit: VisitOptions } | undefined;
   listeners: Array<[string, Handler]> = [];
   named: NamedArgs = {};
 
@@ -93,18 +94,10 @@ class InertiaModifier {
 
   configure(named: NamedArgs): void {
     this.named = named;
+    this.#params = undefined;
 
-    const {
-      cacheFor = 0,
-      prefetch = false,
-      cacheTags = [],
-      viewTransition = false,
-      component,
-      instant = false,
-      pageProps = null,
-      ...rest
-    } = named;
-    const params = rest as LinkOptions & Record<string, Callback | undefined>;
+    const { cacheFor = 0, prefetch = false, cacheTags = [] } = named;
+    const params = named as LinkOptions;
     const element = this.element;
 
     this.prefetchModes =
@@ -129,15 +122,40 @@ class InertiaModifier {
     );
 
     this.href = href;
+    this.method = method;
+    this.data = data as VisitOptions['data'];
 
     if (element.tagName === 'A') {
       element.setAttribute('href', href);
     }
 
+    this.addListeners();
+  }
+
+  // The options for a visit, built the first time the link is used: a page with a thousand links makes a thousand
+  // modifiers, and few of them are ever clicked.
+  get params(): { base: VisitOptions; visit: VisitOptions } {
+    if (this.#params) {
+      return this.#params;
+    }
+
+    const {
+      cacheFor: _cacheFor,
+      prefetch: _prefetch,
+      cacheTags: _cacheTags,
+      viewTransition = false,
+      component,
+      instant = false,
+      pageProps = null,
+      ...rest
+    } = this.named;
+    const params = rest as LinkOptions & Record<string, Callback | undefined>;
+    const { data, method } = this;
+
     const resolvedComponent = (component ??
       (instant && isUrlMethodPair(params.href) ? resolveUrlMethodPairComponent(params.href) : null)) as string | null;
 
-    this.baseParams = {
+    const base: VisitOptions = {
       data,
       method,
       replace: params.replace || false,
@@ -166,8 +184,8 @@ class InertiaModifier {
         return name === 'onBefore' && (result === false || event === false) ? false : result;
       };
 
-    this.visitParams = {
-      ...this.baseParams,
+    const visit = {
+      ...base,
       viewTransition: viewTransition as VisitOptions['viewTransition'],
       onBefore: callback('onBefore', 'visit'),
       onStart: (visit: unknown) => {
@@ -193,7 +211,7 @@ class InertiaModifier {
       onPrefetched: callback('onPrefetched', 'response'),
     } as VisitOptions;
 
-    this.addListeners();
+    return (this.#params = { base, visit });
   }
 
   dispatch(type: string, detail: object, cancelable = false): boolean {
@@ -201,16 +219,16 @@ class InertiaModifier {
   }
 
   visit(): void {
-    router.visit(this.href, this.visitParams);
+    router.visit(this.href, this.params.visit);
   }
 
   prefetch(): void {
     router.prefetch(
       this.href,
       {
-        ...this.baseParams,
-        onPrefetching: this.visitParams.onPrefetching,
-        onPrefetched: this.visitParams.onPrefetched,
+        ...this.params.base,
+        onPrefetching: this.params.visit.onPrefetching,
+        onPrefetched: this.params.visit.onPrefetched,
       },
       { cacheFor: this.cacheFor as never, cacheTags: this.cacheTags },
     );
@@ -294,3 +312,23 @@ class InertiaModifier {
 }
 
 export default defineModifier(InertiaModifier) as unknown as ModifierLike<InertiaSignature>;
+
+/**
+ * `<Link>`'s own modifier: the same, with the options in one object, the link's arguments. Reading them here, and not
+ * as one named argument each, costs a link only what it was given: Glimmer makes a reference per named argument for
+ * every link, used or not.
+ */
+class LinkModifier extends InertiaModifier {
+  override install(element: HTMLElement, [options]: unknown[]): void {
+    super.install(element, [], { ...(options as NamedArgs) });
+  }
+
+  override update([options]: unknown[]): void {
+    super.update([], { ...(options as NamedArgs) });
+  }
+}
+
+export const linkModifier = defineModifier(LinkModifier) as unknown as ModifierLike<{
+  Element: HTMLElement;
+  Args: { Positional: [options: LinkOptions] };
+}>;

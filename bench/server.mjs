@@ -121,6 +121,7 @@ createServer(async (req, res) => {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${app} bench</title>
+<style>.actions, main li { display: flex; align-items: baseline; gap: 0.5em; }</style>
 <script type="module" src="/${entry.file}"></script>
 ${head.join('\n')}
 </head>

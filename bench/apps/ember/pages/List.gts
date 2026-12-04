@@ -30,8 +30,10 @@ export default class List extends Component<PageSignature<ListProps>> {
     <main {{mounted}}>
       <h1>{{@props.title}}</h1>
       <p class='summary'>{{this.items.length}} items · {{this.total}} votes</p>
-      <button id='vote-all' type='button' {{on 'click' this.voteAll}}>Vote all</button>
-      <button id='reverse' type='button' {{on 'click' this.reverse}}>Reverse</button>
+      <div class='actions'>
+        <button id='vote-all' type='button' {{on 'click' this.voteAll}}>Vote all</button>
+        <button id='reverse' type='button' {{on 'click' this.reverse}}>Reverse</button>
+      </div>
       <ul>
         {{#each this.items key='id' as |item|}}
           <li>
