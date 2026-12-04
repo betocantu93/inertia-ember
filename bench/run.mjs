@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 import { bundleSizes } from './bundle-size.mjs';
+import { printResults, systemInfo } from './summary.mjs';
 
 // The machine's Playwright, through require (it's found through NODE_PATH, which `import` ignores).
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -178,7 +179,13 @@ async function load(browser, app, port, profileName, n) {
   };
 }
 
-const results = { date: new Date().toISOString(), runs: RUNS, node: process.version, apps: {} };
+const results = {
+  date: new Date().toISOString(),
+  runs: RUNS,
+  node: process.version,
+  system: systemInfo(),
+  apps: {},
+};
 
 // 1. Bundle sizes.
 for (const app of APPS) results.apps[app] = { bundle: bundleSizes(app) };
@@ -254,3 +261,4 @@ mkdirSync(`${here}results`, { recursive: true });
 writeFileSync(`${here}results/results.json`, JSON.stringify(results, null, 2));
 writeFileSync(`${here}results/raw.json`, JSON.stringify(raw, null, 2));
 console.log('wrote results/results.json');
+printResults(results);
