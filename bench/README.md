@@ -15,7 +15,13 @@ Run the SSR-only benchmark (prints a terminal table, no browser required):
 pnpm --filter inertia-ember-bench bench:ssr
 ```
 
-Or run the full suite (bundle sizes, SSR, and Chromium desktop/mobile):
+The full suite measures in Playwright's Chromium. Download it once.
+
+```bash
+pnpm --filter inertia-ember-bench exec playwright install chromium
+```
+
+Then run the full suite (bundle sizes, SSR, and Chromium desktop/mobile):
 
 ```bash
 pnpm --filter inertia-ember-bench bench

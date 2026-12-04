@@ -2,14 +2,13 @@
 // load, updates, Inertia visits and memory. `node build.mjs && node run.mjs` (RUNS=5 by default).
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+
+import { chromium } from 'playwright';
 
 import { bundleSizes } from './bundle-size.mjs';
 import { printResults, systemInfo } from './summary.mjs';
 
-// The machine's Playwright, through require (it's found through NODE_PATH, which `import` ignores).
-const { chromium } = createRequire(import.meta.url)('playwright');
 const here = fileURLToPath(new URL('.', import.meta.url));
 const APPS = ['react', 'vue', 'ember'];
 const RUNS = Number(process.env.RUNS ?? 5);
