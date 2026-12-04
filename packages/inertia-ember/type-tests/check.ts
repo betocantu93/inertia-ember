@@ -41,6 +41,7 @@ page.flash.toast satisfies string | undefined;
 usePage<{ idea: { title: string } }>().props.idea.title satisfies string;
 
 createInertiaApp({ owner: () => createOwner({}), live: echo(() => null) });
+createInertiaApp({ owner: () => createOwner({ services: { config: { env: 'prod' } } }) });
 createForm<{ email: string }>();
 useFormContext(document.body)?.validate('title');
 WhenMounted;

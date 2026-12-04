@@ -256,4 +256,88 @@ describe('createOwner', () => {
 
     run(() => ownerB.destroy());
   });
+
+  it('accepts { services } with Service subclasses, plain classes, and pre-built instances', async () => {
+    const destroyed: string[] = [];
+
+    class CartService extends Service {
+      items = 5;
+      willDestroy() {
+        super.willDestroy();
+        destroyed.push('cart');
+      }
+    }
+
+    class ClockService {
+      label = 'utc';
+      constructor() {
+        registerDestructor(this, () => destroyed.push('clock'));
+      }
+    }
+
+    class NestedAuthService extends Service {
+      user = 'grace';
+    }
+
+    const appConfig = { apiBase: '/api/v1' };
+    const configDestructor = vi.fn();
+    registerDestructor(appConfig, configDestructor);
+
+    class Dashboard extends Component {
+      @service declare myCart: CartService;
+      @service declare clock: ClockService;
+      @service('auth/jwt') declare auth: NestedAuthService;
+      @service declare config: typeof appConfig;
+
+      <template>
+        <p>{{this.myCart.items}}|{{this.clock.label}}|{{this.auth.user}}|{{this.config.apiBase}}</p>
+      </template>
+    }
+
+    const owner = await createOwner({
+      services: {
+        myCart: CartService,
+        clock: ClockService,
+        'auth/jwt': NestedAuthService,
+        config: appConfig,
+      },
+    });
+
+    const { body } = renderToString(Dashboard, { owner });
+    expect(body.replace(/<!--[\s\S]*?-->/g, '')).toContain('<p>5|utc|grace|/api/v1</p>');
+    expect(owner.lookup('service:config')).toBe(appConfig);
+    expect(getOwner(owner.lookup('service:my-cart') as object)).toBe(owner);
+
+    run(() => owner.destroy());
+    expect(destroyed).toContain('cart');
+    expect(destroyed).toContain('clock');
+    expect(configDestructor).not.toHaveBeenCalled();
+  });
+
+  it('lets { modules, services } override individual glob-discovered services', async () => {
+    class RealAuth extends Service {
+      user = 'real';
+    }
+
+    class RealTheme extends Service {
+      mode = 'light';
+    }
+
+    const fakeAuth = { user: 'mocked' };
+
+    const owner = await createOwner({
+      modules: {
+        './services/auth.ts': { default: RealAuth },
+        './services/theme.ts': { default: RealTheme },
+      },
+      services: {
+        auth: fakeAuth,
+      },
+    });
+
+    expect(owner.lookup('service:auth')).toBe(fakeAuth);
+    expect((owner.lookup('service:theme') as RealTheme).mode).toBe('light');
+
+    run(() => owner.destroy());
+  });
 });

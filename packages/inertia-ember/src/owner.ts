@@ -14,6 +14,18 @@ import type Owner from '@ember/owner';
 
 export type Modules = Record<string, unknown>;
 
+export type ServiceEntry = Factory<object> | (new (...args: never[]) => object) | object;
+
+export interface CreateOwnerOptions {
+  /** Module map from `import.meta.glob('./services/**\/*.ts', { eager: true })`. */
+  modules?: Modules;
+  /**
+   * Services by name: `{ cart: CartService, 'auth/jwt': JwtService, config: existingInstance }`.
+   * Classes and Ember factories are instantiated lazily as singletons; plain objects are registered as instances.
+   */
+  services?: Record<string, ServiceEntry>;
+}
+
 export interface InertiaOwner extends Owner {
   readonly isDestroying: boolean;
   readonly isDestroyed: boolean;
@@ -275,18 +287,63 @@ class LightweightOwner implements InertiaOwner {
   }
 }
 
+function isCreateOwnerOptions(input: Modules | CreateOwnerOptions): input is CreateOwnerOptions {
+  let hasOptionKey = false;
+
+  for (const key in input) {
+    if (!Object.hasOwn(input, key)) {
+      continue;
+    }
+
+    if (key !== 'modules' && key !== 'services') {
+      return false;
+    }
+
+    const value = (input as Record<string, unknown>)[key];
+    if (value !== undefined && (typeof value !== 'object' || value === null || 'default' in value)) {
+      return false;
+    }
+
+    hasOptionKey = true;
+  }
+
+  return hasOptionKey;
+}
+
 /**
- * An owner for services and `@service` injections in your pages, built from a map of modules the way Ember's
- * strict resolver reads them:
+ * An owner for services and `@service` injections in your pages, built either from a Vite module glob or an explicit
+ * `services` map:
  *
  *   createInertiaApp({
- *     owner: () => createOwner(import.meta.glob('./services/*.ts', { eager: true })),
+ *     owner: () => createOwner(import.meta.glob('./services/**\/*.ts', { eager: true })),
  *   });
  *
- * Keys are paths from the folder the glob starts in (`./services/cart.ts` registers `service:cart`).
+ *   createInertiaApp({
+ *     owner: () => createOwner({ services: { cart: CartService, config: appConfig } }),
+ *   });
+ *
  * Lightweight by design: it does not boot `@ember/application`, keeping Ember's router and classic container
  * out of your bundle and making per-request SSR owners instant.
  */
-export async function createOwner(modules: Modules = {}): Promise<InertiaOwner> {
-  return new LightweightOwner(modules);
+export async function createOwner(modulesOrOptions: Modules | CreateOwnerOptions = {}): Promise<InertiaOwner> {
+  if (!isCreateOwnerOptions(modulesOrOptions)) {
+    return new LightweightOwner(modulesOrOptions);
+  }
+
+  const owner = new LightweightOwner(modulesOrOptions.modules ?? {});
+  const services = modulesOrOptions.services;
+
+  if (services) {
+    for (const name in services) {
+      if (!Object.hasOwn(services, name)) {
+        continue;
+      }
+
+      const entry = extractDefault(services[name]);
+      const shouldInstantiate = isFactory(entry) || typeof entry === 'function';
+      owner.register(`service:${name}`, entry as Factory<object> | object, { instantiate: shouldInstantiate });
+    }
+  }
+
+  return owner;
 }
