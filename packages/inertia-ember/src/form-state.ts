@@ -1,4 +1,4 @@
-import { tracked } from '@glimmer/tracking';
+import { cached, tracked } from '@glimmer/tracking';
 import { trackedObject } from '@ember/reactive/collections';
 import {
   type ErrorValue,
@@ -123,6 +123,7 @@ export class FormState<
   @tracked _defaults: Store;
   @tracked _touched: string[] = [];
   @tracked _valid: string[] = [];
+  @tracked _keysVersion = 0;
 
   #store: Store;
   // Field names, kept out of tracking so data() can run while defaults change.
@@ -209,8 +210,32 @@ export class FormState<
     });
   }
 
+  @cached
   get isDirty(): boolean {
-    return !isEqual(this.data(), this._defaults);
+    void this._keysVersion;
+    const defaults = this._defaults;
+    const keys = this.#keys;
+
+    if (keys.length !== Object.keys(defaults).length) {
+      return true;
+    }
+
+    for (let i = 0; i < keys.length; i++) {
+      const key = keys[i]!;
+
+      if (!Object.prototype.hasOwnProperty.call(defaults, key)) {
+        return true;
+      }
+
+      const current = this.#store[key];
+      const expected = defaults[key];
+
+      if (!Object.is(current, expected) && !isEqual(current, expected)) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
   get hasErrors(): boolean {
@@ -242,6 +267,7 @@ export class FormState<
 
     if (!this.#keys.includes(root)) {
       this.#keys.push(root);
+      this._keysVersion++;
 
       if (!RESERVED.has(root)) {
         this.#defineField(root);
@@ -293,6 +319,7 @@ export class FormState<
     for (const key of Object.keys(this._defaults)) {
       if (!this.#keys.includes(key)) {
         this.#keys.push(key);
+        this._keysVersion++;
         this.#store[key] = cloneDeep(this._defaults[key]);
         this.#defineField(key);
       }

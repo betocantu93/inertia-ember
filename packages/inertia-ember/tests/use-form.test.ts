@@ -157,3 +157,32 @@ describe('useForm methods as event handlers', () => {
     expect(put).toHaveBeenCalledWith('/ideas/1', { title: 'a' }, expect.any(Object));
   });
 });
+
+describe('useForm isDirty tracking', () => {
+  it('tracks scalar, nested, dynamic, reset, and defaults changes without calling data()', () => {
+    const form = useForm({ title: 'Initial', nested: { city: 'Monterrey' }, tags: ['a'] });
+    const dataSpy = vi.spyOn(form, 'data');
+
+    expect(form.isDirty).toBe(false);
+    expect(form.isDirty).toBe(false);
+    expect(dataSpy).not.toHaveBeenCalled();
+
+    form.title = 'Changed';
+    expect(form.isDirty).toBe(true);
+    form.title = 'Initial';
+    expect(form.isDirty).toBe(false);
+
+    form.set('nested.city', 'Austin');
+    expect(form.isDirty).toBe(true);
+    form.reset('nested.city');
+    expect(form.isDirty).toBe(false);
+
+    // Adding a dynamic key not present in defaults marks the form dirty.
+    (form as unknown as { set(k: string, v: unknown): void }).set('extra', undefined);
+    expect(form.isDirty).toBe(true);
+
+    form.defaults();
+    expect(form.isDirty).toBe(false);
+    expect(dataSpy).toHaveBeenCalledTimes(1); // only from defaults(), never from isDirty
+  });
+});
