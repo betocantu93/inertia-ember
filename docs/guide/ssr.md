@@ -1,7 +1,7 @@
 # Server-side rendering
 
-Server rendering runs your pages in Node, streaming HTML directly to a string without building a virtual DOM: the HTML
-arrives complete, for crawlers, link previews and a fast first paint, and the browser hydrates it.
+Server rendering runs your pages in Node with simple-dom: the HTML arrives complete, for crawlers, link previews and a
+fast first paint, and the browser hydrates it.
 
 ## Setup
 
@@ -22,17 +22,54 @@ and `<WhenMounted>` shows its fallback. `<Head>` tags go to the document head.
 
 ## Hydration
 
-The server wraps the root in a compact marker pair (`<!--%+b:0%-->` … `<!--%-b:0%-->`, with no per-block comments inside
-lists or components). The browser lazily loads the hydration builder only when that marker is present and attaches to
-the existing DOM nodes in place, so anything typed before JavaScript loaded is kept. Where the browser renders something
-different from the server (`<WhenMounted>`, say), it replaces only the mismatched nodes.
+By default, the server writes Glimmer's standard rehydration markers (`<!--%+b:0%-->`) using `@glimmer/node`'s
+`serializeBuilder`, and the browser lazily loads `@glimmer/runtime`'s `rehydrationBuilder` only when server-rendered
+markup is present. The browser attaches to those nodes instead of building the page again, so anything typed before the
+JavaScript loaded is kept. Where the browser renders something different from the server (`<WhenMounted>`, say),
+Glimmer replaces only that block.
 
 ::: warning Private Ember API
 Ember's public `renderComponent` always builds the DOM from scratch, so hydration goes through the `Renderer` behind
-it, with Glimmer's `TreeBuilder` hook. FastBoot's `_renderMode` and
+it, with Glimmer's serialize and rehydrate builders. FastBoot's `_renderMode` and
 [vite-ember-ssr](https://github.com/evoactivity/vite-ember-ssr) use the same mechanism, but it's private API. Unit
 tests pin it, and if an Ember release breaks it, the browser falls back to rendering from scratch, with a warning in
 the console.
 :::
+
+## Experimental fast SSR and hydration
+
+For large server-rendered pages (lists, tables, dashboards), you can opt in to `inertia-ember`'s direct-to-string SSR
+serializer and paired fast hydration builder. They live under separate subpaths so apps using Glimmer's default runtime
+bundle zero bytes of experimental code:
+
+```ts
+// resources/js/app.ts
+import { createInertiaApp } from 'inertia-ember';
+import { fastHydration } from 'inertia-ember/experimental';
+
+createInertiaApp({
+  experimental: {
+    hydration: fastHydration(),
+  },
+});
+```
+
+```ts
+// resources/js/ssr.ts
+import { createInertiaApp } from 'inertia-ember';
+import { fastSsr } from 'inertia-ember/experimental/server';
+
+createInertiaApp({
+  experimental: {
+    ssr: fastSsr(),
+  },
+});
+```
+
+- `fastSsr()` streams HTML straight to a string (no `simple-dom` tree) and omits per-block comment markers, keeping
+  only a root pair (`<!--%+i:0%-->` … `<!--%-i:0%-->`).
+- `fastHydration()` hydrates both compact `fastSsr()` markup and standard Glimmer `serializeBuilder` markup without
+  materializing Blink `Attr` DOM nodes or removing thousands of per-block comments.
+- If `fastSsr()` is enabled without `fastHydration()`, the browser safely falls back to a clean client render.
 
 Every page of the demo is rendered on the server first. Turn JavaScript off and <DemoLink>open it</DemoLink>.
