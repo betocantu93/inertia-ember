@@ -1,3 +1,5 @@
+import { hydrateBuilder } from './-private/hydrate-builder.ts';
+import { renderWith } from './-private/renderer.ts';
 import type { HydrationStrategy } from './create-inertia-app.ts';
 
 export type { HydrationStrategy };
@@ -7,7 +9,8 @@ export type { HydrationStrategy };
  *
  * Hydrates both compact `fastSsr()` markup (`<!--%+i:0%-->`) and standard Glimmer `serializeBuilder` markup
  * (`<!--%+b:0%-->`) without materializing Blink `Attr` DOM nodes or removing thousands of per-block comments.
- * Lazy-loaded only when server-rendered markup is present in the DOM; unused when not imported (tree-shakeable).
+ * Statically bundled when imported so SSR apps avoid an extra network round-trip before hydrating; completely
+ * tree-shaken out when not imported.
  *
  *   import { createInertiaApp } from 'inertia-ember';
  *   import { fastHydration } from 'inertia-ember/experimental';
@@ -21,13 +24,6 @@ export type { HydrationStrategy };
 export function fastHydration(): HydrationStrategy {
   return {
     matches: (comment) => comment.nodeValue === '%+i:0%' || comment.nodeValue === '%+b:0%',
-    load: async () => {
-      const [{ hydrateBuilder }, { renderWith }] = await Promise.all([
-        import('./-private/hydrate-builder.ts'),
-        import('./-private/renderer.ts'),
-      ]);
-
-      return { builder: hydrateBuilder, renderWith };
-    },
+    load: () => ({ builder: hydrateBuilder, renderWith }),
   };
 }
