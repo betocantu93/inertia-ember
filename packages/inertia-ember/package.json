@@ -29,6 +29,14 @@
       "types": "./dist/src/echo.d.ts",
       "default": "./dist/src/echo.js"
     },
+    "./experimental": {
+      "types": "./dist/src/experimental.d.ts",
+      "default": "./dist/src/experimental.js"
+    },
+    "./experimental/server": {
+      "types": "./dist/src/experimental-server.d.ts",
+      "default": "./dist/src/experimental-server.js"
+    },
     "./server": {
       "types": "./dist/src/server.d.ts",
       "default": "./dist/src/server.js"

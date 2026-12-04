@@ -6,8 +6,18 @@ const ELEMENT_NODE = 1;
 const TEXT_NODE = 3;
 const COMMENT_NODE = 8;
 const NS_SVG = 'http://www.w3.org/2000/svg';
-const ROOT_OPEN = '%+b:0%';
-const ROOT_CLOSE = '%-b:0%';
+const COMPACT_ROOT_OPEN = '%+i:0%';
+const COMPACT_ROOT_CLOSE = '%-i:0%';
+const GLIMMER_ROOT_OPEN = '%+b:0%';
+const GLIMMER_ROOT_CLOSE = '%-b:0%';
+
+function isRootOpenValue(value: string | null): boolean {
+  return value === COMPACT_ROOT_OPEN || value === GLIMMER_ROOT_OPEN;
+}
+
+function isRootCloseValue(value: string | null): boolean {
+  return value === COMPACT_ROOT_CLOSE || value === GLIMMER_ROOT_CLOSE;
+}
 
 function isSameNodeType(candidate: Element, tag: string): boolean {
   if (candidate.namespaceURI === NS_SVG) {
@@ -27,8 +37,10 @@ function isLegacyCloseBlock(node: Node): boolean {
 
 function isInternalMarker(value: string | null): boolean {
   return (
-    value === ROOT_OPEN ||
-    value === ROOT_CLOSE ||
+    value === COMPACT_ROOT_OPEN ||
+    value === COMPACT_ROOT_CLOSE ||
+    value === GLIMMER_ROOT_OPEN ||
+    value === GLIMMER_ROOT_CLOSE ||
     value === '%glmr%' ||
     value === '%|%' ||
     value === '% %' ||
@@ -110,7 +122,7 @@ class FastHydrateBuilder extends BaseTreeBuilder {
     let node: Node | null = parentNode.firstChild;
 
     while (node !== null) {
-      if (node.nodeType === COMMENT_NODE && node.nodeValue === ROOT_OPEN) {
+      if (node.nodeType === COMMENT_NODE && isRootOpenValue(node.nodeValue)) {
         break;
       }
 
@@ -138,7 +150,7 @@ class FastHydrateBuilder extends BaseTreeBuilder {
 
     while (current !== null) {
       // Stop before the root closing marker so siblings outside the rendered root are untouched.
-      if (current.nodeType === COMMENT_NODE && current.nodeValue === ROOT_CLOSE) {
+      if (current.nodeType === COMMENT_NODE && isRootCloseValue(current.nodeValue)) {
         break;
       }
 
@@ -217,7 +229,7 @@ class FastHydrateBuilder extends BaseTreeBuilder {
       let c = cursor.candidate ?? (cursor.nextSibling as unknown as Node | null);
 
       while (c !== null) {
-        const isEnd = c.nodeType === COMMENT_NODE && c.nodeValue === ROOT_CLOSE;
+        const isEnd = c.nodeType === COMMENT_NODE && isRootCloseValue(c.nodeValue);
         c = this.#remove(c);
 
         if (isEnd) {

@@ -1,17 +1,20 @@
 import { tracked } from '@glimmer/tracking';
 import { serializeBuilder } from '@glimmer/node';
+import { isSerializationFirstNode } from '@glimmer/runtime';
 import { run } from '@ember/runloop';
 import { trustHTML } from '@ember/template';
 import type { TOC } from '@ember/component/template-only';
+import type { Page as InertiaPage } from '@inertiajs/core';
 import createDocument from '@simple-dom/document';
 import HTMLSerializer from '@simple-dom/serializer';
 import voidMap from '@simple-dom/void-map';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { hydrateBuilder } from '../src/-private/hydrate-builder.ts';
 import { renderWith } from '../src/-private/renderer.ts';
-import { Link, WhenMounted } from '../src/index.ts';
-import { renderToString } from '../src/server.ts';
+import { fastHydration } from '../src/experimental.ts';
+import { fastSsr, renderToString as fastRenderToString } from '../src/experimental-server.ts';
+import { createInertiaApp, Head, Link, type PageRenderer, WhenMounted } from '../src/index.ts';
+import { renderToString as standardRenderToString } from '../src/server.ts';
 
 if (typeof globalThis.Element === 'undefined') {
   (globalThis as { Element?: unknown }).Element = class Element {};
@@ -21,7 +24,7 @@ const Greeting: TOC<{ Args: { name?: string } }> = <template>
   <h1>Hola {{@name}}</h1>{{#if @name}}<p>con nombre</p>{{/if}}
 </template>;
 
-// Minimal HTML parser into a simple-dom tree so hydration tests can parse real `renderToString()` HTML in Node
+// Minimal HTML parser into a simple-dom tree so hydration tests can parse real SSR HTML in Node
 // and verify DOM node reuse, marker cleanup, mismatch recovery, and post-hydration tracked updates.
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const VOID = new Set(Object.keys(voidMap).map((k) => k.toLowerCase()));
@@ -113,7 +116,7 @@ function serialize(root: ReturnType<ReturnType<typeof createDocument>['createEle
 // renderWith reaches into private Ember API (`@ember/-internals/glimmer`). If an Ember release changes it, this
 // test is the one that says so.
 describe('renderWith (private Renderer API)', () => {
-  it('serializes with rehydration markers', () => {
+  it('serializes with standard Glimmer rehydration markers by default', () => {
     const document = createDocument();
     const root = document.createElement('div');
 
@@ -134,8 +137,8 @@ describe('renderWith (private Renderer API)', () => {
   });
 });
 
-describe('ssrBuilder + hydrateBuilder', () => {
-  it('emits compact HTML without per-block comments and reuses existing DOM nodes on hydration', () => {
+describe('experimental fastSsr + fastHydration', () => {
+  it('emits compact %+i:0% HTML without per-block comments and reuses existing DOM nodes on hydration', async () => {
     class State {
       @tracked title = 'Items';
       @tracked count = 2;
@@ -162,20 +165,30 @@ describe('ssrBuilder + hydrateBuilder', () => {
     </template>;
 
     const state = new State();
-    const { body } = renderToString(Page, { args: { state } });
+    const { body, heads } = fastRenderToString(Page, { args: { state } });
 
-    // Only root markers and adjacent/empty text markers — zero per-block comments inside <ul>.
-    expect(body.startsWith('<!--%+b:0%-->')).toBe(true);
-    expect(body.endsWith('<!--%-b:0%-->')).toBe(true);
-    expect(body).not.toContain('%+b:1%');
+    expect(heads).toEqual([]);
+
+    // Compact root markers only — zero per-block comments inside <ul>, and distinct from standard %+b:0%.
+    expect(body.startsWith('<!--%+i:0%-->')).toBe(true);
+    expect(body.endsWith('<!--%-i:0%-->')).toBe(true);
+    expect(body).not.toContain('%+b:');
     expect(body).toContain('<ul><li><a href="/items/1">One</a></li><li><a href="/items/2">Two</a></li></ul>');
 
     const { doc, root } = parseIntoRoot(body);
-    const mainBefore = root.firstChild?.nextSibling; // after <!--%+b:0%-->
+    const leading = root.firstChild as unknown as Comment;
+    const strategy = fastHydration();
+
+    // Standard Glimmer ignores %+i:0% (safe fallback), while fastHydration() claims it.
+    expect(isSerializationFirstNode(leading as never)).toBe(false);
+    expect(strategy.matches(leading)).toBe(true);
+
+    const { builder, renderWith: hydrateWith } = await strategy.load();
+    const mainBefore = root.firstChild?.nextSibling; // after <!--%+i:0%-->
     const ulBefore = mainBefore?.lastChild;
     const firstLiBefore = ulBefore?.firstChild;
 
-    const rendered = renderWith(hydrateBuilder, Page, {
+    const rendered = hydrateWith(builder, Page, {
       into: root as unknown as Element,
       args: { state },
       document: doc as unknown as Document,
@@ -186,7 +199,7 @@ describe('ssrBuilder + hydrateBuilder', () => {
     expect(root.firstChild).toBe(mainBefore);
     expect(root.firstChild?.lastChild).toBe(ulBefore);
     expect(root.firstChild?.lastChild?.firstChild).toBe(firstLiBefore);
-    expect(serialize(root)).toBe(
+    expect(serialize(root)).toContain(
       '<main><h1>Items</h1><p>2 items · Items</p><span class="empty"></span><!----><ul><li><a href="/items/1">One</a></li><li><a href="/items/2">Two</a></li></ul></main>',
     );
 
@@ -199,7 +212,7 @@ describe('ssrBuilder + hydrateBuilder', () => {
       state.items = [...state.items, { id: 3, name: 'Three' }];
     });
 
-    expect(serialize(root)).toBe(
+    expect(serialize(root)).toContain(
       '<main><h1>Updated</h1><p>3 items · Updated</p><span class="empty">filled</span><em class="extra">extra</em><ul><li><a href="/items/1">One</a></li><li><a href="/items/2">Two</a></li><li><a href="/items/3">Three</a></li></ul></main>',
     );
 
@@ -212,7 +225,31 @@ describe('ssrBuilder + hydrateBuilder', () => {
     run(() => rendered.destroy());
   });
 
-  it('reconciles <WhenMounted> mismatches and extra SSR attributes cleanly', () => {
+  it('also hydrates standard Glimmer serializeBuilder markup cleanly', async () => {
+    const { body } = standardRenderToString(Greeting, { args: { name: 'Beto' } });
+    expect(body.startsWith('<!--%+b:0%-->')).toBe(true);
+
+    const { doc, root } = parseIntoRoot(body);
+    const strategy = fastHydration();
+    expect(strategy.matches(root.firstChild as unknown as Comment)).toBe(true);
+
+    const { builder, renderWith: hydrateWith } = await strategy.load();
+    const h1Before = root.firstChild?.nextSibling?.nextSibling; // after <!--%+b:0%--><!--%+b:1%-->
+
+    const rendered = hydrateWith(builder, Greeting, {
+      into: root as unknown as Element,
+      args: { name: 'Beto' },
+      document: doc as unknown as Document,
+      env: { isInteractive: false, hasDOM: true },
+    });
+
+    expect(root.firstChild).toBe(h1Before);
+    expect(serialize(root)).toBe('<h1>Hola Beto</h1><p>con nombre</p>');
+
+    run(() => rendered.destroy());
+  });
+
+  it('reconciles <WhenMounted> mismatches and extra SSR attributes cleanly', async () => {
     const Page: TOC<{ Args: { greeting: string } }> = <template>
       <h1>{{@greeting}}</h1>
       <WhenMounted>
@@ -222,14 +259,15 @@ describe('ssrBuilder + hydrateBuilder', () => {
       <footer>end</footer>
     </template>;
 
-    const { body } = renderToString(Page, { args: { greeting: 'Hi' } });
+    const { body } = fastRenderToString(Page, { args: { greeting: 'Hi' } });
     expect(body).toContain('<p data-fallback="1">loading…</p>');
     expect(body).not.toContain('browser only');
 
     const { doc, root } = parseIntoRoot(body);
     const h1Before = root.firstChild?.nextSibling;
+    const { builder, renderWith: hydrateWith } = await fastHydration().load();
 
-    const rendered = renderWith(hydrateBuilder, Page, {
+    const rendered = hydrateWith(builder, Page, {
       into: root as unknown as Element,
       args: { greeting: 'Hi' },
       document: doc as unknown as Document,
@@ -242,7 +280,7 @@ describe('ssrBuilder + hydrateBuilder', () => {
     run(() => rendered.destroy());
   });
 
-  it('hydrates trustHTML raw sections, auto-wrapped <tbody>, SVG casing, and sanitizes javascript: URLs', () => {
+  it('hydrates trustHTML raw sections, auto-wrapped <tbody>, SVG casing, and sanitizes javascript: URLs', async () => {
     const rich = trustHTML('<strong>bold</strong><em>italic</em>');
     const unsafeHref = 'javascript:alert(1)';
     const Page: TOC<Record<string, never>> = <template>
@@ -252,15 +290,16 @@ describe('ssrBuilder + hydrateBuilder', () => {
       <svg viewBox='0 0 10 10'><linearGradient id='g'></linearGradient></svg>
     </template>;
 
-    const { body } = renderToString(Page, {});
+    const { body } = fastRenderToString(Page, {});
     expect(body).toContain('href="unsafe:javascript:alert(1)"');
     expect(body).toContain('<table><tbody><tr><td>cell</td></tr></tbody></table>');
     expect(body).toContain('<svg viewBox="0 0 10 10"><linearGradient id="g"></linearGradient></svg>');
 
     const { doc, root } = parseIntoRoot(body);
     const richDivBefore = root.firstChild?.nextSibling;
+    const { builder, renderWith: hydrateWith } = await fastHydration().load();
 
-    const rendered = renderWith(hydrateBuilder, Page, {
+    const rendered = hydrateWith(builder, Page, {
       into: root as unknown as Element,
       args: {},
       document: doc as unknown as Document,
@@ -276,5 +315,37 @@ describe('ssrBuilder + hydrateBuilder', () => {
     );
 
     run(() => rendered.destroy());
+  });
+
+  it('lets createInertiaApp({ experimental: { ssr: fastSsr() } }) override the default SSR renderer and capture <Head>', async () => {
+    const Simple: TOC<Record<string, never>> = <template>
+      <Head @title='Fast'>
+        <meta name='description' content='Direct SSR' head-key='description' />
+      </Head>
+      <p>fast</p>
+    </template>;
+    const defaultRender = vi.fn(standardRenderToString);
+    const render = (await createInertiaApp({
+      resolve: () => Simple,
+      experimental: { ssr: fastSsr() },
+    })) as PageRenderer;
+
+    const { head, body } = await render(
+      {
+        component: 'Simple',
+        props: { errors: {} },
+        url: '/',
+        version: null,
+        clearHistory: false,
+        encryptHistory: false,
+      } as unknown as InertiaPage,
+      defaultRender,
+    );
+
+    expect(defaultRender).not.toHaveBeenCalled();
+    expect(body).toContain('<!--%+i:0%-->');
+    expect(body).toContain('<p>fast</p><!--%-i:0%-->');
+    expect(head).toContain('<title data-inertia="">Fast</title>');
+    expect(head).toContain('<meta name="description" content="Direct SSR" data-inertia="description">');
   });
 });

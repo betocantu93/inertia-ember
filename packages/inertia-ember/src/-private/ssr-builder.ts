@@ -260,7 +260,7 @@ class StreamSerializeBuilder {
     this.#markBlockContent();
 
     if (this.#blockTop === 0) {
-      this.#html += '<!--%+b:0%-->';
+      this.#html += '<!--%+i:0%-->';
     }
 
     this.#blockHasContent[this.#blockTop++] = 0;
@@ -287,7 +287,7 @@ class StreamSerializeBuilder {
     }
 
     if (top === 0) {
-      this.#html += '<!--%-b:0%-->';
+      this.#html += '<!--%-i:0%-->';
       this.#target.html = this.#html;
     }
 
