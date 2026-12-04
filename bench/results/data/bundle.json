@@ -3,7 +3,7 @@
     "app": "react",
     "gzip_kb": 107.1,
     "brotli_kb": 92.6,
-    "min_kb": 348.5,
+    "min_kb": 348.6,
     "framework_kb": 213.5,
     "inertia_kb": 112.6,
     "adapter_kb": 18.7,
@@ -23,10 +23,10 @@
     "app": "ember",
     "gzip_kb": 87,
     "brotli_kb": 75.6,
-    "min_kb": 282.9,
+    "min_kb": 282.5,
     "framework_kb": 171.5,
-    "inertia_kb": 95.3,
-    "adapter_kb": 12.1,
+    "inertia_kb": 95.2,
+    "adapter_kb": 11.7,
     "other_kb": 4.1
   }
 ]

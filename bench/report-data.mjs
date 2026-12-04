@@ -81,11 +81,14 @@ const browser = APPS.flatMap((app) =>
   ),
 );
 
-// Before and after the three fixes to inertia-ember. "Before" comes from runs of this benchmark on the published
-// 0.1.0-beta.1 (results/before-side-effects-smoke.json, one run) and on the adapter with the first two fixes only
-// (results/after-side-effects-and-ssr.json, five runs); the memory figures from tight-loop runs noted below.
+// Before and after the fixes to inertia-ember. The 0.1.0-beta.2 fixes: "before" comes from runs of this benchmark on
+// the published 0.1.0-beta.1 (results/before-side-effects-smoke.json, one run) and on the adapter with the first two
+// fixes only (results/after-side-effects-and-ssr.json, five runs), "after" from the 0.1.0-beta.2 run
+// (results/beta2.json); the memory figures from tight-loop runs noted below. The 0.1.0-beta.3 fixes compare that run
+// with this one.
 const before = read('before-side-effects-smoke.json');
 const middle = read('after-side-effects-and-ssr.json');
+const beta2 = read('beta2.json').apps.ember;
 const now = results.apps.ember;
 const fixes = [
   {
@@ -93,7 +96,7 @@ const fixes = [
     change: 'The package says it has no side effects',
     metric: 'JS for the page, gzip',
     before: kb(before.apps.ember.bundle.gzip),
-    after: kb(now.bundle.gzip),
+    after: kb(beta2.bundle.gzip),
     unit: 'KB',
   },
   {
@@ -109,7 +112,7 @@ const fixes = [
     change: 'One renderer per owner, each render destroyed before it returns',
     metric: 'Server render, 20 rows (median)',
     before: ms(before.apps.ember.ssr.sizes[20].p50),
-    after: ms(now.ssr.sizes[20].p50),
+    after: ms(beta2.ssr.sizes[20].p50),
     unit: 'ms',
   },
   {
@@ -117,7 +120,7 @@ const fixes = [
     change: 'A link skips updates whose arguments are the same',
     metric: 'Vote all 1000 rows, desktop',
     before: ms(middle.apps.ember.browser.desktop[1000].voteAll),
-    after: ms(now.browser.desktop[1000].voteAll),
+    after: ms(beta2.browser.desktop[1000].voteAll),
     unit: 'ms',
   },
   {
@@ -125,9 +128,22 @@ const fixes = [
     change: 'A link skips updates whose arguments are the same',
     metric: 'Vote all 1000 rows, mobile',
     before: ms(middle.apps.ember.browser.mobile[1000].voteAll),
-    after: ms(now.browser.mobile[1000].voteAll),
+    after: ms(beta2.browser.mobile[1000].voteAll),
     unit: 'ms',
   },
+  ...[
+    ['ssr-1000', 'Server render, 1000 rows (median)', (e) => e.ssr.sizes[1000].p50, ms, 'ms'],
+    ['heap', 'JS heap after load, 1000 rows, desktop', (e) => e.browser.desktop[1000].heapAfterLoadMB, mb, 'MB'],
+    ['link-vote-all', 'Vote all 1000 rows, desktop', (e) => e.browser.desktop[1000].voteAll, ms, 'ms'],
+    ['visit-back', 'Back to the list, 1000 rows, desktop', (e) => e.browser.desktop[1000].visitBack, ms, 'ms'],
+  ].map(([id, metric, pick, round, unit]) => ({
+    id,
+    change: 'A lighter <Link>: a static <a>, one arguments object, visit options built on first use',
+    metric,
+    before: round(pick(beta2)),
+    after: round(pick(now)),
+    unit,
+  })),
 ];
 
 mkdirSync(`${here}results/data`, { recursive: true });

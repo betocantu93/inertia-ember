@@ -38,5 +38,37 @@
     "before": 333,
     "after": 298,
     "unit": "ms"
+  },
+  {
+    "id": "ssr-1000",
+    "change": "A lighter <Link>: a static <a>, one arguments object, visit options built on first use",
+    "metric": "Server render, 1000 rows (median)",
+    "before": 58,
+    "after": 43,
+    "unit": "ms"
+  },
+  {
+    "id": "heap",
+    "change": "A lighter <Link>: a static <a>, one arguments object, visit options built on first use",
+    "metric": "JS heap after load, 1000 rows, desktop",
+    "before": 14.6,
+    "after": 10.1,
+    "unit": "MB"
+  },
+  {
+    "id": "link-vote-all",
+    "change": "A lighter <Link>: a static <a>, one arguments object, visit options built on first use",
+    "metric": "Vote all 1000 rows, desktop",
+    "before": 51,
+    "after": 29,
+    "unit": "ms"
+  },
+  {
+    "id": "visit-back",
+    "change": "A lighter <Link>: a static <a>, one arguments object, visit options built on first use",
+    "metric": "Back to the list, 1000 rows, desktop",
+    "before": 97,
+    "after": 63,
+    "unit": "ms"
   }
 ]
