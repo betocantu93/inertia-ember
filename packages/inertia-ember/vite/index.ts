@@ -215,7 +215,6 @@ export default function ember(options: EmberPluginOptions = {}): Plugin[] {
   let development = true;
   let babelOptions: (typescript: boolean, ssr: boolean) => TransformOptions = () => ({});
   const baseTransforms = options.whitespace === 'preserve' ? [] : [condenseWhitespace];
-  const ssrTransforms = options.experimental?.nonTrackingSsr ? [...baseTransforms, stripSsrModifiers] : baseTransforms;
 
   const shouldTransform = (id: string): boolean => {
     const file = id.split('?')[0] ?? id;
@@ -255,6 +254,8 @@ export default function ember(options: EmberPluginOptions = {}): Plugin[] {
 
       async configResolved(config) {
         development = config.command === 'serve' || config.mode !== 'production';
+        const stripModifiersOnSsr = Boolean(options.experimental?.nonTrackingSsr && config.command === 'build');
+        const resolvedSsrTransforms = stripModifiersOnSsr ? [...baseTransforms, stripSsrModifiers] : baseTransforms;
 
         const projectRequire = createRequire(join(config.root, 'package.json'));
         emberRoot = dirname(projectRequire.resolve('ember-source/package.json'));
@@ -279,7 +280,7 @@ export default function ember(options: EmberPluginOptions = {}): Plugin[] {
             [require.resolve('decorator-transforms'), { runtime: { import: DECORATOR_RUNTIME } }],
             [
               require.resolve('babel-plugin-ember-template-compilation'),
-              { compiler, targetFormat: 'wire', transforms: ssr ? ssrTransforms : baseTransforms },
+              { compiler, targetFormat: 'wire', transforms: ssr ? resolvedSsrTransforms : baseTransforms },
             ],
           ],
         });
