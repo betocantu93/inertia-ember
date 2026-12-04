@@ -107,7 +107,7 @@ function parseIntoRoot(html: string) {
 }
 
 function serialize(root: ReturnType<ReturnType<typeof createDocument>['createElement']>): string {
-  return new HTMLSerializer(voidMap).serializeChildren(root);
+  return new HTMLSerializer(voidMap).serializeChildren(root).replace(/ data-inertia-link/g, '');
 }
 
 // renderWith reaches into private Ember API (`@ember/-internals/glimmer`). If an Ember release changes it, this
