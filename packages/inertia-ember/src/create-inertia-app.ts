@@ -19,7 +19,7 @@ import {
   setupProgress,
 } from '@inertiajs/core';
 
-import type { Rendered } from './-private/renderer.ts';
+import type { Builder, Rendered, renderWith as renderWithFn } from './-private/renderer.ts';
 import App, { type DefaultLayout, type InertiaAppSignature, type ResolvedPage } from './components/app.gts';
 import { config } from './config.ts';
 import { setHeadManager } from './head-manager.ts';
@@ -28,6 +28,31 @@ import type { renderToString } from './server.ts';
 
 /** An owner for `@service`, such as one `createOwner` builds. */
 export type AppOwner = object & { destroy?(): unknown };
+
+export interface HydrationModule {
+  builder: Builder;
+  renderWith: typeof renderWithFn;
+  matches?: (comment: Comment) => boolean;
+}
+
+/** A lazy hydration strategy, such as `fastHydration()` from `inertia-ember/experimental`. */
+export interface HydrationStrategy {
+  matches(comment: Comment): boolean;
+  load(): Promise<HydrationModule>;
+}
+
+export interface ExperimentalOptions {
+  /**
+   * Experimental fast hydration builder (`fastHydration()` from `inertia-ember/experimental`).
+   * Omit to use Glimmer's standard `rehydrationBuilder` from `@glimmer/runtime`.
+   */
+  hydration?: HydrationStrategy;
+  /**
+   * Experimental direct-to-string SSR renderer (`fastSsr()` from `inertia-ember/experimental/server`).
+   * Omit to use Glimmer's standard `serializeBuilder` from `@glimmer/node`.
+   */
+  ssr?: typeof renderToString;
+}
 
 export interface CreateInertiaAppOptions {
   /** The root element's id (`app`). */
@@ -59,6 +84,8 @@ export interface CreateInertiaAppOptions {
   live?: LiveOption;
   /** Development-only integrations. Defaults to `import.meta.env.DEV`. */
   dev?: boolean;
+  /** Opt-in experimental features (tree-shaken out when omitted). */
+  experimental?: ExperimentalOptions;
 }
 
 /** What `createInertiaApp` resolves to on the server: renders one page, given `renderToString`. */
@@ -80,21 +107,26 @@ function firstLeadingComment(element: HTMLElement): Comment | null {
   return null;
 }
 
-// Dynamically loaded only when hydrating SSR markup, so client-only apps do not download `rehydrationBuilder`
-// or the classic `Renderer` from `@ember/-internals/glimmer`.
-async function loadHydration() {
-  const [{ isSerializationFirstNode, rehydrationBuilder }, { renderWith }] = await Promise.all([
-    import('@glimmer/runtime'),
-    import('./-private/renderer.ts'),
-  ]);
+// Default hydration uses Glimmer's standard `rehydrationBuilder` from `@glimmer/runtime`, lazily loaded only when
+// server-rendered markup is present so client-only apps do not download hydration code at all.
+const defaultHydration: HydrationStrategy = {
+  matches: (comment) => comment.nodeValue === '%+b:0%',
+  load: async () => {
+    const [{ isSerializationFirstNode, rehydrationBuilder }, { renderWith }] = await Promise.all([
+      import('@glimmer/runtime'),
+      import('./-private/renderer.ts'),
+    ]);
 
-  return { isSerializationFirstNode, rehydrationBuilder, renderWith };
-}
-
-type HydrationModule = Awaited<ReturnType<typeof loadHydration>>;
+    return {
+      matches: (comment) => isSerializationFirstNode(comment as never),
+      builder: rehydrationBuilder,
+      renderWith,
+    };
+  },
+};
 
 // Server-rendered by inertia-ember/server: attach to that markup instead of building it again. Where the browser
-// renders something else (such as <WhenMounted>), Glimmer replaces just that part.
+// renders something else (such as <WhenMounted>), the builder replaces just that part.
 function hydrate(
   element: HTMLElement,
   comment: Comment | null,
@@ -102,14 +134,14 @@ function hydrate(
   owner: AppOwner | undefined,
   args: AppArgs,
 ): Rendered | null {
-  if (!comment || !hydration || !hydration.isSerializationFirstNode(comment as never)) {
+  if (!comment || !hydration || (hydration.matches && !hydration.matches(comment))) {
     return null;
   }
 
   element.removeAttribute('data-server-rendered');
 
   try {
-    return hydration.renderWith(hydration.rehydrationBuilder, App, {
+    return hydration.renderWith(hydration.builder, App, {
       into: element,
       owner,
       args: args as unknown as Record<string, unknown>,
@@ -149,6 +181,7 @@ export default async function createInertiaApp({
   live,
   serverHead,
   owner,
+  experimental,
   dev = Boolean((import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV),
 }: CreateInertiaAppOptions = {}): Promise<Rendered | PageRenderer> {
   if (!resolve) {
@@ -166,6 +199,8 @@ export default async function createInertiaApp({
       throw new Error('[inertia-ember] On the server, call the function createInertiaApp() returns with each page.');
     }
 
+    const customSsr = experimental?.ssr;
+
     return async (page, renderToString) => {
       const initialComponent = await resolveComponent(page.component, page);
       const pageOwner = typeof owner === 'function' ? await owner() : owner;
@@ -177,10 +212,11 @@ export default async function createInertiaApp({
         resolveServerHead(page, serverHead),
       );
 
+      const renderHtml = customSsr ?? renderToString;
       let rendered: ReturnType<typeof renderToString>;
 
       try {
-        rendered = renderToString(App, {
+        rendered = renderHtml(App, {
           owner: pageOwner,
           args: { initialPage: page, initialComponent, resolveComponent, defaultLayout: layout },
         });
@@ -226,12 +262,14 @@ export default async function createInertiaApp({
     throw new Error(`[inertia-ember] No element with id "${id}" to render the app into.`);
   }
 
-  const comment = element.hasAttribute('data-server-rendered') ? firstLeadingComment(element) : null;
+  const strategy = experimental?.hydration ?? defaultHydration;
+  const leading = element.hasAttribute('data-server-rendered') ? firstLeadingComment(element) : null;
+  const comment = leading && strategy.matches(leading) ? leading : null;
 
   const [initialComponent, appOwner, hydration] = await Promise.all([
     resolveComponent(initialPage.component, initialPage),
     typeof owner === 'function' ? owner() : owner,
-    comment ? loadHydration().catch(() => null) : null,
+    comment ? strategy.load().catch(() => null) : null,
     router.decryptHistory().catch(() => {}),
   ]);
 
