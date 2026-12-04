@@ -6,8 +6,14 @@ import type { ComponentLike, HelperLike } from '@glint/template';
 import type { Context, TemplateContext } from '@glint/template/-private/integration';
 
 import { element } from '../-private/element.ts';
+import { isServerRendering } from '../-private/environment.ts';
 import { mergeDataIntoQueryString } from '../-private/url.ts';
-import { anchorLinkModifier, type LinkOptions, linkModifier } from '../modifiers/inertia.ts';
+import {
+  anchorLinkModifier,
+  ensureDocumentDelegatedClick,
+  type LinkOptions,
+  linkModifier,
+} from '../modifiers/inertia.ts';
 
 // The element can be an `<a>`, a `<button>` or any other tag; typed as an anchor so Glint accepts `href` and `type`.
 const linkElement = element as unknown as HelperLike<{
@@ -34,15 +40,33 @@ class LinkComponent {
   declare [Context]: TemplateContext<this, LinkSignature['Args'], LinkSignature['Blocks'], LinkSignature['Element']>;
 
   readonly args: Readonly<LinkSignature['Args']>;
+  readonly #onlyHref: boolean;
 
   constructor(args: Readonly<LinkSignature['Args']>) {
     this.args = args;
+
+    // Glimmer's named-args set is fixed for the lifetime of a component invocation: check once whether the caller
+    // passed only `@href` so plain links avoid reading unused args and skip attaching a per-link modifier.
+    let onlyHref = true;
+
+    for (const key in args) {
+      if (key !== 'href') {
+        onlyHref = false;
+        break;
+      }
+    }
+
+    this.#onlyHref = onlyHref;
   }
 
   get method(): Method {
     const href = this.args.href;
 
     if (typeof href === 'string' || href === undefined) {
+      if (this.#onlyHref) {
+        return 'get';
+      }
+
       const method = this.args.method;
       return method === undefined || method === 'get' ? 'get' : (method.toLowerCase() as Method);
     }
@@ -69,7 +93,29 @@ class LinkComponent {
     return as === undefined || as === 'a' ? 'a' : as.toLowerCase();
   }
 
+  get isPlainBrowserAnchor(): boolean {
+    if (!this.#onlyHref || isServerRendering()) {
+      return false;
+    }
+
+    const href = this.args.href;
+
+    if (typeof href === 'string' || href === undefined) {
+      ensureDocumentDelegatedClick();
+      return true;
+    }
+
+    return false;
+  }
+
   get isAnchor(): boolean {
+    if (this.#onlyHref) {
+      const href = this.args.href;
+      return (
+        typeof href === 'string' || href === undefined || (isUrlMethodPair(href) && href.method.toLowerCase() === 'get')
+      );
+    }
+
     const as = this.args.as;
 
     if (as !== undefined && as !== 'a' && as.toLowerCase() !== 'a') {
@@ -96,6 +142,18 @@ class LinkComponent {
 
   /** The URL with a GET link's `@data` in its query string, so the server-rendered `href` has it too. */
   get href(): string | SafeString {
+    if (this.#onlyHref) {
+      const raw = this.args.href;
+      const url = typeof raw === 'string' ? raw : raw !== undefined && isUrlMethodPair(raw) ? raw.url : '';
+
+      if (url !== this.#hrefUrl) {
+        this.#hrefUrl = url;
+        this.#href = url === '' || SAFE_HREF.test(url) ? trustHTML(url) : url;
+      }
+
+      return this.#href;
+    }
+
     const method = this.method;
     const url = this.url;
     const data = this.args.data;
@@ -109,7 +167,8 @@ class LinkComponent {
       data !== this.#hrefData ||
       format !== this.#hrefFormat
     ) {
-      const [href] = mergeDataIntoQueryString(method, url, data ?? EMPTY_DATA, format ?? 'brackets');
+      const href =
+        data === undefined ? url : mergeDataIntoQueryString(method, url, data ?? EMPTY_DATA, format ?? 'brackets')[0];
       this.#hrefMethod = method;
       this.#hrefUrl = url;
       this.#hrefData = data;
@@ -121,9 +180,12 @@ class LinkComponent {
   }
 
   <template>
-    {{~! A plain link, the usual case, is a static <a> with a delegated click modifier; any other tag goes through
-        one dynamic element. The "~" keep this template's line breaks out of the page: two text nodes per link otherwise. ~}}
-    {{~#if this.isAnchor~}}
+    {{~! Plain GET links with only @href skip per-link modifiers in the browser and delegate via `data-inertia-link`;
+        on the server (where modifiers do not run) they emit a clean <a> without extra attributes. The "~" keep this
+        template's line breaks out of the page: two text nodes per link otherwise. ~}}
+    {{~#if this.isPlainBrowserAnchor~}}
+      <a href={{this.href}} data-inertia-link ...attributes>{{yield}}</a>
+    {{~else if this.isAnchor~}}
       <a href={{this.href}} {{anchorLinkModifier this @prefetch}} ...attributes>{{yield}}</a>
     {{~else~}}
       {{~#let (linkElement this.tag) as |Tag|~}}
