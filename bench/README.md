@@ -5,14 +5,26 @@ Vite 8, served by the same small Inertia server, and measured the same way.
 
 ```bash
 pnpm install
+pnpm --filter inertia-ember build
+pnpm --filter inertia-ember-bench build
 ```
+
+Run the SSR-only benchmark (prints a terminal table, no browser required):
 
 ```bash
-cd bench && node build.mjs && node run.mjs
+pnpm --filter inertia-ember-bench bench:ssr
 ```
 
-`RUNS=3 node run.mjs` changes the number of runs (5 by default). The results land in `results/results.json` (medians)
-and `results/raw.json` (every run).
+Or run the full suite (bundle sizes, SSR, and Chromium desktop/mobile):
+
+```bash
+pnpm --filter inertia-ember-bench bench
+```
+
+`RUNS=3 pnpm --filter inertia-ember-bench bench` changes the number of runs (5 by default). Results land in
+`results/results.json` (medians) and `results/raw.json` (every run), and `pnpm --filter inertia-ember-bench summary`
+prints the tables from `results/results.json` at any time. The Ember bench app enables the opt-in experimental SSR and
+hydration path (`fastSsr()`, `fastHydration()`, and `nonTrackingSsr: true`).
 
 ## The page
 

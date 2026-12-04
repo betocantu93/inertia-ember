@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "bench": "node run.mjs"
+    "bench": "node run.mjs",
+    "bench:ssr": "node ssr-table.mjs",
+    "summary": "node summary.mjs"
   },
   "dependencies": {
     "@glimmer/component": "^2.2.1",
