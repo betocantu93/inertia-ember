@@ -80,21 +80,21 @@ function firstLeadingComment(element: HTMLElement): Comment | null {
   return null;
 }
 
-// Dynamically loaded only when hydrating SSR markup, so client-only apps do not download `rehydrationBuilder`
+// Dynamically loaded only when hydrating SSR markup, so client-only apps do not download the hydration builder
 // or the classic `Renderer` from `@ember/-internals/glimmer`.
 async function loadHydration() {
-  const [{ isSerializationFirstNode, rehydrationBuilder }, { renderWith }] = await Promise.all([
-    import('@glimmer/runtime'),
+  const [{ hydrateBuilder }, { renderWith }] = await Promise.all([
+    import('./-private/hydrate-builder.ts'),
     import('./-private/renderer.ts'),
   ]);
 
-  return { isSerializationFirstNode, rehydrationBuilder, renderWith };
+  return { hydrateBuilder, renderWith };
 }
 
 type HydrationModule = Awaited<ReturnType<typeof loadHydration>>;
 
 // Server-rendered by inertia-ember/server: attach to that markup instead of building it again. Where the browser
-// renders something else (such as <WhenMounted>), Glimmer replaces just that part.
+// renders something else (such as <WhenMounted>), the builder replaces just that part.
 function hydrate(
   element: HTMLElement,
   comment: Comment | null,
@@ -102,14 +102,14 @@ function hydrate(
   owner: AppOwner | undefined,
   args: AppArgs,
 ): Rendered | null {
-  if (!comment || !hydration || !hydration.isSerializationFirstNode(comment as never)) {
+  if (!comment || !hydration || comment.nodeValue !== '%+b:0%') {
     return null;
   }
 
   element.removeAttribute('data-server-rendered');
 
   try {
-    return hydration.renderWith(hydration.rehydrationBuilder, App, {
+    return hydration.renderWith(hydration.hydrateBuilder, App, {
       into: element,
       owner,
       args: args as unknown as Record<string, unknown>,
