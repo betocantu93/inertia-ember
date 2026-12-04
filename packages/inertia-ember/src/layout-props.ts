@@ -1,19 +1,43 @@
-import { tracked } from '@glimmer/tracking';
+import { trackedObject } from '@ember/reactive/collections';
 import { type LayoutProps, type NamedLayoutProps, createLayoutPropsStore } from '@inertiajs/core';
 
+import { syncTrackedObject } from './page.ts';
+
 const store = createLayoutPropsStore();
+const sharedStore = /*#__PURE__*/ trackedObject<Record<string, unknown>>({});
+const namedStores = new Map<string, Record<string, unknown>>();
+let prevShared: Record<string, unknown> = {};
+const prevNamed = new Map<string, Record<string, unknown>>();
 
-class LayoutPropsState {
-  @tracked shared: Record<string, unknown> = {};
-  @tracked named: Record<string, Record<string, unknown>> = {};
+export const sharedLayoutProps: Record<string, unknown> = sharedStore;
+
+export function namedLayoutProps(name: string): Record<string, unknown> {
+  let target = namedStores.get(name);
+
+  if (!target) {
+    target = trackedObject<Record<string, unknown>>({});
+    namedStores.set(name, target);
+  }
+
+  return target;
 }
-
-export const layoutProps = new LayoutPropsState();
 
 function sync(): void {
   const snapshot = store.get();
-  layoutProps.shared = snapshot.shared;
-  layoutProps.named = snapshot.named;
+  prevShared = syncTrackedObject(sharedStore, prevShared, snapshot.shared);
+
+  for (const [name, target] of namedStores) {
+    const next = snapshot.named[name] ?? {};
+    const prev = prevNamed.get(name) ?? {};
+    prevNamed.set(name, syncTrackedObject(target, prev, next));
+  }
+
+  for (const name in snapshot.named) {
+    if (Object.hasOwn(snapshot.named, name) && !namedStores.has(name)) {
+      const target = namedLayoutProps(name);
+      prevNamed.set(name, syncTrackedObject(target, {}, snapshot.named[name]!));
+    }
+  }
 }
 
 store.subscribe(sync);

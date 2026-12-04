@@ -1,7 +1,7 @@
 import Component from '@glimmer/component';
 import type { TOC } from '@ember/component/template-only';
 import type Owner from '@ember/owner';
-import { tracked } from '@glimmer/tracking';
+import { cached, tracked } from '@glimmer/tracking';
 import { getComponentTemplate } from '@ember/component';
 import {
   type FlashData,
@@ -16,8 +16,8 @@ import {
 import type { ComponentLike } from '@glint/template';
 
 import { isServerRendering } from '../-private/environment.ts';
-import { layoutProps, resetLayoutProps } from '../layout-props.ts';
-import { setPage } from '../page.ts';
+import { namedLayoutProps, resetLayoutProps, sharedLayoutProps } from '../layout-props.ts';
+import { page as currentPage, setFlash, setPage } from '../page.ts';
 
 /** A page or layout component: it gets the page's props as `@props`. */
 export type PageComponent = ComponentLike<{
@@ -113,6 +113,100 @@ function resolveLayouts(
   return { layouts: normalizeLayouts(layoutValue ?? fallback(), isComponent), extraProps: null };
 }
 
+// Layers layout-specific props over `currentPage.props` without spreading it, so layouts only track the keys they
+// actually read instead of re-evaluating on every partial reload, flash update, or unrelated layout prop change.
+function layoutNodeProps(
+  base: Record<string, unknown>,
+  definitionProps: Record<string, unknown> | undefined,
+  extraProps: Record<string, unknown> | null,
+  name: string | undefined,
+): Record<string, unknown> {
+  const named = name ? namedLayoutProps(name) : undefined;
+  const hasOwnIn = (obj: Record<string, unknown> | null | undefined, key: PropertyKey): boolean =>
+    Boolean(obj && Object.hasOwn(obj, key));
+  const hasTrackedKey = (obj: Record<string, unknown>, key: PropertyKey): boolean =>
+    key in obj && Object.hasOwn(obj, key);
+
+  return new Proxy({} as Record<string, unknown>, {
+    get(_target, key) {
+      if (named && hasTrackedKey(named, key)) {
+        return Reflect.get(named, key);
+      }
+
+      if (hasTrackedKey(sharedLayoutProps, key)) {
+        return Reflect.get(sharedLayoutProps, key);
+      }
+
+      if (hasOwnIn(extraProps, key)) {
+        return extraProps![key as string];
+      }
+
+      if (hasOwnIn(definitionProps, key)) {
+        return definitionProps![key as string];
+      }
+
+      return Reflect.get(base, key);
+    },
+    has(_target, key) {
+      return (
+        Boolean(named && hasTrackedKey(named, key)) ||
+        hasTrackedKey(sharedLayoutProps, key) ||
+        hasOwnIn(extraProps, key) ||
+        hasOwnIn(definitionProps, key) ||
+        key in base
+      );
+    },
+    ownKeys() {
+      const keys = new Set<string | symbol>(Reflect.ownKeys(base));
+
+      if (definitionProps) {
+        for (const key of Reflect.ownKeys(definitionProps)) {
+          keys.add(key);
+        }
+      }
+
+      if (extraProps) {
+        for (const key of Reflect.ownKeys(extraProps)) {
+          keys.add(key);
+        }
+      }
+
+      for (const key of Reflect.ownKeys(sharedLayoutProps)) {
+        keys.add(key);
+      }
+
+      if (named) {
+        for (const key of Reflect.ownKeys(named)) {
+          keys.add(key);
+        }
+      }
+
+      return [...keys];
+    },
+    getOwnPropertyDescriptor(_target, key) {
+      if (named && hasTrackedKey(named, key)) {
+        return { enumerable: true, configurable: true, value: Reflect.get(named, key) };
+      }
+
+      if (hasTrackedKey(sharedLayoutProps, key)) {
+        return { enumerable: true, configurable: true, value: Reflect.get(sharedLayoutProps, key) };
+      }
+
+      if (hasOwnIn(extraProps, key)) {
+        return { enumerable: true, configurable: true, value: extraProps![key as string] };
+      }
+
+      if (hasOwnIn(definitionProps, key)) {
+        return { enumerable: true, configurable: true, value: definitionProps![key as string] };
+      }
+
+      return hasTrackedKey(base, key)
+        ? { enumerable: true, configurable: true, value: Reflect.get(base, key) }
+        : undefined;
+    },
+  });
+}
+
 const Render: TOC<{ Args: { node: Node } }> = <template>
   {{#if @node.child}}
     <@node.component @props={{@node.props}} @name={{@node.name}}>
@@ -126,16 +220,14 @@ const Render: TOC<{ Args: { node: Node } }> = <template>
 </template>;
 
 export default class InertiaApp extends Component<InertiaAppSignature> {
-  @tracked page: Page;
   @tracked resolved: Normalized;
   @tracked key = 0;
 
   constructor(owner: Owner, args: InertiaAppSignature['Args']) {
     super(owner, args);
 
-    this.page = { ...args.initialPage, flash: args.initialPage.flash ?? ({} as FlashData) };
+    setPage({ ...args.initialPage, flash: args.initialPage.flash ?? ({} as FlashData) });
     this.resolved = normalizePage(args.initialComponent);
-    setPage(this.page);
 
     // On the server there is no history to manage: render the one page and stop.
     if (isServerRendering()) {
@@ -145,46 +237,45 @@ export default class InertiaApp extends Component<InertiaAppSignature> {
     router.init({
       initialPage: args.initialPage,
       resolveComponent: args.resolveComponent,
-      swapComponent: async ({ component, page, preserveState }) => {
+      swapComponent: async ({ component, page: nextPage, preserveState }) => {
         if (!preserveState) {
           resetLayoutProps();
         }
 
-        setPage(page);
-        this.resolved = normalizePage(component);
-        this.page = page;
-        this.key = preserveState ? this.key : this.key + 1;
+        setPage(nextPage);
+
+        const nextResolved = normalizePage(component);
+        if (nextResolved.component !== this.resolved.component || nextResolved.layout !== this.resolved.layout) {
+          this.resolved = nextResolved;
+        }
+
+        if (!preserveState) {
+          this.key++;
+        }
       },
       onFlash: (flash) => {
-        this.page = { ...this.page, flash };
-        setPage(this.page);
+        setFlash(flash);
       },
     });
   }
 
+  @cached
   get tree(): Node | null {
     const { component, layout } = this.resolved;
-    const { page, key } = this;
+    const { key } = this;
 
     if (!component) {
       return null;
     }
 
-    const leaf: Node = { component, props: page.props, keys: [{ id: key }] };
-    const { layouts, extraProps } = resolveLayouts(layout, this.args.defaultLayout, page);
-    const { shared, named } = layoutProps;
+    const leaf: Node = { component, props: currentPage.props, keys: [{ id: key }] };
+    const { layouts, extraProps } = resolveLayouts(layout, this.args.defaultLayout, currentPage);
 
     return layouts.reduceRight<Node>(
       (child, definition) => ({
         component: definition.component,
         name: definition.name,
-        props: {
-          ...page.props,
-          ...definition.props,
-          ...extraProps,
-          ...shared,
-          ...(definition.name ? named[definition.name] : {}),
-        },
+        props: layoutNodeProps(currentPage.props, definition.props, extraProps, definition.name),
         child,
       }),
       leaf,
