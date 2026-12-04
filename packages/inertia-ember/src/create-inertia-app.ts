@@ -1,4 +1,5 @@
 import { renderComponent } from '@ember/renderer';
+import { isSerializationFirstNode, rehydrationBuilder } from '@glimmer/runtime';
 import {
   type HeadManagerTitleCallback,
   type HttpClient,
@@ -19,7 +20,7 @@ import {
   setupProgress,
 } from '@inertiajs/core';
 
-import type { Builder, Rendered, renderWith as renderWithFn } from './-private/renderer.ts';
+import { type Builder, type Rendered, renderWith, type renderWith as renderWithFn } from './-private/renderer.ts';
 import App, { type DefaultLayout, type InertiaAppSignature, type ResolvedPage } from './components/app.gts';
 import { config } from './config.ts';
 import { setHeadManager } from './head-manager.ts';
@@ -35,10 +36,10 @@ export interface HydrationModule {
   matches?: (comment: Comment) => boolean;
 }
 
-/** A lazy hydration strategy, such as `fastHydration()` from `inertia-ember/experimental`. */
+/** A hydration strategy, such as `fastHydration()` from `inertia-ember/experimental`. */
 export interface HydrationStrategy {
   matches(comment: Comment): boolean;
-  load(): Promise<HydrationModule>;
+  load(): HydrationModule | Promise<HydrationModule>;
 }
 
 export interface ExperimentalOptions {
@@ -107,22 +108,15 @@ function firstLeadingComment(element: HTMLElement): Comment | null {
   return null;
 }
 
-// Default hydration uses Glimmer's standard `rehydrationBuilder` from `@glimmer/runtime`, lazily loaded only when
-// server-rendered markup is present so client-only apps do not download hydration code at all.
+// Default hydration uses Glimmer's standard `rehydrationBuilder` from `@glimmer/runtime`. Bundled directly so SSR
+// pages hydrate without an extra network round-trip on slow connections.
 const defaultHydration: HydrationStrategy = {
   matches: (comment) => comment.nodeValue === '%+b:0%',
-  load: async () => {
-    const [{ isSerializationFirstNode, rehydrationBuilder }, { renderWith }] = await Promise.all([
-      import('@glimmer/runtime'),
-      import('./-private/renderer.ts'),
-    ]);
-
-    return {
-      matches: (comment) => isSerializationFirstNode(comment as never),
-      builder: rehydrationBuilder,
-      renderWith,
-    };
-  },
+  load: () => ({
+    matches: (comment) => isSerializationFirstNode(comment as never),
+    builder: rehydrationBuilder,
+    renderWith,
+  }),
 };
 
 // Server-rendered by inertia-ember/server: attach to that markup instead of building it again. Where the browser
@@ -269,7 +263,11 @@ export default async function createInertiaApp({
   const [initialComponent, appOwner, hydration] = await Promise.all([
     resolveComponent(initialPage.component, initialPage),
     typeof owner === 'function' ? owner() : owner,
-    comment ? strategy.load().catch(() => null) : null,
+    comment
+      ? Promise.resolve()
+          .then(() => strategy.load())
+          .catch(() => null)
+      : null,
     router.decryptHistory().catch(() => {}),
   ]);
 
