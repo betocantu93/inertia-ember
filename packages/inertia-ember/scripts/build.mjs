@@ -28,6 +28,11 @@ const rewriteImports = () => {
       ImportDeclaration: (path) => rewrite(path.node.source),
       ExportNamedDeclaration: (path) => rewrite(path.node.source),
       ExportAllDeclaration: (path) => rewrite(path.node.source),
+      CallExpression: (path) => {
+        if (path.node.callee.type === 'Import' && path.node.arguments[0]?.type === 'StringLiteral') {
+          rewrite(path.node.arguments[0]);
+        }
+      },
     },
   };
 };

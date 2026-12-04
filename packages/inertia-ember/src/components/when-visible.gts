@@ -9,25 +9,76 @@ import { element } from '../-private/element.ts';
 import { defineModifier } from '../-private/modifier.ts';
 import { page } from '../page.ts';
 
+interface ObserverPoolEntry {
+  observer: IntersectionObserver;
+  callbacks: Map<Element, () => void>;
+}
+
+const observerPool = new Map<string, ObserverPoolEntry>();
+
+function observeElement(element: Element, rootMargin: string, callback: () => void): () => void {
+  let entry = observerPool.get(rootMargin);
+
+  if (!entry) {
+    const callbacks = new Map<Element, () => void>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const item of entries) {
+          if (item.isIntersecting) {
+            callbacks.get(item.target)?.();
+          }
+        }
+      },
+      { rootMargin },
+    );
+    entry = { observer, callbacks };
+    observerPool.set(rootMargin, entry);
+  }
+
+  entry.callbacks.set(element, callback);
+  entry.observer.observe(element);
+
+  return () => {
+    entry.observer.unobserve(element);
+    entry.callbacks.delete(element);
+
+    if (entry.callbacks.size === 0) {
+      entry.observer.disconnect();
+      observerPool.delete(rootMargin);
+    }
+  };
+}
+
 class Observe {
-  observer: IntersectionObserver | undefined;
+  element: Element | undefined;
+  rootMargin: string | undefined;
+  unobserve: (() => void) | undefined;
 
   install(element: Element, positional: unknown[]): void {
     const [callback, buffer] = positional as [() => void, number | undefined];
-    this.observer = new IntersectionObserver((entries) => entries[0]?.isIntersecting && callback(), {
-      rootMargin: `${buffer ?? 0}px`,
-    });
-    this.observer.observe(element);
+    this.element = element;
+    this.rootMargin = `${buffer ?? 0}px`;
+    this.unobserve = observeElement(element, this.rootMargin, callback);
   }
 
-  update(): void {}
+  update(positional: unknown[]): void {
+    const [callback, buffer] = positional as [() => void, number | undefined];
+    const nextMargin = `${buffer ?? 0}px`;
+
+    if (this.element && nextMargin !== this.rootMargin) {
+      this.unobserve?.();
+      this.rootMargin = nextMargin;
+      this.unobserve = observeElement(this.element, nextMargin, callback);
+    }
+  }
 
   teardown(): void {
-    this.observer?.disconnect();
+    this.unobserve?.();
+    this.unobserve = undefined;
   }
 }
 
-const observe = defineModifier(Observe) as unknown as ModifierLike<{
+export const observe = /*#__PURE__*/ defineModifier(Observe) as unknown as ModifierLike<{
   Element: Element;
   Args: { Positional: [callback: () => void, buffer: number | undefined] };
 }>;

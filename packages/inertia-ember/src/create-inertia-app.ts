@@ -1,5 +1,4 @@
 import { renderComponent } from '@ember/renderer';
-import { isSerializationFirstNode, rehydrationBuilder } from '@glimmer/runtime';
 import {
   type HeadManagerTitleCallback,
   type HttpClient,
@@ -20,7 +19,7 @@ import {
   setupProgress,
 } from '@inertiajs/core';
 
-import { type Rendered, renderWith } from './-private/renderer.ts';
+import type { Rendered } from './-private/renderer.ts';
 import App, { type DefaultLayout, type InertiaAppSignature, type ResolvedPage } from './components/app.gts';
 import { config } from './config.ts';
 import { setHeadManager } from './head-manager.ts';
@@ -67,17 +66,50 @@ export type PageRenderer = (page: Page, render: typeof renderToString) => Promis
 
 type AppArgs = InertiaAppSignature['Args'];
 
+function firstLeadingComment(element: HTMLElement): Comment | null {
+  for (let node = element.firstChild; node; node = node.nextSibling) {
+    if (node.nodeType === Node.COMMENT_NODE) {
+      return node as Comment;
+    }
+
+    if (node.nodeType !== Node.TEXT_NODE || node.nodeValue?.trim() !== '') {
+      return null;
+    }
+  }
+
+  return null;
+}
+
+// Dynamically loaded only when hydrating SSR markup, so client-only apps do not download `rehydrationBuilder`
+// or the classic `Renderer` from `@ember/-internals/glimmer`.
+async function loadHydration() {
+  const [{ isSerializationFirstNode, rehydrationBuilder }, { renderWith }] = await Promise.all([
+    import('@glimmer/runtime'),
+    import('./-private/renderer.ts'),
+  ]);
+
+  return { isSerializationFirstNode, rehydrationBuilder, renderWith };
+}
+
+type HydrationModule = Awaited<ReturnType<typeof loadHydration>>;
+
 // Server-rendered by inertia-ember/server: attach to that markup instead of building it again. Where the browser
 // renders something else (such as <WhenMounted>), Glimmer replaces just that part.
-function hydrate(element: HTMLElement, owner: AppOwner | undefined, args: AppArgs): Rendered | null {
-  if (!element.hasAttribute('data-server-rendered') || !hasRehydrationMarkers(element)) {
+function hydrate(
+  element: HTMLElement,
+  comment: Comment | null,
+  hydration: HydrationModule | null,
+  owner: AppOwner | undefined,
+  args: AppArgs,
+): Rendered | null {
+  if (!comment || !hydration || !hydration.isSerializationFirstNode(comment as never)) {
     return null;
   }
 
   element.removeAttribute('data-server-rendered');
 
   try {
-    return renderWith(rehydrationBuilder, App, {
+    return hydration.renderWith(hydration.rehydrationBuilder, App, {
       into: element,
       owner,
       args: args as unknown as Record<string, unknown>,
@@ -96,20 +128,6 @@ function render(element: HTMLElement, owner: AppOwner | undefined, args: AppArgs
   element.removeAttribute('data-server-rendered');
 
   return renderComponent(App, { into: element, owner: owner as never, args });
-}
-
-function hasRehydrationMarkers(element: HTMLElement): boolean {
-  for (let node = element.firstChild; node; node = node.nextSibling) {
-    if (node.nodeType === Node.COMMENT_NODE) {
-      return isSerializationFirstNode(node as never);
-    }
-
-    if (node.nodeType !== Node.TEXT_NODE || node.nodeValue?.trim() !== '') {
-      return false;
-    }
-  }
-
-  return false;
 }
 
 /**
@@ -202,9 +220,18 @@ export default async function createInertiaApp({
     throw new Error(`[inertia-ember] No page data for the element with id "${id}".`);
   }
 
-  const [initialComponent, appOwner] = await Promise.all([
+  const element = document.getElementById(id);
+
+  if (!element) {
+    throw new Error(`[inertia-ember] No element with id "${id}" to render the app into.`);
+  }
+
+  const comment = element.hasAttribute('data-server-rendered') ? firstLeadingComment(element) : null;
+
+  const [initialComponent, appOwner, hydration] = await Promise.all([
     resolveComponent(initialPage.component, initialPage),
     typeof owner === 'function' ? owner() : owner,
+    comment ? loadHydration().catch(() => null) : null,
     router.decryptHistory().catch(() => {}),
   ]);
 
@@ -218,14 +245,8 @@ export default async function createInertiaApp({
     serverHead,
   );
 
-  const element = document.getElementById(id);
-
-  if (!element) {
-    throw new Error(`[inertia-ember] No element with id "${id}" to render the app into.`);
-  }
-
   const args: AppArgs = { initialPage, initialComponent, resolveComponent, defaultLayout: layout };
-  const result = hydrate(element, appOwner, args) ?? render(element, appOwner, args);
+  const result = hydrate(element, comment, hydration, appOwner, args) ?? render(element, appOwner, args);
 
   if (progress) {
     setupProgress(progress);
