@@ -2,7 +2,7 @@ import Component from '@glimmer/component';
 import type Owner from '@ember/owner';
 import { registerDestructor } from '@ember/destroyable';
 
-import { isServerRendering } from '../-private/environment.ts';
+import { isServerRendering, markServerHead } from '../-private/environment.ts';
 import type { AttrValue, ModifierLike } from '@glint/template';
 
 import { defineModifier } from '../-private/modifier.ts';
@@ -91,7 +91,12 @@ export default class Head extends Component<HeadSignature> {
 
   constructor(owner: Owner, args: HeadSignature['Args']) {
     super(owner, args);
-    registerDestructor(this, () => this.provider?.disconnect());
+
+    if (isServerRendering()) {
+      markServerHead();
+    } else {
+      registerDestructor(this, () => this.provider?.disconnect());
+    }
   }
 
   receive = (elements: string[], title: string | undefined): void => {

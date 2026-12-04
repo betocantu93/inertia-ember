@@ -58,12 +58,131 @@ export default renderPage
 `,
 };
 
+const PRESERVE_WHITESPACE_TAGS = new Set(['pre', 'textarea', 'script', 'style']);
+const HTML_WS_ONLY = /^[ \t\r\n\f]*$/;
+const HAS_NEWLINE = /[\r\n]/;
+const LEADING_WS = /^[ \t\r\n\f]+/;
+const LEADING_NEWLINE_WS = /^[ \t\f]*[\r\n][ \t\r\n\f]*/;
+const TRAILING_NEWLINE_WS = /[ \t\r\n\f]*[\r\n][ \t\f]*$/;
+const HTML_WS_RUN = /[ \t\r\n\f]+/g;
+
+interface AstLocation {
+  start: { line: number; column: number };
+}
+
+interface AstNode {
+  type: string;
+  chars?: string;
+  loc?: AstLocation;
+}
+
+const isComment = (node: AstNode): boolean =>
+  node.type === 'CommentStatement' || node.type === 'MustacheCommentStatement';
+
+const startsLine = (node: AstNode): boolean =>
+  Boolean(node.loc && node.loc.start.line > 1 && node.loc.start.column === 0);
+
+function condenseNodes(nodes: AstNode[], isBlock = false): void {
+  const originalLength = nodes.length;
+  let write = 0;
+
+  for (let i = 0; i < originalLength; i++) {
+    const node = nodes[i]!;
+
+    if (node.type === 'TextNode') {
+      const chars = node.chars ?? '';
+
+      if (HTML_WS_ONLY.test(chars)) {
+        const isBoundary = i === 0 || i === originalLength - 1;
+
+        if (HAS_NEWLINE.test(chars) || startsLine(node) || (isBoundary && (!isBlock || originalLength > 1))) {
+          continue;
+        }
+
+        node.chars = chars.length > 0 ? ' ' : '';
+      }
+    }
+
+    nodes[write++] = node;
+  }
+
+  nodes.length = write;
+
+  let first = 0;
+  while (first < nodes.length && isComment(nodes[first]!)) {
+    first++;
+  }
+
+  let last = nodes.length - 1;
+  while (last >= 0 && isComment(nodes[last]!)) {
+    last--;
+  }
+
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i]!;
+
+    if (node.type !== 'TextNode') {
+      continue;
+    }
+
+    let chars = node.chars ?? '';
+
+    if (i === first) {
+      chars = startsLine(node) ? chars.replace(LEADING_WS, '') : chars.replace(LEADING_NEWLINE_WS, '');
+    }
+
+    if (i === last) {
+      chars = chars.replace(TRAILING_NEWLINE_WS, '');
+    }
+
+    node.chars = chars.replace(HTML_WS_RUN, ' ');
+  }
+}
+
+function condenseWhitespace() {
+  let preserveDepth = 0;
+
+  return {
+    name: 'inertia-ember:condense-whitespace',
+    visitor: {
+      Template(node: { body: AstNode[] }) {
+        condenseNodes(node.body);
+      },
+      Block(node: { body: AstNode[] }) {
+        if (preserveDepth === 0) {
+          condenseNodes(node.body, true);
+        }
+      },
+      ElementNode: {
+        enter(node: { tag: string; children: AstNode[] }) {
+          if (PRESERVE_WHITESPACE_TAGS.has(node.tag.toLowerCase())) {
+            preserveDepth++;
+          } else if (preserveDepth === 0) {
+            condenseNodes(node.children);
+          }
+        },
+        exit(node: { tag: string }) {
+          if (PRESERVE_WHITESPACE_TAGS.has(node.tag.toLowerCase())) {
+            preserveDepth--;
+          }
+        },
+      },
+    },
+  };
+}
+
 export interface EmberPluginOptions {
   /**
    * Extra files to run through Babel. By default every source file outside node_modules is checked, plus this
    * package itself.
    */
   include?: (id: string) => boolean;
+  /**
+   * How template whitespace is compiled: `'condense'` (default) strips indentation-only text nodes between lines and
+   * collapses multiline whitespace like Vue/JSX while preserving `<pre>`, `<textarea>`, `<script>`, `<style>`, and
+   * inline spaces on the same line. Set `'preserve'` to keep Glimmer's default whitespace.
+   */
+  whitespace?: 'condense' | 'preserve';
 }
 
 /** Compiles Ember (`.gjs`/`.gts`, decorators, templates) in Vite, for the browser and for SSR. */
@@ -71,6 +190,7 @@ export default function ember(options: EmberPluginOptions = {}): Plugin[] {
   let emberRoot: string | undefined;
   let development = true;
   let babelOptions: (typescript: boolean) => TransformOptions = () => ({});
+  const transforms = options.whitespace === 'preserve' ? [] : [condenseWhitespace];
 
   const shouldTransform = (id: string): boolean => {
     const file = id.split('?')[0] ?? id;
@@ -131,7 +251,10 @@ export default function ember(options: EmberPluginOptions = {}): Plugin[] {
                 ]
               : []),
             [require.resolve('decorator-transforms'), { runtime: { import: DECORATOR_RUNTIME } }],
-            [require.resolve('babel-plugin-ember-template-compilation'), { compiler, targetFormat: 'wire' }],
+            [
+              require.resolve('babel-plugin-ember-template-compilation'),
+              { compiler, targetFormat: 'wire', transforms },
+            ],
           ],
         });
       },

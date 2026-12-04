@@ -3,7 +3,7 @@ import { router } from '@inertiajs/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Link, WhenVisible } from '../src/index.ts';
-import inertia, { linkModifier } from '../src/modifiers/inertia.ts';
+import inertia, { anchorLinkManager, linkModifier, type LinkOptions } from '../src/modifiers/inertia.ts';
 import { renderToString } from '../src/server.ts';
 
 afterEach(() => vi.restoreAllMocks());
@@ -34,6 +34,43 @@ describe('<Link> on the server', () => {
     expect(body).toContain('<button type="button">Log out</button>');
     expect(body).toContain('<li role="link" tabindex="0" class="row">One</li>');
     expect(body).toContain('<button type="button">Ideas</button>');
+  });
+
+  it('skips URL parsing for safe relative hrefs', () => {
+    const original = globalThis.URL;
+    let parsed = 0;
+
+    globalThis.URL = class extends original {
+      constructor(...args: ConstructorParameters<typeof URL>) {
+        super(...args);
+        parsed++;
+      }
+    };
+
+    try {
+      const body = render(
+        <template>
+          <Link @href='/items/1'>One</Link>
+          <Link @href='/items?page=2#top'>Two</Link>
+        </template>,
+      );
+
+      expect(body).toContain('<a href="/items/1">One</a>');
+      expect(body).toContain('<a href="/items?page=2#top">Two</a>');
+      expect(parsed).toBe(0);
+    } finally {
+      globalThis.URL = original;
+    }
+  });
+
+  it('sanitizes unsafe schemes like javascript:', () => {
+    const body = render(
+      <template>
+        <Link @href='javascript://alert(1)'>Unsafe</Link>
+      </template>,
+    );
+
+    expect(body).toContain('<a href="unsafe:javascript://alert(1)">Unsafe</a>');
   });
 });
 
@@ -172,5 +209,120 @@ describe('<Link>’s modifier', () => {
     const [href, options] = visit.mock.calls[0]! as [string, { preserveScroll: boolean }];
     expect(href).toBe('/ideas?page=3');
     expect(options.preserveScroll).toBe(true);
+  });
+});
+
+describe('anchorLinkManager', () => {
+  const createMockDocument = () => {
+    const listeners = new Map<string, Array<(event: Event) => void>>();
+    const addEventListener = vi.fn((type: string, handler: (event: Event) => void) => {
+      const list = listeners.get(type) ?? [];
+      list.push(handler);
+      listeners.set(type, list);
+    });
+
+    return {
+      addEventListener,
+      dispatch(type: string, event: object) {
+        for (const handler of listeners.get(type) ?? []) {
+          handler(event as Event);
+        }
+      },
+    };
+  };
+
+  const createAnchor = (ownerDocument: object, target = '') =>
+    ({
+      nodeType: 1,
+      tagName: 'A',
+      target,
+      ownerDocument,
+      parentElement: null,
+      getAttribute: () => null,
+      setAttribute: vi.fn(),
+      removeAttribute: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: () => true,
+    }) as unknown as HTMLElement & {
+      setAttribute: ReturnType<typeof vi.fn>;
+      addEventListener: ReturnType<typeof vi.fn>;
+    };
+
+  it('delegates non-prefetch clicks through a single document listener and syncs latest args on click', () => {
+    const originalHTMLElement = globalThis.HTMLElement;
+
+    if (typeof globalThis.HTMLElement === 'undefined') {
+      (globalThis as { HTMLElement?: unknown }).HTMLElement = class HTMLElement {};
+    }
+
+    try {
+      const visit = vi.spyOn(router, 'visit').mockImplementation(() => {});
+      const doc = createMockDocument();
+      const first = createAnchor(doc);
+      const second = createAnchor(doc, '_blank');
+      const source1: { args: LinkOptions } = { args: { href: '/ideas/1', preserveScroll: false } };
+      const source2: { args: LinkOptions } = { args: { href: '/external' } };
+
+      const state1 = anchorLinkManager.createModifier(null, { positional: [source1, undefined], named: {} });
+      anchorLinkManager.installModifier(state1, first, { positional: [source1, undefined], named: {} });
+
+      const state2 = anchorLinkManager.createModifier(null, { positional: [source2, undefined], named: {} });
+      anchorLinkManager.installModifier(state2, second, { positional: [source2, undefined], named: {} });
+
+      // One click listener on document, zero per-link listeners, zero redundant href writes.
+      expect(doc.addEventListener).toHaveBeenCalledTimes(1);
+      expect(doc.addEventListener).toHaveBeenCalledWith('click', expect.any(Function));
+      expect(first.addEventListener).not.toHaveBeenCalled();
+      expect(second.addEventListener).not.toHaveBeenCalled();
+      expect(first.setAttribute).not.toHaveBeenCalled();
+
+      // Clicking a nested child inside the anchor bubbles up and intercepts.
+      const child = { nodeType: 1, tagName: 'SPAN', parentElement: first };
+      const preventDefault = vi.fn();
+      doc.dispatch('click', { target: child, defaultPrevented: false, button: 0, preventDefault });
+
+      expect(preventDefault).toHaveBeenCalledTimes(1);
+      expect(visit).toHaveBeenCalledTimes(1);
+      expect(visit.mock.calls[0]![0]).toBe('/ideas/1');
+
+      // Updating source.args without calling updateModifier picks up the latest args on the next click.
+      source1.args = { href: '/ideas/2', preserveScroll: true };
+      const preventDefault2 = vi.fn();
+      doc.dispatch('click', { target: first, defaultPrevented: false, button: 0, preventDefault: preventDefault2 });
+
+      expect(preventDefault2).toHaveBeenCalledTimes(1);
+      expect(visit).toHaveBeenCalledTimes(2);
+      expect(visit.mock.calls[1]![0]).toBe('/ideas/2');
+      expect((visit.mock.calls[1]![1] as { preserveScroll: boolean }).preserveScroll).toBe(true);
+
+      // Modifier keys, non-primary button, defaultPrevented, and target="_blank" are not intercepted.
+      const skippedPrevent = vi.fn();
+      doc.dispatch('click', {
+        target: first,
+        defaultPrevented: false,
+        metaKey: true,
+        button: 0,
+        preventDefault: skippedPrevent,
+      });
+      doc.dispatch('click', { target: first, defaultPrevented: false, button: 1, preventDefault: skippedPrevent });
+      doc.dispatch('click', { target: first, defaultPrevented: true, button: 0, preventDefault: skippedPrevent });
+      doc.dispatch('click', { target: second, defaultPrevented: false, button: 0, preventDefault: skippedPrevent });
+
+      expect(skippedPrevent).not.toHaveBeenCalled();
+      expect(visit).toHaveBeenCalledTimes(2);
+
+      // Destroying the modifier unregisters the element from delegation.
+      anchorLinkManager.destroyModifier(state1);
+      anchorLinkManager.destroyModifier(state2);
+
+      const afterDestroyPrevent = vi.fn();
+      doc.dispatch('click', { target: first, defaultPrevented: false, button: 0, preventDefault: afterDestroyPrevent });
+
+      expect(afterDestroyPrevent).not.toHaveBeenCalled();
+      expect(visit).toHaveBeenCalledTimes(2);
+    } finally {
+      (globalThis as { HTMLElement?: unknown }).HTMLElement = originalHTMLElement;
+    }
   });
 });
