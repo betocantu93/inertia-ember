@@ -10,6 +10,8 @@ import { type TransformOptions, transformAsync } from '@babel/core';
 import { Preprocessor } from 'content-tag';
 import type { Plugin } from 'vite';
 
+import { nonTrackingSsrPlugin } from './non-tracking-ssr.ts';
+
 const require = createRequire(import.meta.url);
 const TEMPLATE_FILE = /\.(gjs|gts)$/;
 const SCRIPT_FILE = /\.(gjs|gts|js|ts|mjs|mts)$/;
@@ -183,6 +185,14 @@ export interface EmberPluginOptions {
    * inline spaces on the same line. Set `'preserve'` to keep Glimmer's default whitespace.
    */
   whitespace?: 'condense' | 'preserve';
+  /** Opt-in experimental optimizations. Disabled by default. */
+  experimental?: {
+    /**
+     * Disables Glimmer autotracking and updating-VM bookkeeping during non-interactive (`isInteractive: false`) SSR
+     * renders. Only transforms `ember-source` modules in SSR environments; client bundles are untouched.
+     */
+    nonTrackingSsr?: boolean;
+  };
 }
 
 /** Compiles Ember (`.gjs`/`.gts`, decorators, templates) in Vite, for the browser and for SSR. */
@@ -207,6 +217,7 @@ export default function ember(options: EmberPluginOptions = {}): Plugin[] {
   };
 
   return [
+    ...(options.experimental?.nonTrackingSsr ? [nonTrackingSsrPlugin(() => emberRoot)] : []),
     {
       name: 'inertia-ember:resolve',
       enforce: 'pre',
