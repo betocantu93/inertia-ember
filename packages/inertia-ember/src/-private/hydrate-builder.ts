@@ -253,6 +253,15 @@ class FastHydrateBuilder extends BaseTreeBuilder {
     const cursor = this._cursor;
     const c = cursor ? cursor.candidate : null;
 
+    if (cursor && cursor.injectedOmittedNode && tag !== 'tr' && tag !== 'TR') {
+      if (c !== null) {
+        this.#clearMismatch(c);
+      }
+
+      this.popElement();
+      return this.__openElement(tag);
+    }
+
     if (c !== null) {
       if (c.nodeType === ELEMENT_NODE && isSameNodeType(c as Element, tag)) {
         this.#hydratingElement = true;
