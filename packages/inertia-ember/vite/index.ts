@@ -10,6 +10,7 @@ import { type TransformOptions, transformAsync } from '@babel/core';
 import { Preprocessor } from 'content-tag';
 import type { Plugin } from 'vite';
 
+import { createAttachSsrBabelPlugin, createCompileSsrAstPlugin, findSsrModuleImports } from './compile-ssr.ts';
 import { createInlinePlainLinksTransform, findInertiaLinkNames } from './inline-plain-links.ts';
 import { nonTrackingSsrPlugin } from './non-tracking-ssr.ts';
 import { polarisBundlePlugin } from './polaris-bundle.ts';
@@ -220,6 +221,13 @@ export interface EmberPluginOptions {
      * `rehydrate-builder`), inlines client `VM._execute()`, and fast-paths `protocolForUrl()` for safe URL prefixes.
      */
     polarisBundle?: boolean;
+    /**
+     * Compiles eligible `<template>` components during production SSR builds directly to JS string-builder functions
+     * emitting exact `fastSsr()` (`<!--%+i:0%-->`) hydration markup, falling back transparently to Glimmer VM for
+     * unsupported constructs. Pair with `fastSsr()` from `inertia-ember/experimental/server`. Only affects SSR builds;
+     * client bundles are untouched.
+     */
+    compileSsr?: boolean;
   };
 }
 
@@ -227,7 +235,13 @@ export interface EmberPluginOptions {
 export default function ember(options: EmberPluginOptions = {}): Plugin[] {
   let emberRoot: string | undefined;
   let development = true;
-  let babelOptions: (typescript: boolean, ssr: boolean, extraTransforms?: unknown[]) => TransformOptions = () => ({});
+  let isBuild = false;
+  let babelOptions: (
+    typescript: boolean,
+    ssr: boolean,
+    extraTransforms?: unknown[],
+    extraBabelPlugins?: unknown[],
+  ) => TransformOptions = () => ({});
   const baseTransforms = options.whitespace === 'preserve' ? [] : [condenseWhitespace];
 
   const shouldTransform = (id: string): boolean => {
@@ -269,7 +283,8 @@ export default function ember(options: EmberPluginOptions = {}): Plugin[] {
 
       async configResolved(config) {
         development = config.command === 'serve' || config.mode !== 'production';
-        const stripModifiersOnSsr = Boolean(options.experimental?.nonTrackingSsr && config.command === 'build');
+        isBuild = config.command === 'build';
+        const stripModifiersOnSsr = Boolean(options.experimental?.nonTrackingSsr && isBuild);
         const resolvedSsrTransforms = stripModifiersOnSsr ? [...baseTransforms, stripSsrModifiers] : baseTransforms;
 
         const projectRequire = createRequire(join(config.root, 'package.json'));
@@ -279,7 +294,7 @@ export default function ember(options: EmberPluginOptions = {}): Plugin[] {
         const compilerPath = join(root, 'dist/dev/packages/ember-template-compiler/index.js');
         const compiler = await import(pathToFileURL(compilerPath).href);
 
-        babelOptions = (typescript, ssr, extraTransforms = []) => ({
+        babelOptions = (typescript, ssr, extraTransforms = [], extraBabelPlugins = []) => ({
           babelrc: false,
           configFile: false,
           sourceMaps: true,
@@ -301,6 +316,7 @@ export default function ember(options: EmberPluginOptions = {}): Plugin[] {
                 transforms: [...(ssr ? resolvedSsrTransforms : baseTransforms), ...extraTransforms],
               },
             ],
+            ...(extraBabelPlugins as NonNullable<TransformOptions['plugins']>),
           ],
         });
       },
@@ -352,7 +368,9 @@ export default function ember(options: EmberPluginOptions = {}): Plugin[] {
 
         const ssr = Boolean(transformOptions?.ssr);
         const extraTransforms: unknown[] = [];
+        const extraBabelPlugins: unknown[] = [];
         let didInlineLink = false;
+        let didAttachSsr = false;
 
         const isOwnImplementation = file.startsWith(`${OWN_SOURCE}src/`) || file.startsWith(`${OWN_SOURCE}dist/`);
 
@@ -368,8 +386,20 @@ export default function ember(options: EmberPluginOptions = {}): Plugin[] {
           }
         }
 
+        if (options.experimental?.compileSsr && isBuild && ssr && TEMPLATE_FILE.test(file) && !isOwnImplementation) {
+          const compiledFns: Array<string | null> = [];
+          const imports = findSsrModuleImports(code);
+
+          extraTransforms.push(createCompileSsrAstPlugin(imports, compiledFns));
+          extraBabelPlugins.push(
+            createAttachSsrBabelPlugin(compiledFns, () => {
+              didAttachSsr = true;
+            }),
+          );
+        }
+
         const result = await transformAsync(source, {
-          ...babelOptions(/\.(gts|ts|mts)$/.test(file), ssr, extraTransforms),
+          ...babelOptions(/\.(gts|ts|mts)$/.test(file), ssr, extraTransforms, extraBabelPlugins),
           filename: file.replace(/\.gjs$/, '.js').replace(/\.gts$/, '.ts'),
           inputSourceMap: map ? (typeof map === 'string' ? JSON.parse(map) : map) : undefined,
         });
@@ -378,10 +408,16 @@ export default function ember(options: EmberPluginOptions = {}): Plugin[] {
           return null;
         }
 
-        const output =
-          didInlineLink && !ssr
-            ? `${result.code}\nimport { ensureDocumentDelegatedClick as __inertiaEnsurePlainLinks } from 'inertia-ember/experimental';\n__inertiaEnsurePlainLinks();\n`
-            : result.code;
+        let output = result.code;
+
+        if (didInlineLink && !ssr) {
+          output +=
+            "\nimport { ensureDocumentDelegatedClick as __inertiaEnsurePlainLinks } from 'inertia-ember/experimental';\n__inertiaEnsurePlainLinks();\n";
+        }
+
+        if (didAttachSsr) {
+          output += "\nimport { __ssr as __inertiaSsr } from 'inertia-ember/experimental/server';\n";
+        }
 
         return { code: output, map: result.map ?? null };
       },

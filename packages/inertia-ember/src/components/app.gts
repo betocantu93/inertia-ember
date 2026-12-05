@@ -288,3 +288,36 @@ export default class InertiaApp extends Component<InertiaAppSignature> {
     {{/if}}
   </template>
 }
+
+export interface ServerAppNode {
+  component: object;
+  props: Record<string, unknown>;
+  name?: string | undefined;
+  child?: ServerAppNode;
+}
+
+/**
+ * Resolves the Inertia page + layout tree on the server identically to `InertiaApp`, used by the experimental
+ * compiled SSR runner to bypass Glimmer VM setup when all components in the tree have compiled SSR renderers.
+ */
+export function resolveServerAppTree(args: InertiaAppSignature['Args']): ServerAppNode | null {
+  setPage({ ...args.initialPage, flash: args.initialPage.flash ?? ({} as FlashData) });
+  const { component, layout } = normalizePage(args.initialComponent);
+
+  if (!component) {
+    return null;
+  }
+
+  const leaf: ServerAppNode = { component: component as unknown as object, props: currentPage.props };
+  const { layouts, extraProps } = resolveLayouts(layout, args.defaultLayout, currentPage);
+
+  return layouts.reduceRight<ServerAppNode>(
+    (child, definition) => ({
+      component: definition.component as unknown as object,
+      name: definition.name,
+      props: layoutNodeProps(currentPage.props, definition.props, extraProps, definition.name),
+      child,
+    }),
+    leaf,
+  );
+}
