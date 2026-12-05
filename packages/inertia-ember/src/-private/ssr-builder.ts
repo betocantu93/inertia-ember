@@ -25,6 +25,14 @@ const VOID_ELEMENTS: Record<string, true> = Object.assign(Object.create(null), {
   wbr: true,
 });
 
+const TABLE_SECTION_TAGS: Record<string, true> = Object.assign(Object.create(null), {
+  THEAD: true,
+  TBODY: true,
+  TFOOT: true,
+  CAPTION: true,
+  COLGROUP: true,
+});
+
 const URI_TAGS: Record<string, true> = Object.assign(Object.create(null), {
   A: true,
   AREA: true,
@@ -298,9 +306,15 @@ class StreamSerializeBuilder {
     const parentTop = this.#elemTop - 1;
     const parentNs = this.#elemNs[parentTop]!;
     const parentUpper = this.#elemUpper[parentTop]!;
-    let extraClose = false;
 
-    // Auto-insert <tbody> when <tr> is opened directly inside <table> (matches HTML parser & Glimmer SerializeBuilder).
+    // Close an auto-inserted <tbody> before a sibling table section (<thead>, <tfoot>, <tbody>, <caption>, <colgroup>).
+    if (parentNs === 0 && this.#elemExtraClose[parentTop] === 1 && TABLE_SECTION_TAGS[upper(tag)] === true) {
+      this.#elemExtraClose[parentTop] = 0;
+      this.closeElement();
+    }
+
+    // Auto-insert a single <tbody> when <tr> is opened directly inside <table>; mark extraClose on the <tbody>
+    // (not the <tr>) so sibling rows share that <tbody> until <table> closes (matches HTML5 & Glimmer SerializeBuilder).
     if (
       parentNs === 0 &&
       (tag === 'tr' || tag === 'TR') &&
@@ -309,8 +323,8 @@ class StreamSerializeBuilder {
       parentUpper !== 'TFOOT'
     ) {
       this.openElement('tbody');
+      this.#constructingExtraClose = true;
       this.flushElement(null);
-      extraClose = true;
     }
 
     const curParentTop = this.#elemTop - 1;
@@ -326,7 +340,7 @@ class StreamSerializeBuilder {
     this.#constructingTag = emittedTag;
     this.#constructingUpper = tagUpper;
     this.#constructingNs = isSvg ? 1 : 0;
-    this.#constructingExtraClose = extraClose;
+    this.#constructingExtraClose = false;
     this.#isConstructing = true;
 
     if (this.#remoteDepth === 0) {

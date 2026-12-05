@@ -350,4 +350,103 @@ describe('experimental fastSsr + fastHydration', () => {
     expect(head).toContain('<title data-inertia="">Fast</title>');
     expect(head).toContain('<meta name="description" content="Direct SSR" data-inertia="description">');
   });
+
+  it('keeps a single <tbody> open across multiple direct <tr> children and reuses every node on hydration', async () => {
+    class TableState {
+      @tracked rows = ['a', 'b', 'c'];
+    }
+
+    const TablePage: TOC<{ Args: { state: TableState } }> = <template>
+      <table>
+        {{#each @state.rows as |row|}}
+          <tr><td>{{row}}</td></tr>
+        {{/each}}
+      </table>
+    </template>;
+
+    const state = new TableState();
+    const { body } = fastRenderToString(TablePage, { args: { state } });
+
+    expect(body).toBe(
+      '<!--%+i:0%--><table><tbody><tr><td>a</td></tr><tr><td>b</td></tr><tr><td>c</td></tr></tbody></table><!--%-i:0%-->',
+    );
+
+    const { doc, root } = parseIntoRoot(body);
+    const tableBefore = root.firstChild?.nextSibling;
+    const tbodyBefore = tableBefore?.firstChild;
+    const tr0Before = tbodyBefore?.firstChild;
+    const tr1Before = tr0Before?.nextSibling;
+    const tr2Before = tr1Before?.nextSibling;
+    const createSpy = vi.spyOn(doc, 'createElement');
+    const createTextSpy = vi.spyOn(doc, 'createTextNode');
+
+    const { builder, renderWith: hydrateWith } = await fastHydration().load();
+    const rendered = hydrateWith(builder, TablePage, {
+      into: root as unknown as Element,
+      args: { state },
+      document: doc as unknown as Document,
+      env: { isInteractive: false, hasDOM: true },
+    });
+
+    // Zero table/tbody/tr/td elements or text nodes created (Glimmer's DOMTreeConstruction only creates scratch divs).
+    expect(createSpy.mock.calls.filter(([tag]) => tag !== 'div')).toEqual([]);
+    expect(createTextSpy).not.toHaveBeenCalled();
+    expect(root.firstChild).toBe(tableBefore);
+    expect(root.firstChild?.firstChild).toBe(tbodyBefore);
+    expect(tbodyBefore?.firstChild).toBe(tr0Before);
+    expect(tbodyBefore?.firstChild?.nextSibling).toBe(tr1Before);
+    expect(tbodyBefore?.firstChild?.nextSibling?.nextSibling).toBe(tr2Before);
+    expect(serialize(root)).toBe(
+      '<table><tbody><tr><td>a</td></tr><tr><td>b</td></tr><tr><td>c</td></tr></tbody></table>',
+    );
+
+    // Reactive updates after hydration mutate the existing rows cleanly.
+    run(() => {
+      state.rows = ['a', 'updated', 'c'];
+    });
+    expect(serialize(root)).toBe(
+      '<table><tbody><tr><td>a</td></tr><tr><td>updated</td></tr><tr><td>c</td></tr></tbody></table>',
+    );
+
+    run(() => rendered.destroy());
+  });
+
+  it('closes an auto-inserted <tbody> cleanly before a sibling <tfoot> and hydrates both sections in place', async () => {
+    const MixedTable: TOC<Record<string, never>> = <template>
+      <table>
+        <tr><td>r1</td></tr>
+        <tr><td>r2</td></tr>
+        <tfoot><tr><td>total</td></tr></tfoot>
+      </table>
+    </template>;
+
+    const { body } = fastRenderToString(MixedTable);
+    expect(body).toBe(
+      '<!--%+i:0%--><table><tbody><tr><td>r1</td></tr><tr><td>r2</td></tr></tbody><tfoot><tr><td>total</td></tr></tfoot></table><!--%-i:0%-->',
+    );
+
+    const { doc, root } = parseIntoRoot(body);
+    const tableBefore = root.firstChild?.nextSibling;
+    const tbodyBefore = tableBefore?.firstChild;
+    const tfootBefore = tbodyBefore?.nextSibling;
+    const createSpy = vi.spyOn(doc, 'createElement');
+
+    const { builder, renderWith: hydrateWith } = await fastHydration().load();
+    const rendered = hydrateWith(builder, MixedTable, {
+      into: root as unknown as Element,
+      args: {},
+      document: doc as unknown as Document,
+      env: { isInteractive: false, hasDOM: true },
+    });
+
+    expect(createSpy.mock.calls.filter(([tag]) => tag !== 'div')).toEqual([]);
+    expect(root.firstChild).toBe(tableBefore);
+    expect(tableBefore?.firstChild).toBe(tbodyBefore);
+    expect(tbodyBefore?.nextSibling).toBe(tfootBefore);
+    expect(serialize(root)).toBe(
+      '<table><tbody><tr><td>r1</td></tr><tr><td>r2</td></tr></tbody><tfoot><tr><td>total</td></tr></tfoot></table>',
+    );
+
+    run(() => rendered.destroy());
+  });
 });
