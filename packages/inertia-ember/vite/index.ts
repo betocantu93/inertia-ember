@@ -10,6 +10,7 @@ import { type TransformOptions, transformAsync } from '@babel/core';
 import { Preprocessor } from 'content-tag';
 import type { Plugin } from 'vite';
 
+import { createInlinePlainLinksTransform, findInertiaLinkNames } from './inline-plain-links.ts';
 import { nonTrackingSsrPlugin } from './non-tracking-ssr.ts';
 
 const require = createRequire(import.meta.url);
@@ -206,6 +207,12 @@ export interface EmberPluginOptions {
      * environments; client bundles are untouched.
      */
     nonTrackingSsr?: boolean;
+    /**
+     * Lowers static plain `<Link @href="...">...</Link>` invocations (imported from `inertia-ember`, with only a
+     * string/concat `@href`) directly to `<a href="..." data-inertia-link>...</a>` at build time, eliminating
+     * per-link Glimmer component overhead across SSR, hydration, and client visits.
+     */
+    inlinePlainLinks?: boolean;
   };
 }
 
@@ -213,7 +220,7 @@ export interface EmberPluginOptions {
 export default function ember(options: EmberPluginOptions = {}): Plugin[] {
   let emberRoot: string | undefined;
   let development = true;
-  let babelOptions: (typescript: boolean, ssr: boolean) => TransformOptions = () => ({});
+  let babelOptions: (typescript: boolean, ssr: boolean, extraTransforms?: unknown[]) => TransformOptions = () => ({});
   const baseTransforms = options.whitespace === 'preserve' ? [] : [condenseWhitespace];
 
   const shouldTransform = (id: string): boolean => {
@@ -264,7 +271,7 @@ export default function ember(options: EmberPluginOptions = {}): Plugin[] {
         const compilerPath = join(root, 'dist/dev/packages/ember-template-compiler/index.js');
         const compiler = await import(pathToFileURL(compilerPath).href);
 
-        babelOptions = (typescript, ssr) => ({
+        babelOptions = (typescript, ssr, extraTransforms = []) => ({
           babelrc: false,
           configFile: false,
           sourceMaps: true,
@@ -280,7 +287,11 @@ export default function ember(options: EmberPluginOptions = {}): Plugin[] {
             [require.resolve('decorator-transforms'), { runtime: { import: DECORATOR_RUNTIME } }],
             [
               require.resolve('babel-plugin-ember-template-compilation'),
-              { compiler, targetFormat: 'wire', transforms: ssr ? resolvedSsrTransforms : baseTransforms },
+              {
+                compiler,
+                targetFormat: 'wire',
+                transforms: [...(ssr ? resolvedSsrTransforms : baseTransforms), ...extraTransforms],
+              },
             ],
           ],
         });
@@ -331,13 +342,40 @@ export default function ember(options: EmberPluginOptions = {}): Plugin[] {
           return null;
         }
 
+        const ssr = Boolean(transformOptions?.ssr);
+        const extraTransforms: unknown[] = [];
+        let didInlineLink = false;
+
+        const isOwnImplementation = file.startsWith(`${OWN_SOURCE}src/`) || file.startsWith(`${OWN_SOURCE}dist/`);
+
+        if (options.experimental?.inlinePlainLinks && TEMPLATE_FILE.test(file) && !isOwnImplementation) {
+          const linkNames = findInertiaLinkNames(code);
+
+          if (linkNames.size > 0) {
+            extraTransforms.push(
+              createInlinePlainLinksTransform(linkNames, () => {
+                didInlineLink = true;
+              }),
+            );
+          }
+        }
+
         const result = await transformAsync(source, {
-          ...babelOptions(/\.(gts|ts|mts)$/.test(file), Boolean(transformOptions?.ssr)),
+          ...babelOptions(/\.(gts|ts|mts)$/.test(file), ssr, extraTransforms),
           filename: file.replace(/\.gjs$/, '.js').replace(/\.gts$/, '.ts'),
           inputSourceMap: map ? (typeof map === 'string' ? JSON.parse(map) : map) : undefined,
         });
 
-        return result?.code ? { code: result.code, map: result.map ?? null } : null;
+        if (!result?.code) {
+          return null;
+        }
+
+        const output =
+          didInlineLink && !ssr
+            ? `${result.code}\nimport { ensureDocumentDelegatedClick as __inertiaEnsurePlainLinks } from 'inertia-ember/experimental';\n__inertiaEnsurePlainLinks();\n`
+            : result.code;
+
+        return { code: output, map: result.map ?? null };
       },
     },
   ];

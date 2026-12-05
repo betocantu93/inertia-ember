@@ -1,6 +1,7 @@
 import { hydrateBuilder } from './-private/hydrate-builder.ts';
 import { renderWith } from './-private/renderer.ts';
 import type { HydrationStrategy } from './create-inertia-app.ts';
+export { ensureDocumentDelegatedClick } from './modifiers/inertia.ts';
 
 export type { HydrationStrategy };
 
