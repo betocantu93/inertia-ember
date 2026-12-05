@@ -45,21 +45,14 @@ class LinkComponent {
 
   constructor(args: Readonly<LinkSignature['Args']>) {
     this.args = args;
-    const server = isServerRendering();
-    this.#isServer = server;
+    this.#isServer = isServerRendering();
 
-    // Glimmer's named-args set is fixed for the lifetime of a component invocation: check once whether the caller
-    // passed only `@href` so plain links avoid reading unused args and skip attaching a per-link modifier.
-    if (server) {
-      // On the server only `@as`, `@method`, and `@data` affect the rendered HTML; `in` avoids Proxy `ownKeys` and
-      // `getOwnPropertyDescriptor` allocations completely.
-      this.#onlyHref = !('as' in args || 'method' in args || 'data' in args);
-    } else {
-      // `Reflect.ownKeys` skips the per-key `getOwnPropertyDescriptor` allocation that `for..in` triggers on
-      // Glimmer's `NamedArgsProxy`.
-      const keys = Reflect.ownKeys(args);
-      this.#onlyHref = keys.length === 0 || (keys.length === 1 && keys[0] === 'href');
-    }
+    // Glimmer's named-args set is fixed for the lifetime of a component invocation: compute `#onlyHref` identically
+    // on server and browser so both take the exact same `{{#if}}` branch during Glimmer rehydration.
+    // `Reflect.ownKeys` skips the per-key `getOwnPropertyDescriptor` allocation that `for..in` triggers on
+    // Glimmer's `NamedArgsProxy`.
+    const keys = Reflect.ownKeys(args);
+    this.#onlyHref = keys.length === 0 || (keys.length === 1 && keys[0] === 'href');
   }
 
   get method(): Method {
@@ -96,15 +89,18 @@ class LinkComponent {
     return as === undefined || as === 'a' ? 'a' : as.toLowerCase();
   }
 
-  get isPlainBrowserAnchor(): boolean {
-    if (!this.#onlyHref || this.#isServer) {
+  get isPlainAnchor(): boolean {
+    if (!this.#onlyHref) {
       return false;
     }
 
     const href = this.args.href;
 
     if (typeof href === 'string' || href === undefined) {
-      ensureDocumentDelegatedClick();
+      if (!this.#isServer) {
+        ensureDocumentDelegatedClick();
+      }
+
       return true;
     }
 
@@ -183,10 +179,10 @@ class LinkComponent {
   }
 
   <template>
-    {{~! Plain GET links with only @href skip per-link modifiers in the browser and delegate via `data-inertia-link`;
-        on the server (where modifiers do not run) they emit a clean <a> without extra attributes. The "~" keep this
+    {{~! Plain GET links with only @href skip per-link modifiers and delegate clicks via `data-inertia-link` on both
+        server and browser so Glimmer rehydration sees the exact same block depth and attributes. The "~" keep this
         template's line breaks out of the page: two text nodes per link otherwise. ~}}
-    {{~#if this.isPlainBrowserAnchor~}}
+    {{~#if this.isPlainAnchor~}}
       <a href={{this.href}} data-inertia-link ...attributes>{{yield}}</a>
     {{~else if this.isAnchor~}}
       <a href={{this.href}} {{anchorLinkModifier this @prefetch}} ...attributes>{{yield}}</a>
