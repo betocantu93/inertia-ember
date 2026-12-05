@@ -70,11 +70,11 @@ export default class IdeasShow extends Component<PageSignature<Props>> {
             @method='post'
             @preserveScroll={{true}}
             @only={{array 'idea'}}
-            class='inline-flex items-center gap-2 rounded-lg bg-[#e04e39] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#c43f2c] data-loading:opacity-60'
+            class='inline-flex items-center gap-2 rounded-lg bg-[#c43f2c] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#a83524] data-loading:opacity-60'
             data-test-vote
           >
             ▲ Vote
-            <span class='rounded bg-white/20 px-1.5 font-mono tabular-nums' data-test-votes>{{this.idea.votes}}</span>
+            <span class='rounded bg-black/15 px-1.5 font-mono tabular-nums' data-test-votes>{{this.idea.votes}}</span>
           </Link>
           <Link
             @href='/ideas/{{this.idea.id}}/edit'

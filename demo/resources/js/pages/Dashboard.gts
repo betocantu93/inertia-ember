@@ -58,7 +58,7 @@ export default class Dashboard extends Component<PageSignature<{ stats: Stats }>
           @method='post'
           @preserveScroll={{true}}
           @only={{array 'stats'}}
-          class='rounded-lg bg-[#e04e39] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#c43f2c]'
+          class='rounded-lg bg-[#c43f2c] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#a83524]'
           data-test-simulate
         >+10 random votes</Link>
       </div>
@@ -95,7 +95,7 @@ export default class Dashboard extends Component<PageSignature<{ stats: Stats }>
               @prefetch={{true}}
               class='flex items-center gap-3 px-4 py-3 hover:bg-stone-50'
             >
-              <span class='w-12 shrink-0 font-mono text-sm font-semibold tabular-nums text-[#e04e39]'>▲
+              <span class='w-12 shrink-0 font-mono text-sm font-semibold tabular-nums text-[#c43f2c]'>▲
                 {{idea.votes}}</span>
               <span class='min-w-0 flex-1 truncate first-letter:uppercase'>{{idea.title}}</span>
               <CategoryBadge @category={{idea.category}} />

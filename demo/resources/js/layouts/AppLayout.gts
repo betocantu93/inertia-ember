@@ -4,7 +4,7 @@ import { registerDestructor } from '@ember/destroyable';
 import type Owner from '@ember/owner';
 import { on } from '@ember/modifier';
 import { VERSION as emberVersion } from '@ember/version';
-import { type LayoutSignature, Link, page, WhenMounted } from 'inertia-ember';
+import { Head, type LayoutSignature, Link, page, WhenMounted } from 'inertia-ember';
 
 interface NavItem {
   href: string;
@@ -21,6 +21,9 @@ const NAV: NavItem[] = [
 
 const eq = (a: unknown, b: unknown): boolean => a === b;
 
+// Every page's description, unless the page's own <Head> sets one with the same head-key.
+const DESCRIPTION =
+  'A demo of inertia-ember, the Ember adapter for Inertia v3: Ember pages with server-side routing on Laravel Rust.';
 const DOCS_URL = 'https://betocantu93.github.io/inertia-ember/';
 const REPO_URL = 'https://github.com/betocantu93/inertia-ember';
 
@@ -89,11 +92,15 @@ export default class AppLayout extends Component<LayoutSignature> {
   }
 
   <template>
+    <Head>
+      <meta name='description' content={{DESCRIPTION}} head-key='description' />
+    </Head>
+
     <div class='min-h-dvh bg-stone-50 text-stone-900'>
       <header class='sticky top-0 z-40 border-b border-stone-200 bg-white/90 backdrop-blur'>
         <div class='mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3'>
           <Link @href='/' class='flex items-center gap-2 font-semibold tracking-tight'>
-            <span class='grid size-7 place-items-center rounded-lg bg-[#e04e39] text-sm text-white'>ie</span>
+            <span class='grid size-7 place-items-center rounded-lg bg-[#c43f2c] text-sm text-white'>ie</span>
             <span>inertia-ember</span>
           </Link>
 

@@ -36,7 +36,7 @@ export const PageHeader: TOC<{
   <div class='mb-8 flex flex-wrap items-end justify-between gap-4'>
     <div>
       {{#if @eyebrow}}
-        <p class='mb-1 text-xs font-semibold tracking-wider text-[#e04e39] uppercase'>{{@eyebrow}}</p>
+        <p class='mb-1 text-xs font-semibold tracking-wider text-[#c43f2c] uppercase'>{{@eyebrow}}</p>
       {{/if}}
       <h1 class='text-3xl font-semibold tracking-tight text-balance sm:text-4xl'>{{@title}}</h1>
       {{#if @lead}}
