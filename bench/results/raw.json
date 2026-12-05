@@ -1,282 +1,282 @@
 {
   "react|desktop|20": [
     {
-      "ttfb": 18.900000000023283,
-      "fcp": 56,
-      "lcp": 56,
-      "interactive": 89.09999999997672,
-      "tbt": 0,
-      "htmlTransfer": 1181,
-      "jsTransfer": 109891,
-      "rows": 20,
-      "afterLoad": {
-        "heapMB": 2.185962677001953,
-        "scriptSeconds": 0.026466,
-        "nodes": 189
-      },
-      "afterVisits": {
-        "heapMB": 2.8692703247070312,
-        "scriptSeconds": 0.052364,
-        "nodes": 186
-      },
-      "updates": {
-        "voteOne": 0.7000000000116415,
-        "voteAll": 1.1000000000349246,
-        "reverse": 1.400000000023283
-      },
-      "visits": {
-        "toShow": 4.2000000000116415,
-        "back": 4.7000000000116415
-      },
-      "problems": []
-    },
-    {
-      "ttfb": 3.2999999999883585,
-      "fcp": 32,
-      "lcp": 32,
-      "interactive": 49.70000000001164,
+      "ttfb": 12.200000000186265,
+      "fcp": 36,
+      "lcp": 36,
+      "interactive": 62.60000000009313,
       "tbt": 0,
       "htmlTransfer": 1181,
       "jsTransfer": 109891,
       "rows": 20,
       "afterLoad": {
         "heapMB": 2.1856727600097656,
-        "scriptSeconds": 0.01549,
+        "scriptSeconds": 0.013057,
         "nodes": 189
       },
       "afterVisits": {
-        "heapMB": 2.8689422607421875,
-        "scriptSeconds": 0.035672,
+        "heapMB": 2.8690147399902344,
+        "scriptSeconds": 0.034995,
         "nodes": 186
       },
       "updates": {
-        "voteOne": 0.7999999999883585,
-        "voteAll": 0.9000000000232831,
-        "reverse": 1.099999999976717
+        "voteOne": 0.6000000000931323,
+        "voteAll": 0.6999999999534339,
+        "reverse": 1.1000000000931323
       },
       "visits": {
-        "toShow": 4.099999999976717,
-        "back": 4.400000000023283
+        "toShow": 4.600000000093132,
+        "back": 5
       },
       "problems": []
     },
     {
-      "ttfb": 2.7999999999883585,
-      "fcp": 20,
-      "lcp": 20,
-      "interactive": 40.20000000001164,
+      "ttfb": 2.4000000001396984,
+      "fcp": 28,
+      "lcp": 28,
+      "interactive": 47.700000000186265,
       "tbt": 0,
       "htmlTransfer": 1181,
       "jsTransfer": 109891,
       "rows": 20,
       "afterLoad": {
         "heapMB": 2.1856727600097656,
-        "scriptSeconds": 0.012032,
-        "nodes": 189
-      },
-      "afterVisits": {
-        "heapMB": 2.8689537048339844,
-        "scriptSeconds": 0.03048,
-        "nodes": 186
-      },
-      "updates": {
-        "voteOne": 0.5,
-        "voteAll": 0.6000000000349246,
-        "reverse": 0.8999999999650754
-      },
-      "visits": {
-        "toShow": 3.599999999976717,
-        "back": 3.900000000023283
-      },
-      "problems": []
-    },
-    {
-      "ttfb": 2.1000000000349246,
-      "fcp": 16,
-      "lcp": 16,
-      "interactive": 35.800000000046566,
-      "tbt": 0,
-      "htmlTransfer": 1181,
-      "jsTransfer": 109891,
-      "rows": 20,
-      "afterLoad": {
-        "heapMB": 2.1856727600097656,
-        "scriptSeconds": 0.011206,
+        "scriptSeconds": 0.019499,
         "nodes": 189
       },
       "afterVisits": {
         "heapMB": 2.8689651489257812,
-        "scriptSeconds": 0.031075,
+        "scriptSeconds": 0.047048,
         "nodes": 186
       },
       "updates": {
-        "voteOne": 0.6000000000349246,
-        "voteAll": 0.7000000000116415,
-        "reverse": 1
+        "voteOne": 0.8999999999068677,
+        "voteAll": 1.1999999999534339,
+        "reverse": 1.5
       },
       "visits": {
-        "toShow": 3.900000000023283,
-        "back": 4.699999999953434
+        "toShow": 5.5,
+        "back": 5.699999999953434
       },
       "problems": []
     },
     {
-      "ttfb": 1.8000000000465661,
-      "fcp": 32,
-      "lcp": 32,
-      "interactive": 35.20000000001164,
+      "ttfb": 2.0999999998603016,
+      "fcp": 28,
+      "lcp": 28,
+      "interactive": 35.199999999953434,
       "tbt": 0,
       "htmlTransfer": 1181,
       "jsTransfer": 109891,
       "rows": 20,
       "afterLoad": {
         "heapMB": 2.1856727600097656,
-        "scriptSeconds": 0.011369,
+        "scriptSeconds": 0.011135,
         "nodes": 189
       },
       "afterVisits": {
-        "heapMB": 2.8689422607421875,
-        "scriptSeconds": 0.029501,
+        "heapMB": 2.8689537048339844,
+        "scriptSeconds": 0.029695,
         "nodes": 186
       },
       "updates": {
         "voteOne": 0.5,
-        "voteAll": 0.5999999999767169,
-        "reverse": 0.9000000000232831
+        "voteAll": 0.6999999999534339,
+        "reverse": 0.8999999999068677
       },
       "visits": {
-        "toShow": 3.599999999976717,
-        "back": 3.900000000023283
+        "toShow": 3.7000000001862645,
+        "back": 4
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 1.5999999998603016,
+      "fcp": 40,
+      "lcp": 40,
+      "interactive": 39,
+      "tbt": 0,
+      "htmlTransfer": 1181,
+      "jsTransfer": 109891,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.185657501220703,
+        "scriptSeconds": 0.012937,
+        "nodes": 189
+      },
+      "afterVisits": {
+        "heapMB": 2.868999481201172,
+        "scriptSeconds": 0.036382,
+        "nodes": 186
+      },
+      "updates": {
+        "voteOne": 0.8000000000465661,
+        "voteAll": 0.9000000001396984,
+        "reverse": 1.0999999998603016
+      },
+      "visits": {
+        "toShow": 4.300000000046566,
+        "back": 4.600000000093132
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 1.6000000000931323,
+      "fcp": 32,
+      "lcp": 32,
+      "interactive": 40.699999999953434,
+      "tbt": 0,
+      "htmlTransfer": 1181,
+      "jsTransfer": 109891,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.1856689453125,
+        "scriptSeconds": 0.015062,
+        "nodes": 189
+      },
+      "afterVisits": {
+        "heapMB": 2.868938446044922,
+        "scriptSeconds": 0.03441,
+        "nodes": 186
+      },
+      "updates": {
+        "voteOne": 0.6000000000931323,
+        "voteAll": 0.6000000000931323,
+        "reverse": 0.8999999999068677
+      },
+      "visits": {
+        "toShow": 3.699999999953434,
+        "back": 3.8999999999068677
       },
       "problems": []
     }
   ],
   "vue|desktop|20": [
     {
-      "ttfb": 16.300000000046566,
-      "fcp": 40,
-      "lcp": 40,
-      "interactive": 56.20000000001164,
+      "ttfb": 13.5,
+      "fcp": 32,
+      "lcp": 32,
+      "interactive": 44,
       "tbt": 0,
       "htmlTransfer": 1183,
       "jsTransfer": 62786,
       "rows": 20,
       "afterLoad": {
-        "heapMB": 2.0250816345214844,
-        "scriptSeconds": 0.003609,
-        "nodes": 185
-      },
-      "afterVisits": {
-        "heapMB": 2.6741065979003906,
-        "scriptSeconds": 0.011406,
-        "nodes": 185
-      },
-      "updates": {
-        "voteOne": 0.5,
-        "voteAll": 0.6000000000349246,
-        "reverse": 0.7999999999883585
-      },
-      "visits": {
-        "toShow": 5,
-        "back": 5.2999999999883585
-      },
-      "problems": []
-    },
-    {
-      "ttfb": 2.2000000000116415,
-      "fcp": 20,
-      "lcp": 20,
-      "interactive": 28.70000000001164,
-      "tbt": 0,
-      "htmlTransfer": 1183,
-      "jsTransfer": 62786,
-      "rows": 20,
-      "afterLoad": {
-        "heapMB": 2.0250816345214844,
-        "scriptSeconds": 0.002499,
+        "heapMB": 2.0250701904296875,
+        "scriptSeconds": 0.002905,
         "nodes": 185
       },
       "afterVisits": {
         "heapMB": 2.6741294860839844,
-        "scriptSeconds": 0.009677,
+        "scriptSeconds": 0.011577,
         "nodes": 185
       },
       "updates": {
-        "voteOne": 0.40000000002328306,
-        "voteAll": 0.5,
-        "reverse": 0.6999999999534339
+        "voteOne": 0.5,
+        "voteAll": 0.5999999998603016,
+        "reverse": 0.9000000001396984
       },
       "visits": {
-        "toShow": 3.7999999999883585,
-        "back": 4.7000000000116415
+        "toShow": 5.199999999953434,
+        "back": 5.699999999953434
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 3.2000000001862645,
+      "fcp": 32,
+      "lcp": 32,
+      "interactive": 33.4000000001397,
+      "tbt": 0,
+      "htmlTransfer": 1183,
+      "jsTransfer": 62786,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.0250816345214844,
+        "scriptSeconds": 0.002849,
+        "nodes": 185
+      },
+      "afterVisits": {
+        "heapMB": 2.673980712890625,
+        "scriptSeconds": 0.010229,
+        "nodes": 185
+      },
+      "updates": {
+        "voteOne": 0.5,
+        "voteAll": 0.5999999998603016,
+        "reverse": 1
+      },
+      "visits": {
+        "toShow": 4.2999999998137355,
+        "back": 4.899999999906868
       },
       "problems": []
     },
     {
       "ttfb": 2.300000000046566,
-      "fcp": 24,
-      "lcp": 24,
-      "interactive": 29.600000000034925,
+      "fcp": 20,
+      "lcp": 20,
+      "interactive": 27.5,
       "tbt": 0,
       "htmlTransfer": 1183,
       "jsTransfer": 62786,
       "rows": 20,
       "afterLoad": {
         "heapMB": 2.0250816345214844,
-        "scriptSeconds": 0.00236,
+        "scriptSeconds": 0.002388,
         "nodes": 185
       },
       "afterVisits": {
-        "heapMB": 2.673992156982422,
-        "scriptSeconds": 0.009506,
+        "heapMB": 2.6741294860839844,
+        "scriptSeconds": 0.009946,
         "nodes": 185
       },
       "updates": {
-        "voteOne": 0.5999999999767169,
-        "voteAll": 0.7000000000116415,
-        "reverse": 0.9000000000232831
+        "voteOne": 0.5,
+        "voteAll": 0.6000000000931323,
+        "reverse": 0.8000000000465661
       },
       "visits": {
-        "toShow": 3.7999999999883585,
-        "back": 4.599999999976717
+        "toShow": 4.199999999953434,
+        "back": 5
       },
       "problems": []
     },
     {
       "ttfb": 2,
-      "fcp": 24,
-      "lcp": 24,
-      "interactive": 31.099999999976717,
+      "fcp": 36,
+      "lcp": 36,
+      "interactive": 29.9000000001397,
       "tbt": 0,
       "htmlTransfer": 1183,
       "jsTransfer": 62786,
       "rows": 20,
       "afterLoad": {
         "heapMB": 2.0250816345214844,
-        "scriptSeconds": 0.002433,
+        "scriptSeconds": 0.002724,
         "nodes": 185
       },
       "afterVisits": {
-        "heapMB": 2.6741294860839844,
-        "scriptSeconds": 0.011347,
+        "heapMB": 2.673980712890625,
+        "scriptSeconds": 0.010708,
         "nodes": 185
       },
       "updates": {
-        "voteOne": 0.3999999999650754,
-        "voteAll": 0.5,
-        "reverse": 0.7999999999883585
+        "voteOne": 0.4000000001396984,
+        "voteAll": 0.6999999999534339,
+        "reverse": 0.9000000001396984
       },
       "visits": {
-        "toShow": 4.199999999953434,
-        "back": 4.599999999976717
+        "toShow": 4.400000000139698,
+        "back": 5.2999999998137355
       },
       "problems": []
     },
     {
-      "ttfb": 2.1000000000349246,
-      "fcp": 20,
-      "lcp": 20,
-      "interactive": 29.900000000023283,
+      "ttfb": 2.0999999998603016,
+      "fcp": 32,
+      "lcp": 32,
+      "interactive": 28.399999999906868,
       "tbt": 0,
       "htmlTransfer": 1183,
       "jsTransfer": 62786,
@@ -287,1266 +287,1296 @@
         "nodes": 185
       },
       "afterVisits": {
-        "heapMB": 2.6741065979003906,
-        "scriptSeconds": 0.009332,
+        "heapMB": 2.673992156982422,
+        "scriptSeconds": 0.009144,
         "nodes": 185
       },
       "updates": {
-        "voteOne": 0.3999999999650754,
-        "voteAll": 0.7000000000116415,
-        "reverse": 0.7999999999883585
+        "voteOne": 0.39999999990686774,
+        "voteAll": 0.5,
+        "reverse": 0.6999999999534339
       },
       "visits": {
-        "toShow": 3.900000000023283,
-        "back": 4.7000000000116415
+        "toShow": 3.9000000001396984,
+        "back": 4.5
       },
       "problems": []
     }
   ],
   "ember|desktop|20": [
     {
-      "ttfb": 23.400000000023283,
-      "fcp": 48,
-      "lcp": 48,
-      "interactive": 76.60000000003492,
+      "ttfb": 18.5999999998603,
+      "fcp": 40,
+      "lcp": 40,
+      "interactive": 70.5,
       "tbt": 0,
-      "htmlTransfer": 1362,
-      "jsTransfer": 89220,
+      "htmlTransfer": 1214,
+      "jsTransfer": 93186,
       "rows": 20,
       "afterLoad": {
-        "heapMB": 2.694355010986328,
-        "scriptSeconds": 0.005551,
-        "nodes": 407
+        "heapMB": 2.6094818115234375,
+        "scriptSeconds": 0.005557,
+        "nodes": 187
       },
       "afterVisits": {
-        "heapMB": 3.3115158081054688,
-        "scriptSeconds": 0.013811,
-        "nodes": 321
+        "heapMB": 3.2784500122070312,
+        "scriptSeconds": 0.016864,
+        "nodes": 187
       },
       "updates": {
-        "voteOne": 0.40000000002328306,
-        "voteAll": 0.9000000000232831,
-        "reverse": 0.7999999999883585
+        "voteOne": 0.6999999999534339,
+        "voteAll": 1,
+        "reverse": 1
       },
       "visits": {
-        "toShow": 4.800000000046566,
-        "back": 8.400000000023283
+        "toShow": 5.600000000093132,
+        "back": 8.399999999906868
       },
       "problems": []
     },
     {
-      "ttfb": 10.300000000046566,
-      "fcp": 32,
-      "lcp": 32,
-      "interactive": 58.600000000034925,
+      "ttfb": 2.800000000046566,
+      "fcp": 28,
+      "lcp": 28,
+      "interactive": 50.5999999998603,
       "tbt": 0,
-      "htmlTransfer": 1362,
-      "jsTransfer": 89220,
+      "htmlTransfer": 1214,
+      "jsTransfer": 93186,
       "rows": 20,
       "afterLoad": {
-        "heapMB": 2.6957130432128906,
-        "scriptSeconds": 0.00549,
-        "nodes": 407
+        "heapMB": 2.609516143798828,
+        "scriptSeconds": 0.004665,
+        "nodes": 187
       },
       "afterVisits": {
-        "heapMB": 3.3126487731933594,
-        "scriptSeconds": 0.01289,
-        "nodes": 321
-      },
-      "updates": {
-        "voteOne": 0.40000000002328306,
-        "voteAll": 0.8000000000465661,
-        "reverse": 0.6999999999534339
-      },
-      "visits": {
-        "toShow": 4.7999999999883585,
-        "back": 7.2999999999883585
-      },
-      "problems": []
-    },
-    {
-      "ttfb": 8.800000000046566,
-      "fcp": 24,
-      "lcp": 24,
-      "interactive": 53.90000000002328,
-      "tbt": 0,
-      "htmlTransfer": 1362,
-      "jsTransfer": 89220,
-      "rows": 20,
-      "afterLoad": {
-        "heapMB": 2.6957130432128906,
-        "scriptSeconds": 0.00444,
-        "nodes": 407
-      },
-      "afterVisits": {
-        "heapMB": 3.3127975463867188,
-        "scriptSeconds": 0.011748,
-        "nodes": 321
-      },
-      "updates": {
-        "voteOne": 0.40000000002328306,
-        "voteAll": 0.8999999999650754,
-        "reverse": 0.7000000000116415
-      },
-      "visits": {
-        "toShow": 4.5,
-        "back": 7.400000000023283
-      },
-      "problems": []
-    },
-    {
-      "ttfb": 10.700000000011642,
-      "fcp": 32,
-      "lcp": 32,
-      "interactive": 60.40000000002328,
-      "tbt": 0,
-      "htmlTransfer": 1362,
-      "jsTransfer": 89220,
-      "rows": 20,
-      "afterLoad": {
-        "heapMB": 2.6957664489746094,
-        "scriptSeconds": 0.004496,
-        "nodes": 407
-      },
-      "afterVisits": {
-        "heapMB": 3.3128623962402344,
-        "scriptSeconds": 0.012423,
-        "nodes": 321
+        "heapMB": 3.2788047790527344,
+        "scriptSeconds": 0.013075,
+        "nodes": 187
       },
       "updates": {
         "voteOne": 0.5,
-        "voteAll": 1,
-        "reverse": 0.7000000000116415
+        "voteAll": 0.8000000000465661,
+        "reverse": 0.8000000000465661
       },
       "visits": {
-        "toShow": 4.2999999999883585,
-        "back": 7.099999999976717
+        "toShow": 4.800000000046566,
+        "back": 6.699999999953434
       },
       "problems": []
     },
     {
-      "ttfb": 7.2000000000116415,
-      "fcp": 28,
-      "lcp": 28,
-      "interactive": 51.70000000001164,
+      "ttfb": 2.800000000046566,
+      "fcp": 20,
+      "lcp": 20,
+      "interactive": 45.89999999990687,
       "tbt": 0,
-      "htmlTransfer": 1362,
-      "jsTransfer": 89220,
+      "htmlTransfer": 1214,
+      "jsTransfer": 93186,
       "rows": 20,
       "afterLoad": {
-        "heapMB": 2.6957130432128906,
-        "scriptSeconds": 0.004356,
-        "nodes": 407
+        "heapMB": 2.6094703674316406,
+        "scriptSeconds": 0.004773,
+        "nodes": 187
       },
       "afterVisits": {
-        "heapMB": 3.312580108642578,
-        "scriptSeconds": 0.011315,
-        "nodes": 321
+        "heapMB": 3.2787742614746094,
+        "scriptSeconds": 0.012615,
+        "nodes": 187
       },
       "updates": {
-        "voteOne": 0.40000000002328306,
-        "voteAll": 1,
-        "reverse": 0.7999999999883585
+        "voteOne": 0.39999999990686774,
+        "voteAll": 0.5,
+        "reverse": 0.6000000000931323
       },
       "visits": {
-        "toShow": 4,
-        "back": 6.599999999976717
+        "toShow": 4.100000000093132,
+        "back": 5.899999999906868
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 2.5,
+      "fcp": 32,
+      "lcp": 32,
+      "interactive": 54,
+      "tbt": 0,
+      "htmlTransfer": 1214,
+      "jsTransfer": 93186,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.6095046997070312,
+        "scriptSeconds": 0.005653,
+        "nodes": 187
+      },
+      "afterVisits": {
+        "heapMB": 3.2787933349609375,
+        "scriptSeconds": 0.014327,
+        "nodes": 187
+      },
+      "updates": {
+        "voteOne": 0.5,
+        "voteAll": 0.8000000000465661,
+        "reverse": 0.8000000000465661
+      },
+      "visits": {
+        "toShow": 4.300000000046566,
+        "back": 7.599999999860302
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 2.199999999953434,
+      "fcp": 28,
+      "lcp": 28,
+      "interactive": 45.4000000001397,
+      "tbt": 0,
+      "htmlTransfer": 1214,
+      "jsTransfer": 93186,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.609516143798828,
+        "scriptSeconds": 0.004738,
+        "nodes": 187
+      },
+      "afterVisits": {
+        "heapMB": 3.277721405029297,
+        "scriptSeconds": 0.012658,
+        "nodes": 187
+      },
+      "updates": {
+        "voteOne": 0.39999999990686774,
+        "voteAll": 0.6000000000931323,
+        "reverse": 0.6999999999534339
+      },
+      "visits": {
+        "toShow": 4.199999999953434,
+        "back": 6.100000000093132
       },
       "problems": []
     }
   ],
   "react|desktop|1000": [
     {
-      "ttfb": 27,
-      "fcp": 88,
-      "lcp": 88,
-      "interactive": 124.70000000001164,
+      "ttfb": 24.800000000046566,
+      "fcp": 96,
+      "lcp": 96,
+      "interactive": 131.60000000009313,
       "tbt": 0,
       "htmlTransfer": 19075,
       "jsTransfer": 109891,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 8.263507843017578,
-        "scriptSeconds": 0.053649,
+        "heapMB": 8.263542175292969,
+        "scriptSeconds": 0.057508,
         "nodes": 7049
       },
       "afterVisits": {
-        "heapMB": 6.567394256591797,
-        "scriptSeconds": 0.373942,
+        "heapMB": 6.57318115234375,
+        "scriptSeconds": 0.329506,
         "nodes": 7046
       },
       "updates": {
-        "voteOne": 12.699999999953434,
-        "voteAll": 17.70000000001164,
-        "reverse": 34.5
+        "voteOne": 12,
+        "voteAll": 16.299999999813735,
+        "reverse": 29.199999999953434
       },
       "visits": {
-        "toShow": 8.200000000011642,
-        "back": 16.400000000023283
+        "toShow": 9.100000000093132,
+        "back": 17.699999999953434
       },
       "problems": []
     },
     {
-      "ttfb": 21.600000000034925,
-      "fcp": 72,
-      "lcp": 72,
-      "interactive": 104,
+      "ttfb": 21.199999999953434,
+      "fcp": 76,
+      "lcp": 76,
+      "interactive": 111.19999999995343,
       "tbt": 0,
       "htmlTransfer": 19075,
       "jsTransfer": 109891,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 8.263519287109375,
-        "scriptSeconds": 0.047911,
+        "heapMB": 8.26340103149414,
+        "scriptSeconds": 0.056901,
         "nodes": 7049
       },
       "afterVisits": {
-        "heapMB": 6.573616027832031,
-        "scriptSeconds": 0.297454,
+        "heapMB": 6.572689056396484,
+        "scriptSeconds": 0.332094,
         "nodes": 7046
       },
       "updates": {
-        "voteOne": 11.200000000011642,
-        "voteAll": 15.200000000011642,
-        "reverse": 27.70000000001164
+        "voteOne": 11.400000000139698,
+        "voteAll": 15.5,
+        "reverse": 36.199999999953434
       },
       "visits": {
-        "toShow": 8.599999999976717,
-        "back": 16
+        "toShow": 7.600000000093132,
+        "back": 15.699999999953434
       },
       "problems": []
     },
     {
-      "ttfb": 10.400000000023283,
-      "fcp": 60,
-      "lcp": 60,
-      "interactive": 88.90000000002328,
+      "ttfb": 16,
+      "fcp": 64,
+      "lcp": 64,
+      "interactive": 98.69999999995343,
       "tbt": 0,
       "htmlTransfer": 19075,
       "jsTransfer": 109891,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 8.263565063476562,
-        "scriptSeconds": 0.045706,
+        "heapMB": 8.263511657714844,
+        "scriptSeconds": 0.05592,
         "nodes": 7049
       },
       "afterVisits": {
-        "heapMB": 6.578502655029297,
-        "scriptSeconds": 0.27379,
+        "heapMB": 6.577964782714844,
+        "scriptSeconds": 0.332562,
         "nodes": 7046
       },
       "updates": {
-        "voteOne": 9.599999999976717,
-        "voteAll": 16,
-        "reverse": 25.699999999953434
+        "voteOne": 12.800000000046566,
+        "voteAll": 16.800000000046566,
+        "reverse": 29.5
       },
       "visits": {
-        "toShow": 8.799999999988358,
-        "back": 15
+        "toShow": 9.600000000093132,
+        "back": 17.699999999953434
       },
       "problems": []
     },
     {
-      "ttfb": 10.099999999976717,
-      "fcp": 56,
-      "lcp": 56,
-      "interactive": 86.09999999997672,
+      "ttfb": 10.300000000046566,
+      "fcp": 64,
+      "lcp": 64,
+      "interactive": 99,
       "tbt": 0,
       "htmlTransfer": 19075,
       "jsTransfer": 109891,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 8.263526916503906,
-        "scriptSeconds": 0.048052,
+        "heapMB": 8.263431549072266,
+        "scriptSeconds": 0.053511,
         "nodes": 7049
       },
       "afterVisits": {
-        "heapMB": 6.57305908203125,
-        "scriptSeconds": 0.285158,
+        "heapMB": 6.578166961669922,
+        "scriptSeconds": 0.330885,
         "nodes": 7046
       },
       "updates": {
-        "voteOne": 9.599999999976717,
-        "voteAll": 12.899999999965075,
-        "reverse": 24.5
+        "voteOne": 10.199999999953434,
+        "voteAll": 16.9000000001397,
+        "reverse": 33.60000000009313
       },
       "visits": {
-        "toShow": 7.699999999953434,
-        "back": 14.299999999988358
+        "toShow": 7.399999999906868,
+        "back": 17
       },
       "problems": []
     },
     {
-      "ttfb": 12.799999999988358,
-      "fcp": 60,
-      "lcp": 60,
-      "interactive": 89.39999999996508,
+      "ttfb": 10.699999999953434,
+      "fcp": 64,
+      "lcp": 64,
+      "interactive": 86.69999999995343,
       "tbt": 0,
       "htmlTransfer": 19075,
       "jsTransfer": 109891,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 8.263446807861328,
-        "scriptSeconds": 0.046249,
+        "heapMB": 8.263412475585938,
+        "scriptSeconds": 0.04529,
         "nodes": 7049
       },
       "afterVisits": {
-        "heapMB": 6.570953369140625,
-        "scriptSeconds": 0.284976,
+        "heapMB": 6.571495056152344,
+        "scriptSeconds": 0.252473,
         "nodes": 7046
       },
       "updates": {
-        "voteOne": 11.600000000034925,
-        "voteAll": 15.700000000011642,
-        "reverse": 32.20000000001164
+        "voteOne": 9.300000000046566,
+        "voteAll": 11.399999999906868,
+        "reverse": 23.699999999953434
       },
       "visits": {
-        "toShow": 8.5,
-        "back": 14.5
+        "toShow": 6.899999999906868,
+        "back": 13.699999999953434
       },
       "problems": []
     }
   ],
   "vue|desktop|1000": [
     {
-      "ttfb": 37.79999999998836,
-      "fcp": 88,
-      "lcp": 88,
-      "interactive": 134.59999999997672,
-      "tbt": 7,
+      "ttfb": 42.5,
+      "fcp": 104,
+      "lcp": 104,
+      "interactive": 160.69999999995343,
+      "tbt": 27,
       "htmlTransfer": 19080,
       "jsTransfer": 62786,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 9.808963775634766,
-        "scriptSeconds": 0.002733,
+        "heapMB": 9.807746887207031,
+        "scriptSeconds": 0.003039,
         "nodes": 7045
       },
       "afterVisits": {
-        "heapMB": 10.964324951171875,
-        "scriptSeconds": 0.01488,
+        "heapMB": 10.96908187866211,
+        "scriptSeconds": 0.015439,
         "nodes": 7045
       },
       "updates": {
-        "voteOne": 7.7000000000116415,
-        "voteAll": 12.5,
-        "reverse": 22.70000000001164
+        "voteOne": 8,
+        "voteAll": 11.400000000139698,
+        "reverse": 21.4000000001397
       },
       "visits": {
-        "toShow": 10.399999999965075,
-        "back": 35.09999999997672
+        "toShow": 10.700000000186265,
+        "back": 27.300000000046566
       },
       "problems": []
     },
     {
-      "ttfb": 29.900000000023283,
-      "fcp": 84,
-      "lcp": 84,
-      "interactive": 137.29999999998836,
-      "tbt": 15,
+      "ttfb": 34.4000000001397,
+      "fcp": 100,
+      "lcp": 100,
+      "interactive": 155.30000000004657,
+      "tbt": 18,
       "htmlTransfer": 19080,
       "jsTransfer": 62786,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 9.805793762207031,
-        "scriptSeconds": 0.003455,
+        "heapMB": 9.804752349853516,
+        "scriptSeconds": 0.00311,
         "nodes": 7045
       },
       "afterVisits": {
-        "heapMB": 10.959590911865234,
-        "scriptSeconds": 0.015115,
+        "heapMB": 10.9619140625,
+        "scriptSeconds": 0.019424,
         "nodes": 7045
       },
       "updates": {
-        "voteOne": 9.099999999976717,
-        "voteAll": 11.900000000023283,
-        "reverse": 22
+        "voteOne": 9.600000000093132,
+        "voteAll": 12.600000000093132,
+        "reverse": 22.100000000093132
       },
       "visits": {
-        "toShow": 10.099999999976717,
-        "back": 25.599999999976717
+        "toShow": 11.300000000046566,
+        "back": 26.4000000001397
       },
       "problems": []
     },
     {
-      "ttfb": 19,
-      "fcp": 64,
-      "lcp": 64,
-      "interactive": 109.29999999998836,
-      "tbt": 3,
+      "ttfb": 18,
+      "fcp": 72,
+      "lcp": 72,
+      "interactive": 125.69999999995343,
+      "tbt": 13,
       "htmlTransfer": 19080,
       "jsTransfer": 62786,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 9.804801940917969,
-        "scriptSeconds": 0.002734,
+        "heapMB": 9.805496215820312,
+        "scriptSeconds": 0.003312,
         "nodes": 7045
       },
       "afterVisits": {
-        "heapMB": 10.964912414550781,
-        "scriptSeconds": 0.016242,
+        "heapMB": 10.96511459350586,
+        "scriptSeconds": 0.016306,
         "nodes": 7045
       },
       "updates": {
-        "voteOne": 7.2999999999883585,
-        "voteAll": 10.299999999988358,
-        "reverse": 20.399999999965075
+        "voteOne": 7.699999999953434,
+        "voteAll": 10.699999999953434,
+        "reverse": 22.100000000093132
       },
       "visits": {
-        "toShow": 9.400000000023283,
-        "back": 24.599999999976717
+        "toShow": 10.899999999906868,
+        "back": 28.199999999953434
       },
       "problems": []
     },
     {
-      "ttfb": 15.299999999988358,
-      "fcp": 64,
-      "lcp": 64,
-      "interactive": 111.90000000002328,
-      "tbt": 7,
+      "ttfb": 14.699999999953434,
+      "fcp": 60,
+      "lcp": 60,
+      "interactive": 104.60000000009313,
+      "tbt": 2,
       "htmlTransfer": 19080,
       "jsTransfer": 62786,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 9.8048095703125,
-        "scriptSeconds": 0.003337,
+        "heapMB": 9.804752349853516,
+        "scriptSeconds": 0.002653,
         "nodes": 7045
       },
       "afterVisits": {
-        "heapMB": 10.965133666992188,
-        "scriptSeconds": 0.015296,
+        "heapMB": 10.965633392333984,
+        "scriptSeconds": 0.017734,
         "nodes": 7045
       },
       "updates": {
-        "voteOne": 7,
-        "voteAll": 11.5,
-        "reverse": 21.20000000001164
+        "voteOne": 7.600000000093132,
+        "voteAll": 13.799999999813735,
+        "reverse": 23.699999999953434
       },
       "visits": {
-        "toShow": 9.799999999988358,
-        "back": 28
+        "toShow": 9.300000000046566,
+        "back": 32.39999999990687
       },
       "problems": []
     },
     {
-      "ttfb": 14.100000000034925,
-      "fcp": 64,
-      "lcp": 64,
-      "interactive": 108.40000000002328,
+      "ttfb": 14.199999999953434,
+      "fcp": 60,
+      "lcp": 60,
+      "interactive": 106,
       "tbt": 4,
       "htmlTransfer": 19080,
       "jsTransfer": 62786,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 9.8048095703125,
-        "scriptSeconds": 0.002796,
+        "heapMB": 9.804740905761719,
+        "scriptSeconds": 0.002738,
         "nodes": 7045
       },
       "afterVisits": {
-        "heapMB": 10.96551513671875,
-        "scriptSeconds": 0.014134,
+        "heapMB": 10.96246337890625,
+        "scriptSeconds": 0.013784,
         "nodes": 7045
       },
       "updates": {
-        "voteOne": 8,
-        "voteAll": 10.099999999976717,
-        "reverse": 19.29999999998836
+        "voteOne": 5.899999999906868,
+        "voteAll": 9.400000000139698,
+        "reverse": 19
       },
       "visits": {
-        "toShow": 10.299999999988358,
-        "back": 26.29999999998836
+        "toShow": 10.5,
+        "back": 26.100000000093132
       },
       "problems": []
     }
   ],
   "ember|desktop|1000": [
     {
-      "ttfb": 130.60000000003492,
-      "fcp": 184,
-      "lcp": 184,
-      "interactive": 303.70000000001164,
-      "tbt": 86,
-      "htmlTransfer": 18717,
-      "jsTransfer": 89220,
+      "ttfb": 46.300000000046566,
+      "fcp": 100,
+      "lcp": 100,
+      "interactive": 184.5,
+      "tbt": 46,
+      "htmlTransfer": 19605,
+      "jsTransfer": 93186,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 10.077579498291016,
-        "scriptSeconds": 0.00511,
-        "nodes": 17067
+        "heapMB": 8.7283935546875,
+        "scriptSeconds": 0.005782,
+        "nodes": 7047
       },
       "afterVisits": {
-        "heapMB": 11.58761215209961,
-        "scriptSeconds": 0.018033,
-        "nodes": 13061
+        "heapMB": 9.971748352050781,
+        "scriptSeconds": 0.016372,
+        "nodes": 7047
       },
       "updates": {
-        "voteOne": 7.2000000000116415,
-        "voteAll": 32.29999999998836,
-        "reverse": 30.900000000023283
+        "voteOne": 6.599999999860302,
+        "voteAll": 16.200000000186265,
+        "reverse": 21.299999999813735
       },
       "visits": {
-        "toShow": 17.899999999965075,
-        "back": 69.29999999998836
+        "toShow": 11.300000000046566,
+        "back": 39.5
       },
       "problems": []
     },
     {
-      "ttfb": 107.89999999996508,
-      "fcp": 164,
-      "lcp": 164,
-      "interactive": 282.8999999999651,
-      "tbt": 84,
-      "htmlTransfer": 18717,
-      "jsTransfer": 89220,
+      "ttfb": 22.800000000046566,
+      "fcp": 80,
+      "lcp": 80,
+      "interactive": 170.30000000004657,
+      "tbt": 51,
+      "htmlTransfer": 19605,
+      "jsTransfer": 93186,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 10.086471557617188,
-        "scriptSeconds": 0.005232,
-        "nodes": 17067
+        "heapMB": 8.72882080078125,
+        "scriptSeconds": 0.005769,
+        "nodes": 7047
       },
       "afterVisits": {
-        "heapMB": 11.593944549560547,
-        "scriptSeconds": 0.017941,
-        "nodes": 13061
+        "heapMB": 9.966133117675781,
+        "scriptSeconds": 0.01654,
+        "nodes": 7047
       },
       "updates": {
-        "voteOne": 6.2000000000116415,
-        "voteAll": 28.5,
-        "reverse": 26.29999999998836
+        "voteOne": 5.5,
+        "voteAll": 14.5,
+        "reverse": 21.5999999998603
       },
       "visits": {
-        "toShow": 15.700000000011642,
-        "back": 63.40000000002328
+        "toShow": 10.399999999906868,
+        "back": 37.699999999953434
       },
       "problems": []
     },
     {
-      "ttfb": 105.39999999996508,
-      "fcp": 160,
-      "lcp": 160,
-      "interactive": 271.69999999995343,
-      "tbt": 76,
-      "htmlTransfer": 18717,
-      "jsTransfer": 89220,
+      "ttfb": 19,
+      "fcp": 68,
+      "lcp": 68,
+      "interactive": 140.80000000004657,
+      "tbt": 33,
+      "htmlTransfer": 19605,
+      "jsTransfer": 93186,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 10.084503173828125,
-        "scriptSeconds": 0.004914,
-        "nodes": 17067
+        "heapMB": 8.729938507080078,
+        "scriptSeconds": 0.004973,
+        "nodes": 7047
       },
       "afterVisits": {
-        "heapMB": 11.592411041259766,
-        "scriptSeconds": 0.016067,
-        "nodes": 13061
+        "heapMB": 9.97122573852539,
+        "scriptSeconds": 0.016348,
+        "nodes": 7047
       },
       "updates": {
-        "voteOne": 6,
-        "voteAll": 27.5,
-        "reverse": 25.399999999965075
+        "voteOne": 6.100000000093132,
+        "voteAll": 16.0999999998603,
+        "reverse": 23.199999999953434
       },
       "visits": {
-        "toShow": 14.399999999965075,
-        "back": 58.600000000034925
+        "toShow": 12.199999999953434,
+        "back": 39.800000000046566
       },
       "problems": []
     },
     {
-      "ttfb": 104.60000000003492,
-      "fcp": 160,
-      "lcp": 160,
-      "interactive": 297.9000000000233,
-      "tbt": 103,
-      "htmlTransfer": 18717,
-      "jsTransfer": 89220,
+      "ttfb": 18.300000000046566,
+      "fcp": 68,
+      "lcp": 68,
+      "interactive": 140.60000000009313,
+      "tbt": 34,
+      "htmlTransfer": 19605,
+      "jsTransfer": 93186,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 10.081024169921875,
-        "scriptSeconds": 0.004991,
-        "nodes": 17067
+        "heapMB": 8.727252960205078,
+        "scriptSeconds": 0.005344,
+        "nodes": 7047
       },
       "afterVisits": {
-        "heapMB": 11.600997924804688,
-        "scriptSeconds": 0.015592,
-        "nodes": 13061
+        "heapMB": 9.970512390136719,
+        "scriptSeconds": 0.015753,
+        "nodes": 7047
       },
       "updates": {
-        "voteOne": 7,
-        "voteAll": 28.20000000001164,
-        "reverse": 25.099999999976717
+        "voteOne": 5.599999999860302,
+        "voteAll": 14.100000000093132,
+        "reverse": 20.600000000093132
       },
       "visits": {
-        "toShow": 14.900000000023283,
-        "back": 69.59999999997672
+        "toShow": 12,
+        "back": 36
       },
       "problems": []
     },
     {
-      "ttfb": 105.40000000002328,
-      "fcp": 160,
-      "lcp": 160,
-      "interactive": 268.9000000000233,
-      "tbt": 74,
-      "htmlTransfer": 18717,
-      "jsTransfer": 89220,
+      "ttfb": 14.699999999953434,
+      "fcp": 64,
+      "lcp": 64,
+      "interactive": 135.5999999998603,
+      "tbt": 33,
+      "htmlTransfer": 19605,
+      "jsTransfer": 93186,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 10.084335327148438,
-        "scriptSeconds": 0.00497,
-        "nodes": 17067
+        "heapMB": 8.72781753540039,
+        "scriptSeconds": 0.004784,
+        "nodes": 7047
       },
       "afterVisits": {
-        "heapMB": 11.59466552734375,
-        "scriptSeconds": 0.016936,
-        "nodes": 13061
+        "heapMB": 9.97055435180664,
+        "scriptSeconds": 0.020005,
+        "nodes": 7047
       },
       "updates": {
-        "voteOne": 6.599999999976717,
-        "voteAll": 29.70000000001164,
-        "reverse": 29.29999999998836
+        "voteOne": 4.800000000046566,
+        "voteAll": 12.699999999953434,
+        "reverse": 19.5999999998603
       },
       "visits": {
-        "toShow": 15.200000000011642,
-        "back": 63.40000000002328
+        "toShow": 11.600000000093132,
+        "back": 41.200000000186265
       },
       "problems": []
     }
   ],
   "react|mobile|20": [
     {
-      "ttfb": 151.20000000001164,
-      "fcp": 196,
-      "lcp": 196,
-      "interactive": 910.7999999999884,
-      "tbt": 0,
-      "htmlTransfer": 1181,
-      "jsTransfer": 109891,
-      "rows": 20,
-      "afterLoad": {
-        "heapMB": 2.1856727600097656,
-        "scriptSeconds": 0.050077,
-        "nodes": 189
-      },
-      "afterVisits": {
-        "heapMB": 2.8690032958984375,
-        "scriptSeconds": 0.14088,
-        "nodes": 186
-      },
-      "updates": {
-        "voteOne": 2.2000000000116415,
-        "voteAll": 2.7000000000116415,
-        "reverse": 3.800000000046566
-      },
-      "visits": {
-        "toShow": 12.799999999988358,
-        "back": 14.300000000046566
-      },
-      "problems": []
-    },
-    {
-      "ttfb": 151.40000000002328,
-      "fcp": 204,
-      "lcp": 204,
-      "interactive": 912.0999999999767,
+      "ttfb": 150.89999999990687,
+      "fcp": 216,
+      "lcp": 216,
+      "interactive": 926.1999999999534,
       "tbt": 0,
       "htmlTransfer": 1181,
       "jsTransfer": 109891,
       "rows": 20,
       "afterLoad": {
         "heapMB": 2.1856689453125,
-        "scriptSeconds": 0.054704,
+        "scriptSeconds": 0.065693,
         "nodes": 189
       },
       "afterVisits": {
-        "heapMB": 2.8690109252929688,
-        "scriptSeconds": 0.136136,
+        "heapMB": 2.8690223693847656,
+        "scriptSeconds": 0.152245,
         "nodes": 186
       },
       "updates": {
-        "voteOne": 2.900000000023283,
-        "voteAll": 3.400000000023283,
-        "reverse": 4.099999999976717
+        "voteOne": 3,
+        "voteAll": 3.5999999998603016,
+        "reverse": 5.399999999906868
       },
       "visits": {
-        "toShow": 12.400000000023283,
-        "back": 13.700000000011642
+        "toShow": 11.600000000093132,
+        "back": 12.600000000093132
       },
       "problems": []
     },
     {
-      "ttfb": 150.90000000002328,
+      "ttfb": 151.0999999998603,
+      "fcp": 212,
+      "lcp": 212,
+      "interactive": 923.8000000000466,
+      "tbt": 0,
+      "htmlTransfer": 1181,
+      "jsTransfer": 109891,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.1856727600097656,
+        "scriptSeconds": 0.058626,
+        "nodes": 189
+      },
+      "afterVisits": {
+        "heapMB": 2.8689651489257812,
+        "scriptSeconds": 0.160476,
+        "nodes": 186
+      },
+      "updates": {
+        "voteOne": 3,
+        "voteAll": 3.699999999953434,
+        "reverse": 5
+      },
+      "visits": {
+        "toShow": 12,
+        "back": 13.400000000139698
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 150.89999999990687,
       "fcp": 200,
       "lcp": 200,
-      "interactive": 908.2999999999884,
-      "tbt": 0,
-      "htmlTransfer": 1181,
-      "jsTransfer": 109891,
-      "rows": 20,
-      "afterLoad": {
-        "heapMB": 2.1856346130371094,
-        "scriptSeconds": 0.04965,
-        "nodes": 189
-      },
-      "afterVisits": {
-        "heapMB": 2.868663787841797,
-        "scriptSeconds": 0.128875,
-        "nodes": 186
-      },
-      "updates": {
-        "voteOne": 2.7000000000116415,
-        "voteAll": 2.6000000000349246,
-        "reverse": 3.7999999999883585
-      },
-      "visits": {
-        "toShow": 10.700000000011642,
-        "back": 13
-      },
-      "problems": []
-    },
-    {
-      "ttfb": 152.10000000003492,
-      "fcp": 204,
-      "lcp": 204,
-      "interactive": 916.2000000000116,
+      "interactive": 908.6000000000931,
       "tbt": 0,
       "htmlTransfer": 1181,
       "jsTransfer": 109891,
       "rows": 20,
       "afterLoad": {
         "heapMB": 2.1856727600097656,
-        "scriptSeconds": 0.05171,
+        "scriptSeconds": 0.048105,
         "nodes": 189
       },
       "afterVisits": {
         "heapMB": 2.8689537048339844,
-        "scriptSeconds": 0.13303,
-        "nodes": 186
-      },
-      "updates": {
-        "voteOne": 2.2000000000116415,
-        "voteAll": 2.800000000046566,
-        "reverse": 4
-      },
-      "visits": {
-        "toShow": 11,
-        "back": 13.200000000011642
-      },
-      "problems": []
-    },
-    {
-      "ttfb": 151.09999999997672,
-      "fcp": 192,
-      "lcp": 192,
-      "interactive": 912.3999999999651,
-      "tbt": 0,
-      "htmlTransfer": 1181,
-      "jsTransfer": 109891,
-      "rows": 20,
-      "afterLoad": {
-        "heapMB": 2.1856727600097656,
-        "scriptSeconds": 0.055483,
-        "nodes": 189
-      },
-      "afterVisits": {
-        "heapMB": 2.8689537048339844,
-        "scriptSeconds": 0.139194,
+        "scriptSeconds": 0.122936,
         "nodes": 186
       },
       "updates": {
         "voteOne": 2.199999999953434,
-        "voteAll": 2.6000000000349246,
-        "reverse": 3.7999999999883585
+        "voteAll": 4.5,
+        "reverse": 4
       },
       "visits": {
-        "toShow": 11.700000000011642,
-        "back": 13.100000000034925
+        "toShow": 7.600000000093132,
+        "back": 10
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151,
+      "fcp": 196,
+      "lcp": 196,
+      "interactive": 908.8000000000466,
+      "tbt": 0,
+      "htmlTransfer": 1181,
+      "jsTransfer": 109891,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.1856727600097656,
+        "scriptSeconds": 0.049169,
+        "nodes": 189
+      },
+      "afterVisits": {
+        "heapMB": 2.8690032958984375,
+        "scriptSeconds": 0.131676,
+        "nodes": 186
+      },
+      "updates": {
+        "voteOne": 2.5999999998603016,
+        "voteAll": 3,
+        "reverse": 4.2000000001862645
+      },
+      "visits": {
+        "toShow": 11.299999999813735,
+        "back": 12.800000000046566
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.0999999998603,
+      "fcp": 200,
+      "lcp": 200,
+      "interactive": 910.5999999998603,
+      "tbt": 0,
+      "htmlTransfer": 1181,
+      "jsTransfer": 109891,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.1856689453125,
+        "scriptSeconds": 0.050642,
+        "nodes": 189
+      },
+      "afterVisits": {
+        "heapMB": 2.8689498901367188,
+        "scriptSeconds": 0.131743,
+        "nodes": 186
+      },
+      "updates": {
+        "voteOne": 2.3999999999068677,
+        "voteAll": 2.7000000001862645,
+        "reverse": 4.300000000046566
+      },
+      "visits": {
+        "toShow": 13.300000000046566,
+        "back": 12.100000000093132
       },
       "problems": []
     }
   ],
   "vue|mobile|20": [
     {
-      "ttfb": 151,
-      "fcp": 204,
-      "lcp": 204,
-      "interactive": 681.7999999999884,
-      "tbt": 11,
-      "htmlTransfer": 1183,
-      "jsTransfer": 62786,
-      "rows": 20,
-      "afterLoad": {
-        "heapMB": 2.0264434814453125,
-        "scriptSeconds": 0.011385,
-        "nodes": 185
-      },
-      "afterVisits": {
-        "heapMB": 2.67535400390625,
-        "scriptSeconds": 0.038877,
-        "nodes": 185
-      },
-      "updates": {
-        "voteOne": 2.2999999999883585,
-        "voteAll": 2.5,
-        "reverse": 4.099999999976717
-      },
-      "visits": {
-        "toShow": 11.899999999965075,
-        "back": 14.700000000011642
-      },
-      "problems": []
-    },
-    {
-      "ttfb": 151,
-      "fcp": 196,
-      "lcp": 196,
-      "interactive": 677.7999999999884,
-      "tbt": 11,
+      "ttfb": 151.39999999990687,
+      "fcp": 216,
+      "lcp": 216,
+      "interactive": 677.3999999999069,
+      "tbt": 13,
       "htmlTransfer": 1183,
       "jsTransfer": 62786,
       "rows": 20,
       "afterLoad": {
         "heapMB": 2.0264511108398438,
-        "scriptSeconds": 0.014507,
+        "scriptSeconds": 0.014022,
         "nodes": 185
       },
       "afterVisits": {
-        "heapMB": 2.6754074096679688,
-        "scriptSeconds": 0.045944,
+        "heapMB": 2.6748390197753906,
+        "scriptSeconds": 0.041463,
         "nodes": 185
       },
       "updates": {
-        "voteOne": 2.5,
-        "voteAll": 2.5,
-        "reverse": 3.2999999999883585
+        "voteOne": 2.7000000001862645,
+        "voteAll": 3,
+        "reverse": 5.5
       },
       "visits": {
-        "toShow": 12,
-        "back": 16
+        "toShow": 12.400000000139698,
+        "back": 16.199999999953434
       },
       "problems": []
     },
     {
-      "ttfb": 150.90000000002328,
-      "fcp": 200,
-      "lcp": 200,
-      "interactive": 673.0999999999767,
-      "tbt": 8,
+      "ttfb": 151.0999999998603,
+      "fcp": 216,
+      "lcp": 216,
+      "interactive": 687.8999999999069,
+      "tbt": 18,
       "htmlTransfer": 1183,
       "jsTransfer": 62786,
       "rows": 20,
       "afterLoad": {
         "heapMB": 2.0264511108398438,
-        "scriptSeconds": 0.010259,
+        "scriptSeconds": 0.015851,
         "nodes": 185
       },
       "afterVisits": {
-        "heapMB": 2.6754989624023438,
-        "scriptSeconds": 0.039316,
+        "heapMB": 2.6753501892089844,
+        "scriptSeconds": 0.048573,
         "nodes": 185
       },
       "updates": {
-        "voteOne": 1.6000000000349246,
-        "voteAll": 2.2000000000116415,
-        "reverse": 3.3999999999650754
-      },
-      "visits": {
-        "toShow": 11.799999999988358,
-        "back": 14.700000000011642
-      },
-      "problems": []
-    },
-    {
-      "ttfb": 151,
-      "fcp": 208,
-      "lcp": 208,
-      "interactive": 691.2000000000116,
-      "tbt": 29,
-      "htmlTransfer": 1183,
-      "jsTransfer": 62786,
-      "rows": 20,
-      "afterLoad": {
-        "heapMB": 2.0264434814453125,
-        "scriptSeconds": 0.011122,
-        "nodes": 185
-      },
-      "afterVisits": {
-        "heapMB": 2.675342559814453,
-        "scriptSeconds": 0.038959,
-        "nodes": 185
-      },
-      "updates": {
-        "voteOne": 1.900000000023283,
+        "voteOne": 2.6000000000931323,
         "voteAll": 3.300000000046566,
-        "reverse": 2.900000000023283
+        "reverse": 4.300000000046566
       },
       "visits": {
-        "toShow": 12.700000000011642,
-        "back": 15.5
+        "toShow": 11.5,
+        "back": 15.199999999953434
       },
       "problems": []
     },
     {
       "ttfb": 151,
-      "fcp": 228,
-      "lcp": 228,
-      "interactive": 679,
-      "tbt": 7,
+      "fcp": 212,
+      "lcp": 212,
+      "interactive": 676.8000000000466,
+      "tbt": 9,
       "htmlTransfer": 1183,
       "jsTransfer": 62786,
       "rows": 20,
       "afterLoad": {
-        "heapMB": 2.026439666748047,
-        "scriptSeconds": 0.012291,
+        "heapMB": 2.0264511108398438,
+        "scriptSeconds": 0.01159,
         "nodes": 185
       },
       "afterVisits": {
         "heapMB": 2.6753387451171875,
-        "scriptSeconds": 0.040946,
+        "scriptSeconds": 0.036797,
         "nodes": 185
       },
       "updates": {
-        "voteOne": 1.7000000000116415,
-        "voteAll": 2.2999999999883585,
-        "reverse": 3.3999999999650754
+        "voteOne": 2.2999999998137355,
+        "voteAll": 2.5999999998603016,
+        "reverse": 3.1000000000931323
       },
       "visits": {
-        "toShow": 14,
-        "back": 14.700000000011642
+        "toShow": 9.299999999813735,
+        "back": 13.300000000046566
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 150.80000000004657,
+      "fcp": 204,
+      "lcp": 204,
+      "interactive": 682.6999999999534,
+      "tbt": 10,
+      "htmlTransfer": 1183,
+      "jsTransfer": 62786,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.0264511108398438,
+        "scriptSeconds": 0.012729,
+        "nodes": 185
+      },
+      "afterVisits": {
+        "heapMB": 2.675487518310547,
+        "scriptSeconds": 0.044704,
+        "nodes": 185
+      },
+      "updates": {
+        "voteOne": 2.199999999953434,
+        "voteAll": 2.199999999953434,
+        "reverse": 3.1000000000931323
+      },
+      "visits": {
+        "toShow": 14.200000000186265,
+        "back": 18.0999999998603
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 150.89999999990687,
+      "fcp": 200,
+      "lcp": 200,
+      "interactive": 669.0999999998603,
+      "tbt": 5,
+      "htmlTransfer": 1183,
+      "jsTransfer": 62786,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.0264511108398438,
+        "scriptSeconds": 0.011503,
+        "nodes": 185
+      },
+      "afterVisits": {
+        "heapMB": 2.6753501892089844,
+        "scriptSeconds": 0.033749,
+        "nodes": 185
+      },
+      "updates": {
+        "voteOne": 1.5,
+        "voteAll": 1.9000000001396984,
+        "reverse": 3.3999999999068677
+      },
+      "visits": {
+        "toShow": 10.699999999953434,
+        "back": 14.399999999906868
       },
       "problems": []
     }
   ],
   "ember|mobile|20": [
     {
-      "ttfb": 150.90000000002328,
-      "fcp": 196,
-      "lcp": 196,
-      "interactive": 858.2000000000116,
-      "tbt": 65,
-      "htmlTransfer": 1362,
-      "jsTransfer": 89220,
-      "rows": 20,
-      "afterLoad": {
-        "heapMB": 2.6970062255859375,
-        "scriptSeconds": 0.021313,
-        "nodes": 407
-      },
-      "afterVisits": {
-        "heapMB": 3.311809539794922,
-        "scriptSeconds": 0.05696,
-        "nodes": 321
-      },
-      "updates": {
-        "voteOne": 2.099999999976717,
-        "voteAll": 3.5,
-        "reverse": 3.2000000000116415
-      },
-      "visits": {
-        "toShow": 14.899999999965075,
-        "back": 23.900000000023283
-      },
-      "problems": []
-    },
-    {
-      "ttfb": 151.10000000003492,
-      "fcp": 212,
-      "lcp": 212,
-      "interactive": 867,
-      "tbt": 68,
-      "htmlTransfer": 1362,
-      "jsTransfer": 89220,
-      "rows": 20,
-      "afterLoad": {
-        "heapMB": 2.6970443725585938,
-        "scriptSeconds": 0.021335,
-        "nodes": 407
-      },
-      "afterVisits": {
-        "heapMB": 3.3140106201171875,
-        "scriptSeconds": 0.053384,
-        "nodes": 321
-      },
-      "updates": {
-        "voteOne": 2.2000000000116415,
-        "voteAll": 4.400000000023283,
-        "reverse": 3.599999999976717
-      },
-      "visits": {
-        "toShow": 15.799999999988358,
-        "back": 30.20000000001164
-      },
-      "problems": []
-    },
-    {
-      "ttfb": 150.90000000002328,
-      "fcp": 192,
-      "lcp": 192,
-      "interactive": 872.7999999999884,
-      "tbt": 75,
-      "htmlTransfer": 1362,
-      "jsTransfer": 89220,
-      "rows": 20,
-      "afterLoad": {
-        "heapMB": 2.6970558166503906,
-        "scriptSeconds": 0.032112,
-        "nodes": 407
-      },
-      "afterVisits": {
-        "heapMB": 3.3140106201171875,
-        "scriptSeconds": 0.065096,
-        "nodes": 321
-      },
-      "updates": {
-        "voteOne": 1.7999999999883585,
-        "voteAll": 4.099999999976717,
-        "reverse": 3.7999999999883585
-      },
-      "visits": {
-        "toShow": 13.799999999988358,
-        "back": 25.79999999998836
-      },
-      "problems": []
-    },
-    {
-      "ttfb": 150.89999999996508,
+      "ttfb": 151,
       "fcp": 200,
       "lcp": 200,
-      "interactive": 861.5,
-      "tbt": 68,
-      "htmlTransfer": 1362,
-      "jsTransfer": 89220,
+      "interactive": 885.3000000000466,
+      "tbt": 67,
+      "htmlTransfer": 1214,
+      "jsTransfer": 93186,
       "rows": 20,
       "afterLoad": {
-        "heapMB": 2.6970558166503906,
-        "scriptSeconds": 0.019576,
-        "nodes": 407
+        "heapMB": 2.6160354614257812,
+        "scriptSeconds": 0.026164,
+        "nodes": 187
       },
       "afterVisits": {
-        "heapMB": 3.313884735107422,
-        "scriptSeconds": 0.047291,
-        "nodes": 321
+        "heapMB": 3.2798118591308594,
+        "scriptSeconds": 0.0694,
+        "nodes": 187
       },
       "updates": {
-        "voteOne": 2,
-        "voteAll": 3.5,
-        "reverse": 3.2999999999883585
+        "voteOne": 2.300000000046566,
+        "voteAll": 3.5999999998603016,
+        "reverse": 4.300000000046566
       },
       "visits": {
-        "toShow": 12.600000000034925,
-        "back": 24.20000000001164
+        "toShow": 15.600000000093132,
+        "back": 24.299999999813735
       },
       "problems": []
     },
     {
-      "ttfb": 150.90000000002328,
-      "fcp": 212,
-      "lcp": 212,
-      "interactive": 880.1000000000349,
-      "tbt": 79,
-      "htmlTransfer": 1362,
-      "jsTransfer": 89220,
+      "ttfb": 151.10000000009313,
+      "fcp": 204,
+      "lcp": 204,
+      "interactive": 883.5,
+      "tbt": 65,
+      "htmlTransfer": 1214,
+      "jsTransfer": 93186,
       "rows": 20,
       "afterLoad": {
-        "heapMB": 2.697071075439453,
-        "scriptSeconds": 0.023116,
-        "nodes": 407
+        "heapMB": 2.6108245849609375,
+        "scriptSeconds": 0.025533,
+        "nodes": 187
       },
       "afterVisits": {
-        "heapMB": 3.3138885498046875,
-        "scriptSeconds": 0.058217,
-        "nodes": 321
+        "heapMB": 3.2798118591308594,
+        "scriptSeconds": 0.058206,
+        "nodes": 187
+      },
+      "updates": {
+        "voteOne": 2.199999999953434,
+        "voteAll": 3.699999999953434,
+        "reverse": 3.9000000001396984
+      },
+      "visits": {
+        "toShow": 13,
+        "back": 21.199999999953434
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.10000000009313,
+      "fcp": 192,
+      "lcp": 192,
+      "interactive": 859.8999999999069,
+      "tbt": 49,
+      "htmlTransfer": 1214,
+      "jsTransfer": 93186,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.6161155700683594,
+        "scriptSeconds": 0.022869,
+        "nodes": 187
+      },
+      "afterVisits": {
+        "heapMB": 3.2798843383789062,
+        "scriptSeconds": 0.05609,
+        "nodes": 187
+      },
+      "updates": {
+        "voteOne": 1.6000000000931323,
+        "voteAll": 3.0999999998603016,
+        "reverse": 3.5
+      },
+      "visits": {
+        "toShow": 12,
+        "back": 21.800000000046566
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.19999999995343,
+      "fcp": 204,
+      "lcp": 204,
+      "interactive": 872.6999999999534,
+      "tbt": 59,
+      "htmlTransfer": 1214,
+      "jsTransfer": 93186,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.616069793701172,
+        "scriptSeconds": 0.022102,
+        "nodes": 187
+      },
+      "afterVisits": {
+        "heapMB": 3.279071807861328,
+        "scriptSeconds": 0.059459,
+        "nodes": 187
       },
       "updates": {
         "voteOne": 2,
-        "voteAll": 3.7999999999883585,
-        "reverse": 3.3999999999650754
+        "voteAll": 3.5999999998603016,
+        "reverse": 3.6000000000931323
       },
       "visits": {
-        "toShow": 13.199999999953434,
-        "back": 23.400000000023283
+        "toShow": 15.399999999906868,
+        "back": 24.199999999953434
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.30000000004657,
+      "fcp": 200,
+      "lcp": 200,
+      "interactive": 870.0999999998603,
+      "tbt": 52,
+      "htmlTransfer": 1214,
+      "jsTransfer": 93186,
+      "rows": 20,
+      "afterLoad": {
+        "heapMB": 2.610870361328125,
+        "scriptSeconds": 0.023722,
+        "nodes": 187
+      },
+      "afterVisits": {
+        "heapMB": 3.2797889709472656,
+        "scriptSeconds": 0.058829,
+        "nodes": 187
+      },
+      "updates": {
+        "voteOne": 1.6000000000931323,
+        "voteAll": 2.699999999953434,
+        "reverse": 3.2999999998137355
+      },
+      "visits": {
+        "toShow": 12.800000000046566,
+        "back": 22.5
       },
       "problems": []
     }
   ],
   "react|mobile|1000": [
     {
-      "ttfb": 150.90000000002328,
-      "fcp": 232,
-      "lcp": 232,
-      "interactive": 1010.5,
-      "tbt": 81,
-      "htmlTransfer": 19075,
-      "jsTransfer": 109891,
-      "rows": 1000,
-      "afterLoad": {
-        "heapMB": 8.265254974365234,
-        "scriptSeconds": 0.189753,
-        "nodes": 7049
-      },
-      "afterVisits": {
-        "heapMB": 6.5785980224609375,
-        "scriptSeconds": 1.393893,
-        "nodes": 7046
-      },
-      "updates": {
-        "voteOne": 58.40000000002328,
-        "voteAll": 67.90000000002328,
-        "reverse": 174.09999999997672
-      },
-      "visits": {
-        "toShow": 29.400000000023283,
-        "back": 65
-      },
-      "problems": []
-    },
-    {
-      "ttfb": 151.09999999997672,
-      "fcp": 252,
-      "lcp": 252,
-      "interactive": 1018.6999999999534,
-      "tbt": 84,
-      "htmlTransfer": 19075,
-      "jsTransfer": 109891,
-      "rows": 1000,
-      "afterLoad": {
-        "heapMB": 8.263294219970703,
-        "scriptSeconds": 0.196663,
-        "nodes": 7049
-      },
-      "afterVisits": {
-        "heapMB": 6.578998565673828,
-        "scriptSeconds": 1.403402,
-        "nodes": 7046
-      },
-      "updates": {
-        "voteOne": 53.20000000001164,
-        "voteAll": 61.79999999998836,
-        "reverse": 189.90000000002328
-      },
-      "visits": {
-        "toShow": 30.29999999998836,
-        "back": 66.70000000001164
-      },
-      "problems": []
-    },
-    {
-      "ttfb": 151,
+      "ttfb": 150.89999999990687,
       "fcp": 228,
       "lcp": 228,
-      "interactive": 1028.0999999999767,
-      "tbt": 130,
+      "interactive": 1008.8999999999069,
+      "tbt": 82,
       "htmlTransfer": 19075,
       "jsTransfer": 109891,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 8.262687683105469,
-        "scriptSeconds": 0.241309,
+        "heapMB": 8.262832641601562,
+        "scriptSeconds": 0.188401,
         "nodes": 7049
       },
       "afterVisits": {
-        "heapMB": 6.572284698486328,
-        "scriptSeconds": 1.322004,
+        "heapMB": 6.572063446044922,
+        "scriptSeconds": 1.067293,
         "nodes": 7046
       },
       "updates": {
-        "voteOne": 41.600000000034925,
-        "voteAll": 62.600000000034925,
-        "reverse": 166.59999999997672
+        "voteOne": 37.0999999998603,
+        "voteAll": 55.5,
+        "reverse": 111
       },
       "visits": {
-        "toShow": 28.800000000046566,
-        "back": 61
-      },
-      "problems": []
-    },
-    {
-      "ttfb": 150.89999999996508,
-      "fcp": 264,
-      "lcp": 264,
-      "interactive": 1003.7000000000116,
-      "tbt": 73,
-      "htmlTransfer": 19075,
-      "jsTransfer": 109891,
-      "rows": 1000,
-      "afterLoad": {
-        "heapMB": 8.264495849609375,
-        "scriptSeconds": 0.178264,
-        "nodes": 7049
-      },
-      "afterVisits": {
-        "heapMB": 6.581722259521484,
-        "scriptSeconds": 1.35798,
-        "nodes": 7046
-      },
-      "updates": {
-        "voteOne": 47.90000000002328,
-        "voteAll": 70.10000000003492,
-        "reverse": 187.20000000001164
-      },
-      "visits": {
-        "toShow": 34.100000000034925,
-        "back": 54.40000000002328
+        "toShow": 24.200000000186265,
+        "back": 49.199999999953434
       },
       "problems": []
     },
     {
       "ttfb": 150.80000000004657,
-      "fcp": 236,
-      "lcp": 236,
-      "interactive": 1010.5999999999767,
-      "tbt": 72,
+      "fcp": 228,
+      "lcp": 228,
+      "interactive": 1008.6000000000931,
+      "tbt": 79,
       "htmlTransfer": 19075,
       "jsTransfer": 109891,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 8.263309478759766,
-        "scriptSeconds": 0.18585,
+        "heapMB": 8.263057708740234,
+        "scriptSeconds": 0.188482,
         "nodes": 7049
       },
       "afterVisits": {
-        "heapMB": 6.578769683837891,
-        "scriptSeconds": 1.290732,
+        "heapMB": 6.5788421630859375,
+        "scriptSeconds": 1.116577,
         "nodes": 7046
       },
       "updates": {
-        "voteOne": 47.40000000002328,
-        "voteAll": 65,
-        "reverse": 175.69999999995343
+        "voteOne": 48.200000000186265,
+        "voteAll": 53.4000000001397,
+        "reverse": 126.0999999998603
       },
       "visits": {
-        "toShow": 38.300000000046566,
+        "toShow": 28.299999999813735,
+        "back": 52.60000000009313
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.10000000009313,
+      "fcp": 228,
+      "lcp": 228,
+      "interactive": 1001.1000000000931,
+      "tbt": 74,
+      "htmlTransfer": 19075,
+      "jsTransfer": 109891,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 8.265281677246094,
+        "scriptSeconds": 0.182926,
+        "nodes": 7049
+      },
+      "afterVisits": {
+        "heapMB": 6.576629638671875,
+        "scriptSeconds": 1.229638,
+        "nodes": 7046
+      },
+      "updates": {
+        "voteOne": 46.299999999813735,
+        "voteAll": 63.300000000046566,
+        "reverse": 162.30000000004657
+      },
+      "visits": {
+        "toShow": 27.799999999813735,
         "back": 54.800000000046566
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151,
+      "fcp": 232,
+      "lcp": 232,
+      "interactive": 1008.5999999998603,
+      "tbt": 89,
+      "htmlTransfer": 19075,
+      "jsTransfer": 109891,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 8.263347625732422,
+        "scriptSeconds": 0.196079,
+        "nodes": 7049
+      },
+      "afterVisits": {
+        "heapMB": 6.570941925048828,
+        "scriptSeconds": 1.377361,
+        "nodes": 7046
+      },
+      "updates": {
+        "voteOne": 43.5,
+        "voteAll": 62.199999999953434,
+        "reverse": 185.5
+      },
+      "visits": {
+        "toShow": 36.5,
+        "back": 65.10000000009313
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 150.89999999990687,
+      "fcp": 228,
+      "lcp": 228,
+      "interactive": 1011.1999999999534,
+      "tbt": 95,
+      "htmlTransfer": 19075,
+      "jsTransfer": 109891,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 8.265190124511719,
+        "scriptSeconds": 0.204995,
+        "nodes": 7049
+      },
+      "afterVisits": {
+        "heapMB": 6.5688018798828125,
+        "scriptSeconds": 1.026342,
+        "nodes": 7046
+      },
+      "updates": {
+        "voteOne": 37.5999999998603,
+        "voteAll": 50.60000000009313,
+        "reverse": 117.69999999995343
+      },
+      "visits": {
+        "toShow": 30.199999999953434,
+        "back": 53.299999999813735
       },
       "problems": []
     }
   ],
   "vue|mobile|1000": [
     {
-      "ttfb": 151.30000000004657,
+      "ttfb": 150.89999999990687,
+      "fcp": 224,
+      "lcp": 224,
+      "interactive": 811.6000000000931,
+      "tbt": 155,
+      "htmlTransfer": 19080,
+      "jsTransfer": 62786,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 9.808403015136719,
+        "scriptSeconds": 0.012858,
+        "nodes": 7045
+      },
+      "afterVisits": {
+        "heapMB": 10.966426849365234,
+        "scriptSeconds": 0.051449,
+        "nodes": 7045
+      },
+      "updates": {
+        "voteOne": 22.399999999906868,
+        "voteAll": 39.799999999813735,
+        "reverse": 79.19999999995343
+      },
+      "visits": {
+        "toShow": 37.300000000046566,
+        "back": 115.0999999998603
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151,
       "fcp": 232,
       "lcp": 232,
-      "interactive": 851.6000000000349,
+      "interactive": 854.3000000000466,
       "tbt": 190,
       "htmlTransfer": 19080,
       "jsTransfer": 62786,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 9.807960510253906,
-        "scriptSeconds": 0.012384,
+        "heapMB": 9.80764389038086,
+        "scriptSeconds": 0.013348,
         "nodes": 7045
       },
       "afterVisits": {
-        "heapMB": 10.968021392822266,
-        "scriptSeconds": 0.085059,
+        "heapMB": 10.963668823242188,
+        "scriptSeconds": 0.060119,
         "nodes": 7045
       },
       "updates": {
-        "voteOne": 24.70000000001164,
-        "voteAll": 62.20000000001164,
-        "reverse": 126.39999999996508
+        "voteOne": 29.5,
+        "voteAll": 47.800000000046566,
+        "reverse": 94.9000000001397
       },
       "visits": {
-        "toShow": 49,
-        "back": 112.20000000001164
+        "toShow": 30.5,
+        "back": 124.39999999990687
       },
       "problems": []
     },
@@ -1554,29 +1584,29 @@
       "ttfb": 151,
       "fcp": 228,
       "lcp": 228,
-      "interactive": 896.4000000000233,
-      "tbt": 239,
+      "interactive": 807.3000000000466,
+      "tbt": 150,
       "htmlTransfer": 19080,
       "jsTransfer": 62786,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 9.804439544677734,
-        "scriptSeconds": 0.019763,
+        "heapMB": 9.809501647949219,
+        "scriptSeconds": 0.011746,
         "nodes": 7045
       },
       "afterVisits": {
-        "heapMB": 10.96017074584961,
-        "scriptSeconds": 0.067077,
+        "heapMB": 10.964466094970703,
+        "scriptSeconds": 0.078665,
         "nodes": 7045
       },
       "updates": {
-        "voteOne": 35.79999999998836,
-        "voteAll": 54.20000000001164,
-        "reverse": 121.20000000001164
+        "voteOne": 39.800000000046566,
+        "voteAll": 62.39999999990687,
+        "reverse": 133
       },
       "visits": {
-        "toShow": 39.20000000001164,
-        "back": 119.29999999998836
+        "toShow": 41.300000000046566,
+        "back": 136.4000000001397
       },
       "problems": []
     },
@@ -1584,241 +1614,211 @@
       "ttfb": 151,
       "fcp": 228,
       "lcp": 228,
-      "interactive": 811.9000000000233,
-      "tbt": 154,
+      "interactive": 852.6000000000931,
+      "tbt": 192,
       "htmlTransfer": 19080,
       "jsTransfer": 62786,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 9.805797576904297,
-        "scriptSeconds": 0.013799,
+        "heapMB": 9.809921264648438,
+        "scriptSeconds": 0.016433,
         "nodes": 7045
       },
       "afterVisits": {
-        "heapMB": 10.961669921875,
-        "scriptSeconds": 0.060981,
+        "heapMB": 10.96834945678711,
+        "scriptSeconds": 0.0864,
         "nodes": 7045
       },
       "updates": {
-        "voteOne": 36.5,
-        "voteAll": 62.29999999998836,
-        "reverse": 125.89999999996508
+        "voteOne": 33.800000000046566,
+        "voteAll": 66.10000000009313,
+        "reverse": 158.80000000004657
       },
       "visits": {
-        "toShow": 54.90000000002328,
-        "back": 116.70000000001164
+        "toShow": 58.299999999813735,
+        "back": 115.5999999998603
       },
       "problems": []
     },
     {
-      "ttfb": 150.90000000002328,
+      "ttfb": 151,
       "fcp": 228,
       "lcp": 228,
-      "interactive": 810.3000000000466,
-      "tbt": 152,
+      "interactive": 816.0999999998603,
+      "tbt": 158,
       "htmlTransfer": 19080,
       "jsTransfer": 62786,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 9.807334899902344,
-        "scriptSeconds": 0.011475,
+        "heapMB": 9.807403564453125,
+        "scriptSeconds": 0.011846,
         "nodes": 7045
       },
       "afterVisits": {
-        "heapMB": 10.96767807006836,
-        "scriptSeconds": 0.060323,
+        "heapMB": 10.964637756347656,
+        "scriptSeconds": 0.059266,
         "nodes": 7045
       },
       "updates": {
-        "voteOne": 37.399999999965075,
-        "voteAll": 51.90000000002328,
-        "reverse": 106.40000000002328
+        "voteOne": 35.699999999953434,
+        "voteAll": 51.89999999990687,
+        "reverse": 92.30000000004657
       },
       "visits": {
-        "toShow": 40.09999999997672,
-        "back": 123.20000000001164
-      },
-      "problems": []
-    },
-    {
-      "ttfb": 150.89999999996508,
-      "fcp": 228,
-      "lcp": 228,
-      "interactive": 826.5,
-      "tbt": 171,
-      "htmlTransfer": 19080,
-      "jsTransfer": 62786,
-      "rows": 1000,
-      "afterLoad": {
-        "heapMB": 9.806621551513672,
-        "scriptSeconds": 0.012634,
-        "nodes": 7045
-      },
-      "afterVisits": {
-        "heapMB": 10.965187072753906,
-        "scriptSeconds": 0.064344,
-        "nodes": 7045
-      },
-      "updates": {
-        "voteOne": 39.5,
-        "voteAll": 53.20000000001164,
-        "reverse": 132.5
-      },
-      "visits": {
-        "toShow": 45.800000000046566,
-        "back": 127.5
+        "toShow": 33.39999999990687,
+        "back": 104.10000000009313
       },
       "problems": []
     }
   ],
   "ember|mobile|1000": [
     {
-      "ttfb": 150.89999999996508,
-      "fcp": 256,
-      "lcp": 256,
-      "interactive": 1235.7999999999884,
-      "tbt": 472,
-      "htmlTransfer": 18717,
-      "jsTransfer": 89220,
-      "rows": 1000,
-      "afterLoad": {
-        "heapMB": 10.078304290771484,
-        "scriptSeconds": 0.026278,
-        "nodes": 17067
-      },
-      "afterVisits": {
-        "heapMB": 11.597335815429688,
-        "scriptSeconds": 0.07603,
-        "nodes": 13061
-      },
-      "updates": {
-        "voteOne": 35.70000000001164,
-        "voteAll": 167.10000000003492,
-        "reverse": 124.79999999998836
-      },
-      "visits": {
-        "toShow": 69.29999999998836,
-        "back": 280.5
-      },
-      "problems": []
-    },
-    {
-      "ttfb": 151.90000000002328,
-      "fcp": 264,
-      "lcp": 264,
-      "interactive": 1220.100000000035,
-      "tbt": 450,
-      "htmlTransfer": 18717,
-      "jsTransfer": 89220,
-      "rows": 1000,
-      "afterLoad": {
-        "heapMB": 10.07894515991211,
-        "scriptSeconds": 0.022069,
-        "nodes": 17067
-      },
-      "afterVisits": {
-        "heapMB": 11.606369018554688,
-        "scriptSeconds": 0.078578,
-        "nodes": 13061
-      },
-      "updates": {
-        "voteOne": 32.399999999965075,
-        "voteAll": 161.70000000001164,
-        "reverse": 142
-      },
-      "visits": {
-        "toShow": 84.29999999998836,
-        "back": 296.4000000000233
-      },
-      "problems": []
-    },
-    {
-      "ttfb": 152,
-      "fcp": 284,
-      "lcp": 284,
-      "interactive": 1251.5999999999767,
-      "tbt": 485,
-      "htmlTransfer": 18717,
-      "jsTransfer": 89220,
-      "rows": 1000,
-      "afterLoad": {
-        "heapMB": 10.082035064697266,
-        "scriptSeconds": 0.023757,
-        "nodes": 17067
-      },
-      "afterVisits": {
-        "heapMB": 11.58224105834961,
-        "scriptSeconds": 0.076642,
-        "nodes": 13061
-      },
-      "updates": {
-        "voteOne": 29.79999999998836,
-        "voteAll": 152.60000000003492,
-        "reverse": 108.89999999996508
-      },
-      "visits": {
-        "toShow": 58.59999999997672,
-        "back": 267
-      },
-      "problems": []
-    },
-    {
-      "ttfb": 150.89999999996508,
+      "ttfb": 151,
       "fcp": 228,
       "lcp": 228,
-      "interactive": 1320.0999999999767,
-      "tbt": 557,
-      "htmlTransfer": 18717,
-      "jsTransfer": 89220,
+      "interactive": 1080.1999999999534,
+      "tbt": 272,
+      "htmlTransfer": 19605,
+      "jsTransfer": 93186,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 10.080314636230469,
-        "scriptSeconds": 0.025129,
-        "nodes": 17067
+        "heapMB": 8.71872329711914,
+        "scriptSeconds": 0.023229,
+        "nodes": 7047
       },
       "afterVisits": {
-        "heapMB": 11.605621337890625,
-        "scriptSeconds": 0.071252,
-        "nodes": 13061
+        "heapMB": 9.965972900390625,
+        "scriptSeconds": 0.070503,
+        "nodes": 7047
       },
       "updates": {
-        "voteOne": 33.899999999965075,
-        "voteAll": 151.39999999996508,
-        "reverse": 115.59999999997672
+        "voteOne": 22.699999999953434,
+        "voteAll": 62,
+        "reverse": 93.39999999990687
       },
       "visits": {
-        "toShow": 55.59999999997672,
-        "back": 226.70000000001164
+        "toShow": 59.5,
+        "back": 133.9000000001397
       },
       "problems": []
     },
     {
-      "ttfb": 150.90000000002328,
-      "fcp": 228,
-      "lcp": 228,
-      "interactive": 1260.3000000000466,
-      "tbt": 501,
-      "htmlTransfer": 18717,
-      "jsTransfer": 89220,
+      "ttfb": 153.30000000004657,
+      "fcp": 236,
+      "lcp": 236,
+      "interactive": 1080.1000000000931,
+      "tbt": 264,
+      "htmlTransfer": 19605,
+      "jsTransfer": 93186,
       "rows": 1000,
       "afterLoad": {
-        "heapMB": 10.084041595458984,
-        "scriptSeconds": 0.021971,
-        "nodes": 17067
+        "heapMB": 8.717941284179688,
+        "scriptSeconds": 0.021243,
+        "nodes": 7047
       },
       "afterVisits": {
-        "heapMB": 11.609294891357422,
-        "scriptSeconds": 0.0692,
-        "nodes": 13061
+        "heapMB": 9.98284912109375,
+        "scriptSeconds": 0.064957,
+        "nodes": 7047
       },
       "updates": {
-        "voteOne": 31.199999999953434,
-        "voteAll": 154.59999999997672,
-        "reverse": 137.59999999997672
+        "voteOne": 23.5,
+        "voteAll": 60.800000000046566,
+        "reverse": 87.29999999981374
       },
       "visits": {
-        "toShow": 81.5,
-        "back": 263.69999999995343
+        "toShow": 39.700000000186265,
+        "back": 138.39999999990687
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.10000000009313,
+      "fcp": 228,
+      "lcp": 228,
+      "interactive": 1074.1000000000931,
+      "tbt": 265,
+      "htmlTransfer": 19605,
+      "jsTransfer": 93186,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 8.71677017211914,
+        "scriptSeconds": 0.021745,
+        "nodes": 7047
+      },
+      "afterVisits": {
+        "heapMB": 9.955951690673828,
+        "scriptSeconds": 0.068348,
+        "nodes": 7047
+      },
+      "updates": {
+        "voteOne": 24.4000000001397,
+        "voteAll": 67.29999999981374,
+        "reverse": 102.69999999995343
+      },
+      "visits": {
+        "toShow": 46.39999999990687,
+        "back": 132
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151.0999999998603,
+      "fcp": 228,
+      "lcp": 228,
+      "interactive": 1113.2999999998137,
+      "tbt": 310,
+      "htmlTransfer": 19605,
+      "jsTransfer": 93186,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 8.717277526855469,
+        "scriptSeconds": 0.02745,
+        "nodes": 7047
+      },
+      "afterVisits": {
+        "heapMB": 9.960712432861328,
+        "scriptSeconds": 0.081483,
+        "nodes": 7047
+      },
+      "updates": {
+        "voteOne": 27.699999999953434,
+        "voteAll": 77.80000000004657,
+        "reverse": 126.5999999998603
+      },
+      "visits": {
+        "toShow": 49.39999999990687,
+        "back": 145.69999999995343
+      },
+      "problems": []
+    },
+    {
+      "ttfb": 151,
+      "fcp": 228,
+      "lcp": 228,
+      "interactive": 1090.7000000001863,
+      "tbt": 280,
+      "htmlTransfer": 19605,
+      "jsTransfer": 93186,
+      "rows": 1000,
+      "afterLoad": {
+        "heapMB": 8.720745086669922,
+        "scriptSeconds": 0.019181,
+        "nodes": 7047
+      },
+      "afterVisits": {
+        "heapMB": 9.96341323852539,
+        "scriptSeconds": 0.058284,
+        "nodes": 7047
+      },
+      "updates": {
+        "voteOne": 19.800000000046566,
+        "voteAll": 73.30000000004657,
+        "reverse": 126.89999999990687
+      },
+      "visits": {
+        "toShow": 32.799999999813735,
+        "back": 131.39999999990687
       },
       "problems": []
     }

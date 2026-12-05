@@ -85,11 +85,36 @@ const browser = APPS.flatMap((app) =>
 // the published 0.1.0-beta.1 (results/before-side-effects-smoke.json, one run) and on the adapter with the first two
 // fixes only (results/after-side-effects-and-ssr.json, five runs), "after" from the 0.1.0-beta.2 run
 // (results/beta2.json); the memory figures from tight-loop runs noted below. The 0.1.0-beta.3 fixes compare that run
-// with this one.
+// with the 0.1.0-beta.3 one (results/beta3.json). The 0.1.0-beta.4 rows compare the beta.3 run with a run of Ember on
+// 0.1.0-beta.4 without the experimental options (results/beta4-default.json), and that run with this one, which turns
+// them on as the bench app does.
 const before = read('before-side-effects-smoke.json');
 const middle = read('after-side-effects-and-ssr.json');
 const beta2 = read('beta2.json').apps.ember;
+const beta3 = read('beta3.json').apps.ember;
+const beta4Default = read('beta4-default.json').apps.ember;
 const now = results.apps.ember;
+const LATER_METRICS = [
+  ['ssr-1000', 'Server render, 1000 rows (median)', (e) => e.ssr.sizes[1000].p50, ms, 'ms'],
+  ['html-1000', 'Server HTML, 1000 rows', (e) => e.ssr.sizes[1000].htmlBytes, kb, 'KB'],
+  ['interactive', 'Interactive, 1000 rows, desktop', (e) => e.browser.desktop[1000].interactive, ms, 'ms'],
+  ['interactive-mobile', 'Interactive, 1000 rows, mobile', (e) => e.browser.mobile[1000].interactive, ms, 'ms'],
+  ['heap', 'JS heap after load, 1000 rows, desktop', (e) => e.browser.desktop[1000].heapAfterLoadMB, mb, 'MB'],
+  ['nodes', 'DOM nodes, 1000 rows', (e) => e.browser.desktop[1000].domNodes, Math.round, ''],
+  ['vote-all', 'Vote all 1000 rows, desktop', (e) => e.browser.desktop[1000].voteAll, ms, 'ms'],
+  ['visit-back', 'Back to the list, 1000 rows, desktop', (e) => e.browser.desktop[1000].visitBack, ms, 'ms'],
+];
+// Only the measures a change is meant to move: the experimental options target the first load, and the update and
+// visit timings with them on were within a few ms of the default run, the other way.
+const compare = (prefix, change, from, to, ids = LATER_METRICS.map(([id]) => id)) =>
+  LATER_METRICS.filter(([id]) => ids.includes(id)).map(([id, metric, pick, round, unit]) => ({
+    id: `${prefix}-${id}`,
+    change,
+    metric,
+    before: round(pick(from)),
+    after: round(pick(to)),
+    unit,
+  }));
 const fixes = [
   {
     id: 'bundle',
@@ -141,9 +166,22 @@ const fixes = [
     change: 'A lighter <Link>: a static <a>, one arguments object, visit options built on first use',
     metric,
     before: round(pick(beta2)),
-    after: round(pick(now)),
+    after: round(pick(beta3)),
     unit,
   })),
+  ...compare(
+    'beta4',
+    '0.1.0-beta.4: <Link> with its own manager, delegated clicks, per-key page tracking, a lighter owner, condensed whitespace',
+    beta3,
+    beta4Default,
+  ),
+  ...compare(
+    'experimental',
+    'The experimental options: fastSsr(), fastHydration() and nonTrackingSsr',
+    beta4Default,
+    now,
+    ['ssr-1000', 'html-1000', 'interactive', 'interactive-mobile', 'nodes'],
+  ),
 ];
 
 mkdirSync(`${here}results/data`, { recursive: true });
