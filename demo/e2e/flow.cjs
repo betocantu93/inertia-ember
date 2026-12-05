@@ -16,9 +16,6 @@ const check = (name, ok, detail = '') => {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 900 },
   });
-  await context.route(/fonts\.bunny\.net/, (route) =>
-    route.fulfill({ status: 200, contentType: 'text/css', body: '' }),
-  );
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(`pageerror in "${current}": ${e.message}`));
@@ -62,9 +59,6 @@ const check = (name, ok, detail = '') => {
   await step('server-side rendering', async () => {
     // Without JavaScript, all a visitor gets is what the server rendered.
     const plain = await browser.newContext({ javaScriptEnabled: false });
-    await plain.route(/fonts\.bunny\.net/, (route) =>
-      route.fulfill({ status: 200, contentType: 'text/css', body: '' }),
-    );
     const html = await plain.newPage();
     await html.goto(BASE + '/ideas');
     check('SSR: the list is in the HTML', (await html.locator('[data-test-idea]').count()) === 12);

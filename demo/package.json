@@ -14,6 +14,8 @@
     "typecheck": "ember-tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@fontsource/instrument-sans": "^5.3.0",
+    "@fontsource/instrument-serif": "^5.3.0",
     "@glimmer/component": "^2.2.1",
     "@inertiajs/core": "3.11.0",
     "@inertiajs/vite": "3.11.0",
