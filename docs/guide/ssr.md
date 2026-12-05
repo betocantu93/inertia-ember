@@ -72,4 +72,19 @@ createInertiaApp({
   materializing Blink `Attr` DOM nodes or removing thousands of per-block comments.
 - If `fastSsr()` is enabled without `fastHydration()`, the browser safely falls back to a clean client render.
 
+### Non-tracking server renders
+
+A server render never updates, so it doesn't need what Glimmer keeps for updates. The Vite plugin's
+`experimental.nonTrackingSsr` option turns that off for server renders only:
+
+```ts
+// vite.config.ts
+ember({ experimental: { nonTrackingSsr: true } });
+```
+
+- Server renders skip autotracking and the bookkeeping Glimmer keeps to update a page later.
+- Production SSR builds (`vite build --ssr`) leave element modifiers out of templates, since modifiers never run on the
+  server. The dev server and Vitest keep them, so tests that render with modifiers still see them.
+- The browser bundle is the same with or without it.
+
 Every page of the demo is rendered on the server first. Turn JavaScript off and <DemoLink>open it</DemoLink>.

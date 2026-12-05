@@ -32,6 +32,26 @@ With Laravel (or Laravel Rust), add `laravel-vite-plugin` too. The demo's config
 
 <<< @/../demo/vite.config.ts
 
+### Plugin options
+
+`ember()` takes an options object. All of them are optional.
+
+| Option                        | Type                       | Default      | Description                                                                                                                                                                                                                                                                                                                  |
+| ----------------------------- | -------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `whitespace`                  | `'condense' \| 'preserve'` | `'condense'` | How template whitespace is compiled. `'condense'` drops text nodes that only hold indentation between lines and collapses whitespace that spans lines to one space, as Vue and JSX do. `<pre>`, `<textarea>`, `<script>` and `<style>` keep theirs, and so do spaces within a line. `'preserve'` keeps Glimmer's whitespace. |
+| `include`                     | `(id: string) => boolean`  |              | Extra files to compile. Every source file outside `node_modules` is compiled already, and `inertia-ember` itself; return `true` for a dependency that ships `.gts` or decorators.                                                                                                                                            |
+| `experimental.nonTrackingSsr` | `boolean`                  | `false`      | Faster server renders. See [Server-side rendering](/guide/ssr#non-tracking-server-renders).                                                                                                                                                                                                                                  |
+
+With `'condense'`, two inline elements on separate lines render with no space between them, as in JSX: this renders
+`ab`.
+
+```hbs
+<span>a</span>
+<span>b</span>
+```
+
+Put them on one line to keep a space: `<span>a</span> <span>b</span>` renders `a b`.
+
 ## Start the app
 
 ```ts

@@ -88,8 +88,10 @@ Reactive helpers for a page's data. Most take the component that owns them and c
 
 ## Other entry points
 
-| Import                 | Exports                          | Description                                                                                                           |
-| ---------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `inertia-ember/server` | `renderToString`, `createServer` | Server-side rendering. See [On the server](/api/create-inertia-app#on-the-server).                                    |
-| `inertia-ember/vite`   | `ember` (default), `framework`   | The Vite plugin for `.gts` files, and the page finder for `@inertiajs/vite`. See [Installation](/guide/installation). |
-| `inertia-ember/echo`   | `echo`                           | A live-props transport over Laravel Echo (Reverb, Pusher, Ably). See [Live props](/guide/live-props).                 |
+| Import                              | Exports                          | Description                                                                                                                                   |
+| ----------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `inertia-ember/server`              | `renderToString`, `createServer` | Server-side rendering. See [On the server](/api/create-inertia-app#on-the-server).                                                            |
+| `inertia-ember/vite`                | `ember` (default), `framework`   | The Vite plugin for `.gts` files, and the page finder for `@inertiajs/vite`. See [Installation](/guide/installation).                         |
+| `inertia-ember/echo`                | `echo`                           | A live-props transport over Laravel Echo (Reverb, Pusher, Ably). See [Live props](/guide/live-props).                                         |
+| `inertia-ember/experimental`        | `fastHydration`                  | Experimental, opt-in: hydrates server HTML without `Attr` nodes. See [Experimental fast SSR](/guide/ssr#experimental-fast-ssr-and-hydration). |
+| `inertia-ember/experimental/server` | `fastSsr`, `renderToString`      | Experimental, opt-in: server rendering straight to a string. See [Experimental fast SSR](/guide/ssr#experimental-fast-ssr-and-hydration).     |

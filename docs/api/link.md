@@ -104,6 +104,9 @@ The default block is the link's content. It yields nothing.
   callback's argument is in `event.detail` (`detail.page`, `detail.errors`, `detail.visit`, …). Calling
   `preventDefault()` on `before` cancels the visit.
 - Every tag takes every argument. Prefer the `<a>` for navigation, so "open in new tab" and crawlers work.
+- A GET link with only `@href` renders `<a href="…" data-inertia-link>` and installs nothing on the element: one
+  listener on the document handles the clicks of every such link.
+- `Link` is a component, not a class to extend. Wrap it in your own component to change its defaults.
 
 ## Examples
 
