@@ -174,5 +174,61 @@
     "before": 12053,
     "after": 7047,
     "unit": ""
+  },
+  {
+    "id": "beta5-bundle",
+    "change": "0.1.0-beta.5: compileSsr, inlinePlainLinks and polarisBundle",
+    "metric": "JS for the page, gzip",
+    "before": 90.8,
+    "after": 76.7,
+    "unit": "KB"
+  },
+  {
+    "id": "beta5-ssr-1000",
+    "change": "0.1.0-beta.5: compileSsr, inlinePlainLinks and polarisBundle",
+    "metric": "Server render, 1000 rows (median)",
+    "before": 8.3,
+    "after": 0.2,
+    "unit": "ms"
+  },
+  {
+    "id": "beta5-interactive",
+    "change": "0.1.0-beta.5: compileSsr, inlinePlainLinks and polarisBundle",
+    "metric": "Interactive, 1000 rows, desktop",
+    "before": 141,
+    "after": 118,
+    "unit": "ms"
+  },
+  {
+    "id": "beta5-interactive-mobile",
+    "change": "0.1.0-beta.5: compileSsr, inlinePlainLinks and polarisBundle",
+    "metric": "Interactive, 1000 rows, mobile",
+    "before": 1080,
+    "after": 925,
+    "unit": "ms"
+  },
+  {
+    "id": "beta5-heap",
+    "change": "0.1.0-beta.5: compileSsr, inlinePlainLinks and polarisBundle",
+    "metric": "JS heap after load, 1000 rows, desktop",
+    "before": 8.7,
+    "after": 6.5,
+    "unit": "MB"
+  },
+  {
+    "id": "beta5-vote-all",
+    "change": "0.1.0-beta.5: compileSsr, inlinePlainLinks and polarisBundle",
+    "metric": "Vote all 1000 rows, desktop",
+    "before": 15,
+    "after": 11,
+    "unit": "ms"
+  },
+  {
+    "id": "beta5-visit-back",
+    "change": "0.1.0-beta.5: compileSsr, inlinePlainLinks and polarisBundle",
+    "metric": "Back to the list, 1000 rows, desktop",
+    "before": 40,
+    "after": 32,
+    "unit": "ms"
   }
 ]

@@ -4,47 +4,47 @@
     "rows": 20,
     "p50_ms": 0.1,
     "p95_ms": 0.1,
-    "per_second": 10625,
+    "per_second": 9910,
     "html_kb": 4.7
   },
   {
     "app": "react",
     "rows": 1000,
-    "p50_ms": 4,
-    "p95_ms": 5.5,
-    "per_second": 234,
+    "p50_ms": 4.3,
+    "p95_ms": 6.5,
+    "per_second": 202,
     "html_kb": 219.6
   },
   {
     "app": "vue",
     "rows": 20,
     "p50_ms": 0.2,
-    "p95_ms": 0.4,
-    "per_second": 3907,
+    "p95_ms": 0.3,
+    "per_second": 4288,
     "html_kb": 4.7
   },
   {
     "app": "vue",
     "rows": 1000,
-    "p50_ms": 7.6,
-    "p95_ms": 7.8,
-    "per_second": 127,
+    "p50_ms": 8.8,
+    "p95_ms": 9,
+    "per_second": 108,
     "html_kb": 219.5
   },
   {
     "app": "ember",
     "rows": 20,
-    "p50_ms": 0.2,
-    "p95_ms": 0.3,
-    "per_second": 4298,
+    "p50_ms": 0,
+    "p95_ms": 0,
+    "per_second": 44635,
     "html_kb": 5.1
   },
   {
     "app": "ember",
     "rows": 1000,
-    "p50_ms": 8.3,
-    "p95_ms": 9.8,
-    "per_second": 120,
+    "p50_ms": 0.2,
+    "p95_ms": 0.3,
+    "per_second": 4384,
     "html_kb": 237.2
   }
 ]

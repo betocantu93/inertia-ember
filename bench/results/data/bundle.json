@@ -21,11 +21,11 @@
   },
   {
     "app": "ember",
-    "gzip_kb": 90.8,
-    "brotli_kb": 78.8,
-    "min_kb": 296.2,
-    "framework_kb": 174,
-    "inertia_kb": 95.3,
+    "gzip_kb": 76.7,
+    "brotli_kb": 66.7,
+    "min_kb": 248.4,
+    "framework_kb": 126.3,
+    "inertia_kb": 95.2,
     "adapter_kb": 22.9,
     "other_kb": 3.9
   }

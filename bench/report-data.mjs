@@ -86,15 +86,18 @@ const browser = APPS.flatMap((app) =>
 // fixes only (results/after-side-effects-and-ssr.json, five runs), "after" from the 0.1.0-beta.2 run
 // (results/beta2.json); the memory figures from tight-loop runs noted below. The 0.1.0-beta.3 fixes compare that run
 // with the 0.1.0-beta.3 one (results/beta3.json). The 0.1.0-beta.4 rows compare the beta.3 run with a run of Ember on
-// 0.1.0-beta.4 without the experimental options (results/beta4-default.json), and that run with this one, which turns
-// them on as the bench app does.
+// 0.1.0-beta.4 without the experimental options (results/beta4-default.json), and that run with the 0.1.0-beta.4 one
+// that turns them on (results/beta4.json). The 0.1.0-beta.5 rows compare that run with this one, which adds
+// compileSsr, inlinePlainLinks and polarisBundle (results/beta5.json is a copy of it).
 const before = read('before-side-effects-smoke.json');
 const middle = read('after-side-effects-and-ssr.json');
 const beta2 = read('beta2.json').apps.ember;
 const beta3 = read('beta3.json').apps.ember;
 const beta4Default = read('beta4-default.json').apps.ember;
+const beta4 = read('beta4.json').apps.ember;
 const now = results.apps.ember;
 const LATER_METRICS = [
+  ['bundle', 'JS for the page, gzip', (e) => e.bundle.gzip, kb, 'KB'],
   ['ssr-1000', 'Server render, 1000 rows (median)', (e) => e.ssr.sizes[1000].p50, ms, 'ms'],
   ['html-1000', 'Server HTML, 1000 rows', (e) => e.ssr.sizes[1000].htmlBytes, kb, 'KB'],
   ['interactive', 'Interactive, 1000 rows, desktop', (e) => e.browser.desktop[1000].interactive, ms, 'ms'],
@@ -174,14 +177,24 @@ const fixes = [
     '0.1.0-beta.4: <Link> with its own manager, delegated clicks, per-key page tracking, a lighter owner, condensed whitespace',
     beta3,
     beta4Default,
+    LATER_METRICS.map(([id]) => id).filter((id) => id !== 'bundle'),
   ),
   ...compare(
     'experimental',
     'The experimental options: fastSsr(), fastHydration() and nonTrackingSsr',
     beta4Default,
-    now,
+    beta4,
     ['ssr-1000', 'html-1000', 'interactive', 'interactive-mobile', 'nodes'],
   ),
+  ...compare('beta5', '0.1.0-beta.5: compileSsr, inlinePlainLinks and polarisBundle', beta4, now, [
+    'ssr-1000',
+    'bundle',
+    'interactive',
+    'interactive-mobile',
+    'heap',
+    'vote-all',
+    'visit-back',
+  ]),
 ];
 
 mkdirSync(`${here}results/data`, { recursive: true });

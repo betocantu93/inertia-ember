@@ -13,8 +13,8 @@
   },
   {
     "app": "ember",
-    "gzip_kb": 48.7,
-    "brotli_kb": 43,
-    "min_kb": 155.2
+    "gzip_kb": 38.2,
+    "brotli_kb": 33.9,
+    "min_kb": 122.2
   }
 ]
