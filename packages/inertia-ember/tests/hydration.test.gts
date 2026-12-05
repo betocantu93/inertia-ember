@@ -173,7 +173,9 @@ describe('experimental fastSsr + fastHydration', () => {
     expect(body.startsWith('<!--%+i:0%-->')).toBe(true);
     expect(body.endsWith('<!--%-i:0%-->')).toBe(true);
     expect(body).not.toContain('%+b:');
-    expect(body).toContain('<ul><li><a href="/items/1">One</a></li><li><a href="/items/2">Two</a></li></ul>');
+    expect(body).toContain(
+      '<ul><li><a href="/items/1" data-inertia-link>One</a></li><li><a href="/items/2" data-inertia-link>Two</a></li></ul>',
+    );
 
     const { doc, root } = parseIntoRoot(body);
     const leading = root.firstChild as unknown as Comment;

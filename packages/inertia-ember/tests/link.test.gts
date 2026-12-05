@@ -1,7 +1,12 @@
 import { array, hash } from '@ember/helper';
+import { serializeBuilder } from '@glimmer/node';
+import { rehydrationBuilder } from '@glimmer/runtime';
 import { router } from '@inertiajs/core';
+import createDocument from '@simple-dom/document';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { setServerRendering } from '../src/-private/environment.ts';
+import { renderWith } from '../src/-private/renderer.ts';
 import { Link, WhenVisible } from '../src/index.ts';
 import inertia, {
   anchorLinkManager,
@@ -60,8 +65,8 @@ describe('<Link> on the server', () => {
         </template>,
       );
 
-      expect(body).toContain('<a href="/items/1">One</a>');
-      expect(body).toContain('<a href="/items?page=2#top">Two</a>');
+      expect(body).toContain('<a href="/items/1" data-inertia-link>One</a>');
+      expect(body).toContain('<a href="/items?page=2#top" data-inertia-link>Two</a>');
       expect(parsed).toBe(0);
     } finally {
       globalThis.URL = original;
@@ -75,7 +80,7 @@ describe('<Link> on the server', () => {
       </template>,
     );
 
-    expect(body).toContain('<a href="unsafe:javascript://alert(1)">Unsafe</a>');
+    expect(body).toContain('<a href="unsafe:javascript://alert(1)" data-inertia-link>Unsafe</a>');
   });
 });
 
@@ -87,7 +92,7 @@ describe('<Link> in a sentence', () => {
       </template>,
     );
 
-    expect(body).toContain('<p>Read the <a href="/guide">guide</a>.</p>');
+    expect(body).toContain('<p>Read the <a href="/guide" data-inertia-link>guide</a>.</p>');
   });
 });
 
@@ -428,6 +433,96 @@ describe('anchorLinkManager', () => {
       expect(visit).toHaveBeenCalledTimes(2);
     } finally {
       (globalThis as { HTMLElement?: unknown }).HTMLElement = originalHTMLElement;
+    }
+  });
+
+  it('keeps the exact same DOM nodes under standard Glimmer rehydration for both plain and optioned links', () => {
+    const Page = <template>
+      <nav>
+        <Link @href='/items/1'>One</Link>
+        <Link @href='/items/2' @replace={{true}}>Two</Link>
+      </nav>
+    </template>;
+
+    const doc = createDocument();
+    const root = doc.createElement('div');
+    const prevDoc = globalThis.document;
+
+    setServerRendering(true);
+    let ssrResult;
+
+    try {
+      ssrResult = renderWith(serializeBuilder, Page, {
+        into: root as unknown as Element,
+        document: doc as unknown as Document,
+        env: { isInteractive: false, hasDOM: false },
+      });
+    } finally {
+      setServerRendering(false);
+    }
+
+    // Collect every <a> and its text node produced by SSR before hydrating in place.
+    type SimpleNode = {
+      nodeType: number;
+      tagName?: string;
+      firstChild: SimpleNode | null;
+      nextSibling: SimpleNode | null;
+    };
+    const collectAnchors = (node: SimpleNode): SimpleNode[] => {
+      const found: SimpleNode[] = [];
+      for (let child = node.firstChild; child; child = child.nextSibling) {
+        if (child.nodeType === 1 && child.tagName === 'A') {
+          found.push(child);
+        } else {
+          found.push(...collectAnchors(child));
+        }
+      }
+      return found;
+    };
+
+    const beforeAnchors = collectAnchors(root as unknown as SimpleNode);
+    const beforeTexts = beforeAnchors.map((a) => {
+      for (let c = a.firstChild; c; c = c.nextSibling) {
+        if (c.nodeType === 3) return c;
+      }
+      return null;
+    });
+
+    expect(beforeAnchors).toHaveLength(2);
+    expect(beforeTexts[0]).not.toBeNull();
+    expect(beforeTexts[1]).not.toBeNull();
+
+    // Hydrate in place with Glimmer's standard rehydrationBuilder (without destroying SSR nodes first, as a browser
+    // receives parsed HTML directly).
+    (globalThis as { document?: unknown }).document = Object.assign(doc, {
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    });
+    const hydrated = renderWith(rehydrationBuilder, Page, {
+      into: root as unknown as Element,
+      document: doc as unknown as Document,
+      env: { isInteractive: true, hasDOM: true },
+    });
+
+    try {
+      const afterAnchors = collectAnchors(root as unknown as SimpleNode);
+      const afterTexts = afterAnchors.map((a) => {
+        for (let c = a.firstChild; c; c = c.nextSibling) {
+          if (c.nodeType === 3) return c;
+        }
+        return null;
+      });
+
+      // Strict identity: standard Glimmer rehydration reused every server <a> and text node without rebuilding.
+      expect(afterAnchors).toHaveLength(2);
+      expect(afterAnchors[0]).toBe(beforeAnchors[0]);
+      expect(afterAnchors[1]).toBe(beforeAnchors[1]);
+      expect(afterTexts[0]).toBe(beforeTexts[0]);
+      expect(afterTexts[1]).toBe(beforeTexts[1]);
+    } finally {
+      hydrated.destroy();
+      ssrResult.destroy();
+      (globalThis as { document?: unknown }).document = prevDoc;
     }
   });
 });
