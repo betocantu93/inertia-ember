@@ -13,7 +13,8 @@ export default defineConfig(({ isSsrBuild }) => ({
       // The Rust server uses HTTP by default.
       detectTls: false,
     }),
-    ember(),
+    // Every experimental option on, with fastSsr() in ssr.ts and fastHydration() in app.ts.
+    ember({ experimental: { nonTrackingSsr: true, inlinePlainLinks: true, polarisBundle: true, compileSsr: true } }),
     inertia({ frameworks: [framework] }),
     tailwindcss(),
   ],

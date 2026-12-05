@@ -2,6 +2,7 @@ import '../css/app.css';
 
 import { createInertiaApp, createOwner, router, socketId } from 'inertia-ember';
 import { echo } from 'inertia-ember/echo';
+import { fastHydration } from 'inertia-ember/experimental';
 
 import echoInstance from './echo.ts';
 import AppLayout from './layouts/AppLayout.gts';
@@ -18,6 +19,8 @@ createInertiaApp({
   progress: { color: '#e04e39', delay: 150 },
   // Live props: a prop marked `.live(...)` on the server reloads when its broadcast event arrives.
   live: echo(echoInstance),
+  // Hydrates the compact markup fastSsr() writes in ssr.ts.
+  experimental: { hydration: fastHydration() },
 });
 
 if (import.meta.env.DEV) {
