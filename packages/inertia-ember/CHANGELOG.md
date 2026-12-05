@@ -1,5 +1,54 @@
 # Changelog
 
+## 0.1.0-beta.4
+
+Changes that can break an app:
+
+- `createOwner` resolves to a lightweight `InertiaOwner`, an `@ember/owner`, instead of a booted
+  `ApplicationInstance`. `@ember/application` is no longer loaded. `lookup`, `register`, `@service` and `destroy()`
+  work as before. Code that used other `ApplicationInstance` APIs needs to change. Services are created on first
+  lookup: `@ember/service` subclasses with `.create()`, plain classes with `new Class(owner)`.
+- The Vite plugin condenses template whitespace by default. Text nodes that only hold indentation between lines are
+  removed, and whitespace that spans lines collapses to one space, as in Vue and JSX. `<pre>`, `<textarea>`, `<script>`
+  and `<style>` keep theirs, and so do spaces within a line. `ember({ whitespace: 'preserve' })` keeps Glimmer's
+  whitespace.
+- `<Link>` is no longer a class that extends `@glimmer/component`; its type is `ComponentLike<LinkSignature>`. Using
+  it in templates doesn't change, but a class that extends `Link` no longer works.
+
+New:
+
+- `createOwner({ services, modules })` takes services by name, as classes or plain objects, besides a module map
+  from `import.meta.glob`. The owner's types are exported: `InertiaOwner`, `CreateOwnerOptions`, `ServiceEntry`.
+- Experimental, opt-in fast server rendering:
+  - `fastSsr()` from `inertia-ember/experimental/server` writes HTML straight to a string, with one pair of root
+    markers instead of one per block.
+  - `fastHydration()` from `inertia-ember/experimental` hydrates that HTML and Glimmer's standard markup without
+    creating `Attr` nodes. With `fastSsr()` but no `fastHydration()`, the browser renders the page from scratch.
+  - An app that doesn't import them doesn't ship them. See the SSR guide.
+- Experimental Vite option `ember({ experimental: { nonTrackingSsr: true } })`: server renders skip autotracking and
+  the bookkeeping for updates, and production SSR builds leave out element modifiers, which never run on the server.
+  Client bundles are unchanged.
+
+Faster:
+
+- `<Link>` has its own lighter component manager. A GET link with only `@href` installs no modifier: one listener on
+  the document handles its clicks, marked by a `data-inertia-link` attribute on the `<a>`. An `href` that is a path from the root, an
+  http(s) URL, or only a query or hash skips Glimmer's URL sanitizer.
+- Plain `{{inertia}}` links also share the document's click listener, and an `href` that didn't change isn't written
+  again.
+- `page`, `page.props`, flash and layout props are tracked per key, so a change re-renders only what reads that key.
+  Server renders skip the tracked stores.
+- The browser loads the hydration code only when the page was rendered on the server, without a chain of dynamic
+  imports when the app is one chunk.
+- `useRemember` does less work per change. `<WhenVisible>` elements share their `IntersectionObserver`s.
+- A form's `isDirty` is cached and no longer deep-clones its data.
+
+Fixes:
+
+- `<Link>` takes the same template branch on the server and in the browser, so hydration attaches to it instead of
+  replacing it.
+- With `fastSsr()`, sibling `<tr>` rows share the one `<tbody>` the browser inserts, and `fastHydration()` matches it.
+
 ## 0.1.0-beta.3
 
 - `<Link>` and `{{inertia}}` no longer parse a plain path like `/items/1` with `new URL()` when there's no
