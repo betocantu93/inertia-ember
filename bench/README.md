@@ -29,8 +29,8 @@ pnpm --filter inertia-ember-bench bench
 
 `RUNS=3 pnpm --filter inertia-ember-bench bench` changes the number of runs (5 by default). Results land in
 `results/results.json` (medians) and `results/raw.json` (every run), and `pnpm --filter inertia-ember-bench summary`
-prints the tables from `results/results.json` at any time. The Ember bench app enables the opt-in experimental SSR and
-hydration path (`fastSsr()`, `fastHydration()`, and `nonTrackingSsr: true`).
+prints the tables from `results/results.json` at any time. The Ember bench app enables the opt-in experimental flags
+(`fastSsr()`, `fastHydration()`, `nonTrackingSsr`, `inlinePlainLinks`, `polarisBundle`, and `compileSsr`).
 
 ## The page
 

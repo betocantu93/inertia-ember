@@ -13,7 +13,7 @@ const root = fileURLToPath(new URL('./hello', import.meta.url));
 const APPS = [
   ['react', 'react.tsx', () => [react()]],
   ['vue', 'vue.ts', () => [vue()]],
-  ['ember', 'ember.ts', () => [ember()]],
+  ['ember', 'ember.ts', () => [ember({ experimental: { polarisBundle: true } })]],
 ];
 const result = {};
 
