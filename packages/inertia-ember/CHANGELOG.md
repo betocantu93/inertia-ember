@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.0-beta.5
+
+New, all experimental and off by default (options of the Vite plugin's `ember({ experimental: { … } })`):
+
+- `compileSsr`: production server builds compile templates the compiler knows to plain string functions that write
+  `fastSsr()` markup with no Glimmer VM. Anything else renders through Glimmer as before. Needs `fastSsr()` and
+  `fastHydration()`.
+- `inlinePlainLinks`: a `<Link>` with only a string `@href` and no modifiers compiles to
+  `<a href="…" data-inertia-link>`, with no component on the server, in hydration or on visits.
+- `polarisBundle`: for apps with no classic components, leaves classic `@ember/component`, `EmberObject`, mixins,
+  `computed` and Glimmer's rehydration builder out of the browser bundle, runs the browser VM without an iterator per
+  opcode, and skips `new URL()` for safe `href` prefixes. A class that extends `@ember/component` throws when created.
+
+The demo now runs with every experimental option on: `fastSsr()`, `fastHydration()`, `nonTrackingSsr`, `compileSsr`,
+`inlinePlainLinks` and `polarisBundle`.
+
 ## 0.1.0-beta.4
 
 Changes that can break an app:

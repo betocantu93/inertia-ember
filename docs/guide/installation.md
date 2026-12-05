@@ -36,11 +36,14 @@ With Laravel (or Laravel Rust), add `laravel-vite-plugin` too. The demo's config
 
 `ember()` takes an options object. All of them are optional.
 
-| Option                        | Type                       | Default      | Description                                                                                                                                                                                                                                                                                                                  |
-| ----------------------------- | -------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `whitespace`                  | `'condense' \| 'preserve'` | `'condense'` | How template whitespace is compiled. `'condense'` drops text nodes that only hold indentation between lines and collapses whitespace that spans lines to one space, as Vue and JSX do. `<pre>`, `<textarea>`, `<script>` and `<style>` keep theirs, and so do spaces within a line. `'preserve'` keeps Glimmer's whitespace. |
-| `include`                     | `(id: string) => boolean`  |              | Extra files to compile. Every source file outside `node_modules` is compiled already, and `inertia-ember` itself; return `true` for a dependency that ships `.gts` or decorators.                                                                                                                                            |
-| `experimental.nonTrackingSsr` | `boolean`                  | `false`      | Faster server renders. See [Server-side rendering](/guide/ssr#non-tracking-server-renders).                                                                                                                                                                                                                                  |
+| Option                          | Type                       | Default      | Description                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------- | -------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `whitespace`                    | `'condense' \| 'preserve'` | `'condense'` | How template whitespace is compiled. `'condense'` drops text nodes that only hold indentation between lines and collapses whitespace that spans lines to one space, as Vue and JSX do. `<pre>`, `<textarea>`, `<script>` and `<style>` keep theirs, and so do spaces within a line. `'preserve'` keeps Glimmer's whitespace. |
+| `include`                       | `(id: string) => boolean`  |              | Extra files to compile. Every source file outside `node_modules` is compiled already, and `inertia-ember` itself; return `true` for a dependency that ships `.gts` or decorators.                                                                                                                                            |
+| `experimental.nonTrackingSsr`   | `boolean`                  | `false`      | Faster server renders. See [Server-side rendering](/guide/ssr#non-tracking-server-renders).                                                                                                                                                                                                                                  |
+| `experimental.compileSsr`       | `boolean`                  | `false`      | Compiles templates to plain string functions for production server renders. See [Server-side rendering](/guide/ssr#compiled-server-templates).                                                                                                                                                                               |
+| `experimental.inlinePlainLinks` | `boolean`                  | `false`      | Compiles a `<Link>` that only has a string `@href` to a plain `<a>`. See [`<Link>`](/api/link#element-and-attributes).                                                                                                                                                                                                       |
+| `experimental.polarisBundle`    | `boolean`                  | `false`      | A smaller, faster browser bundle for apps with no classic components. See [Polaris-only bundles](#polaris-only-bundles).                                                                                                                                                                                                     |
 
 With `'condense'`, two inline elements on separate lines render with no space between them, as in JSX: this renders
 `ab`.
@@ -51,6 +54,23 @@ With `'condense'`, two inline elements on separate lines render with no space be
 ```
 
 Put them on one line to keep a space: `<span>a</span> <span>b</span>` renders `a b`.
+
+### Polaris-only bundles
+
+`experimental.polarisBundle` is for apps built only from `<template>` and `@glimmer/component`, which is what
+inertia-ember's pages are. It leaves out of the bundle what such an app never runs:
+
+- classic `@ember/component`, with `EmberObject`, mixins and `computed` behind it;
+- Glimmer's standard rehydration builder, since inertia-ember's own builder reads both kinds of server markup;
+- the iterator the browser VM allocates for each opcode;
+- `new URL()` for `href`s that start with `/`, `http(s)://`, `?` or `#`. Other URLs are still sanitized.
+
+```ts
+// vite.config.ts
+ember({ experimental: { polarisBundle: true } });
+```
+
+A class that extends `@ember/component` throws when it's created. `@ember/service` and `@glimmer/tracking` keep working.
 
 ## Start the app
 

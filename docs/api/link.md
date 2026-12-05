@@ -107,6 +107,9 @@ The default block is the link's content. It yields nothing.
 - A GET link with only `@href` renders `<a href="…" data-inertia-link>` and installs nothing on the element: one
   listener on the document handles the clicks of every such link.
 - `Link` is a component, not a class to extend. Wrap it in your own component to change its defaults.
+- With the Vite plugin's `experimental.inlinePlainLinks`, a `<Link>` with only a string `@href` (`'/posts'` or
+  `'/posts/{{post.id}}'`), plain attributes and no modifiers compiles to that same `<a data-inertia-link>`, with no
+  component at all. Any other argument or a modifier keeps the component.
 
 ## Examples
 

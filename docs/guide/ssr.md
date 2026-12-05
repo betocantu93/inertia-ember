@@ -87,4 +87,20 @@ ember({ experimental: { nonTrackingSsr: true } });
   server. The dev server and Vitest keep them, so tests that render with modifiers still see them.
 - The browser bundle is the same with or without it.
 
+### Compiled server templates
+
+`experimental.compileSsr` goes further for production server builds: a component whose template only uses what the
+compiler knows becomes a function that appends to a string, with no Glimmer VM. It writes the same markup as
+`fastSsr()`, so it needs `fastSsr()` in `ssr.ts` and `fastHydration()` in `app.ts`.
+
+```ts
+// vite.config.ts
+ember({ experimental: { nonTrackingSsr: true, compileSsr: true } });
+```
+
+- A page and its layouts render without the VM when every component in them was compiled.
+- A template with something the compiler doesn't handle, such as `...attributes`, named blocks, your own helpers or a
+  `<Link>` with more than `@href`, renders through Glimmer as before. Nothing to change in the app.
+- `vite dev`, Vitest and the browser bundle are not affected.
+
 Every page of the demo is rendered on the server first. Turn JavaScript off and <DemoLink>open it</DemoLink>.
