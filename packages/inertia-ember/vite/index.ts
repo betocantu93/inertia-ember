@@ -12,6 +12,7 @@ import type { Plugin } from 'vite';
 
 import { createInlinePlainLinksTransform, findInertiaLinkNames } from './inline-plain-links.ts';
 import { nonTrackingSsrPlugin } from './non-tracking-ssr.ts';
+import { polarisBundlePlugin } from './polaris-bundle.ts';
 
 const require = createRequire(import.meta.url);
 const TEMPLATE_FILE = /\.(gjs|gts)$/;
@@ -213,6 +214,12 @@ export interface EmberPluginOptions {
      * per-link Glimmer component overhead across SSR, hydration, and client visits.
      */
     inlinePlainLinks?: boolean;
+    /**
+     * Polaris-only bundle optimizer for apps that use `@glimmer/component` + `<template>` (no classic `@ember/component`
+     * subclasses or `{{outlet}}`). Strips classic Ember dead code (`@ember/component`, `setup-registry`,
+     * `rehydrate-builder`), inlines client `VM._execute()`, and fast-paths `protocolForUrl()` for safe URL prefixes.
+     */
+    polarisBundle?: boolean;
   };
 }
 
@@ -239,6 +246,7 @@ export default function ember(options: EmberPluginOptions = {}): Plugin[] {
 
   return [
     ...(options.experimental?.nonTrackingSsr ? [nonTrackingSsrPlugin(() => emberRoot)] : []),
+    ...(options.experimental?.polarisBundle ? [polarisBundlePlugin(() => emberRoot, OWN_SOURCE)] : []),
     {
       name: 'inertia-ember:resolve',
       enforce: 'pre',
