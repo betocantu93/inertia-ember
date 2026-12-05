@@ -4,11 +4,13 @@
 import { registerDestructor } from '@ember/destroyable';
 import { run } from '@ember/runloop';
 
+import { __ssr, tryRenderCompiled } from './-private/compiled-ssr.ts';
 import { setServerRendering } from './-private/environment.ts';
 import { createRenderer, type ReusableRenderer } from './-private/renderer.ts';
 import { ssrBuilder, type SsrTarget } from './-private/ssr-builder.ts';
 import type { RenderedComponent, RenderToStringOptions } from './server.ts';
 
+export { __ssr };
 export type { RenderedComponent, RenderToStringOptions };
 
 if (typeof globalThis.Element === 'undefined') {
@@ -53,6 +55,12 @@ export function renderToString(
   component: object,
   { args = {}, owner = SHARED_OWNER }: RenderToStringOptions = {},
 ): RenderedComponent {
+  const compiled = tryRenderCompiled(component, args, owner);
+
+  if (compiled !== null) {
+    return compiled;
+  }
+
   const renderer = rendererFor(owner);
   const target: SsrTarget = { html: '', heads: [] };
 

@@ -8,7 +8,7 @@ export interface SsrTarget {
 const HTML_NS = 'http://www.w3.org/1999/xhtml';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-const VOID_ELEMENTS: Record<string, true> = Object.assign(Object.create(null), {
+export const VOID_ELEMENTS: Record<string, true> = Object.assign(Object.create(null), {
   area: true,
   base: true,
   br: true,
@@ -86,17 +86,17 @@ const HTML_ESCAPES: Record<string, string> = {
 };
 const escapeMatch = (char: string): string => HTML_ESCAPES[char]!;
 
-function escapeAttr(value: string): string {
+export function escapeAttr(value: string): string {
   return value.indexOf('&') !== -1 || value.indexOf('"') !== -1 ? value.replace(/[&"]/g, escapeMatch) : value;
 }
 
-function escapeText(value: string): string {
+export function escapeText(value: string): string {
   return value.indexOf('&') !== -1 || value.indexOf('<') !== -1 || value.indexOf('>') !== -1
     ? value.replace(/[&<>]/g, escapeMatch)
     : value;
 }
 
-function escapeHead(value: string): string {
+export function escapeHead(value: string): string {
   return value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 }
 
@@ -112,11 +112,11 @@ function protocolOf(url: string): string {
   }
 }
 
-function isSafeString(value: unknown): value is { toHTML(): string } {
+export function isSafeString(value: unknown): value is { toHTML(): string } {
   return typeof value === 'object' && value !== null && typeof (value as { toHTML?: unknown }).toHTML === 'function';
 }
 
-function sanitizeValue(tagUpper: string, name: string, value: unknown, trusting: boolean): string | null {
+export function sanitizeValue(tagUpper: string, name: string, value: unknown, trusting: boolean): string | null {
   if (value === false || value === undefined || value === null || typeof value === 'function') {
     return null;
   }
