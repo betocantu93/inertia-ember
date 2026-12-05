@@ -88,7 +88,7 @@ export default class IdeasEdit extends Component<PageSignature<{ idea: Idea; cat
           {{on 'click' this.discard}}
         >Discard</button>
         <Link @href='/ideas/{{@props.idea.id}}' class='text-sm text-stone-600 hover:text-stone-900'>Back</Link>
-        <span class='ml-auto text-xs {{if this.form.isDirty "text-amber-700" "text-stone-400"}}' data-test-dirty>
+        <span class='ml-auto text-xs {{if this.form.isDirty "text-amber-700" "text-stone-500"}}' data-test-dirty>
           {{if this.form.isDirty 'Unsaved changes' 'No changes'}}
         </span>
       </div>

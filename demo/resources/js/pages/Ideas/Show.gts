@@ -98,7 +98,7 @@ export default class IdeasShow extends Component<PageSignature<Props>> {
         <section class='mt-14' aria-labelledby='comments-title'>
           <h2 id='comments-title' class='mb-1 text-xl font-semibold'>
             Comments
-            <span class='text-stone-400'>({{@props.commentsCount}})</span>
+            <span class='text-stone-500'>({{@props.commentsCount}})</span>
           </h2>
           <p class='mb-6 text-sm text-stone-500'>
             Not in the first response:

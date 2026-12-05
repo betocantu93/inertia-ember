@@ -123,7 +123,7 @@ export default <template>
         >
           <h3 class='flex items-center justify-between font-semibold'>
             {{feature.title}}
-            <span class='text-stone-400 transition group-hover:translate-x-1 group-hover:text-stone-900'>→</span>
+            <span class='text-stone-500 transition group-hover:translate-x-1 group-hover:text-stone-900'>→</span>
           </h3>
           <p class='mt-2 text-sm text-stone-600'>{{feature.body}}</p>
           <ul class='mt-4 flex flex-wrap gap-1.5'>
