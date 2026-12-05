@@ -12,7 +12,20 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 export const APPS = {
   react: { plugins: () => [react()], client: 'app.tsx', ssr: 'ssr.tsx' },
   vue: { plugins: () => [vue()], client: 'app.ts', ssr: 'ssr.ts' },
-  ember: { plugins: () => [ember({ experimental: { nonTrackingSsr: true } })], client: 'app.ts', ssr: 'ssr.ts' },
+  ember: {
+    plugins: () => [
+      ember({
+        experimental: {
+          nonTrackingSsr: true,
+          inlinePlainLinks: true,
+          polarisBundle: true,
+          compileSsr: true,
+        },
+      }),
+    ],
+    client: 'app.ts',
+    ssr: 'ssr.ts',
+  },
 };
 
 const only = process.argv.slice(2);
