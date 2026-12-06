@@ -7,14 +7,7 @@ import { build } from 'vite';
 import { afterAll, describe, expect, it } from 'vitest';
 
 import ember from '../vite/index.ts';
-import {
-  transformClientVmExecute,
-  transformPolarisComponent,
-  transformPolarisGlimmerInternals,
-  transformPolarisRendererRuntime,
-  transformProtocolForUrl,
-  transformStripRehydrationBuilder,
-} from '../vite/polaris-bundle.ts';
+import { transformStripRehydrationBuilder } from '../vite/strip-rehydration-builder.ts';
 
 const require = createRequire(import.meta.url);
 const emberRoot = dirname(require.resolve('ember-source/package.json'));
@@ -45,32 +38,10 @@ describe('experimental polarisBundle Vite plugin', () => {
     }
   });
 
-  it('matches all targeted ember-source modules in both prod and dev builds', () => {
-    for (const mode of ['prod', 'dev'] as const) {
-      const base = join(emberRoot, 'dist', mode, 'packages');
-
-      const compFile = join(base, '@ember/component/index.js');
-      expect(transformPolarisComponent(readFileSync(compFile, 'utf8'))).not.toBeNull();
-
-      const glimmerFile = join(base, '@ember/-internals/glimmer/index.js');
-      expect(transformPolarisGlimmerInternals(readFileSync(glimmerFile, 'utf8'), glimmerFile)).not.toBeNull();
-
-      const files = collectJsFiles(join(base, 'shared-chunks'));
-      expect(files.some((f) => transformPolarisRendererRuntime(readFileSync(f, 'utf8')) !== null)).toBe(true);
-      expect(files.some((f) => transformClientVmExecute(readFileSync(f, 'utf8')) !== null)).toBe(true);
-      expect(files.some((f) => transformProtocolForUrl(readFileSync(f, 'utf8')) !== null)).toBe(true);
-    }
-
+  // The transforms on ember-source itself are tested in vite-plugin-ember-gts; this one is inertia-ember's own.
+  it('matches create-inertia-app in the built package, and nothing else', () => {
     const createAppDist = readFileSync(join(pkgRoot, 'dist/src/create-inertia-app.js'), 'utf8');
     expect(transformStripRehydrationBuilder(createAppDist, false)).not.toBeNull();
-  });
-
-  it('returns null safely on unrecognized code', () => {
-    expect(transformPolarisComponent('export const x = 1;')).toBeNull();
-    expect(transformPolarisGlimmerInternals('export const x = 1;', '/fake/index.js')).toBeNull();
-    expect(transformPolarisRendererRuntime('export const x = 1;')).toBeNull();
-    expect(transformClientVmExecute('export const x = 1;')).toBeNull();
-    expect(transformProtocolForUrl('export const x = 1;')).toBeNull();
     expect(transformStripRehydrationBuilder('export const x = 1;', false)).toBeNull();
   });
 

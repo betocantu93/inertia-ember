@@ -7,7 +7,6 @@ import { build } from 'vite';
 import { afterAll, describe, expect, it } from 'vitest';
 
 import ember from '../vite/index.ts';
-import { transformNonTrackingSsr } from '../vite/non-tracking-ssr.ts';
 
 const require = createRequire(import.meta.url);
 const emberRoot = dirname(require.resolve('ember-source/package.json'));
@@ -38,31 +37,7 @@ describe('experimental nonTrackingSsr Vite plugin', () => {
     }
   });
 
-  it('transforms all targeted Glimmer modules in both dev and prod ember-source builds', () => {
-    for (const mode of ['prod', 'dev'] as const) {
-      const files = collectJsFiles(join(emberRoot, 'dist', mode, 'packages'));
-      const transformed: string[] = [];
-
-      for (const file of files) {
-        const code = readFileSync(file, 'utf8');
-        const next = transformNonTrackingSsr(code);
-
-        if (next !== null) {
-          transformed.push(file);
-        }
-      }
-
-      // Validator, reference, args-proxy, @glimmer/reference, render VM, and arguments/opcodes.
-      expect(transformed.length).toBeGreaterThanOrEqual(6);
-      expect(transformed.some((f) => f.endsWith('@glimmer/reference/index.js'))).toBe(true);
-    }
-  });
-
-  it('returns null without throwing on unrecognized modules', () => {
-    expect(transformNonTrackingSsr('export const x = 1;')).toBeNull();
-    expect(transformNonTrackingSsr('function beginTrackFrame() { /* changed upstream */ }')).toBeNull();
-  });
-
+  // The transform on ember-source itself is tested in vite-plugin-ember-gts; this checks it end to end.
   it('produces identical SSR output, preserves @cached per-request freshness & destructors, and never touches client bundles', async () => {
     const cacheRoot = join(pkgRoot, 'node_modules', '.cache');
     mkdirSync(cacheRoot, { recursive: true });
@@ -209,7 +184,7 @@ createInertiaApp({ resolve: () => ClientButton });
     const clientCode = collectJsFiles(clientDir)
       .map((f) => readFileSync(f, 'utf8'))
       .join('\n');
-    expect(clientCode).not.toContain('__inertiaSsrState');
+    expect(clientCode).not.toContain('__emberGtsSsrState');
     expect(clientCode).not.toContain('__SSR_CACHE_TAG');
     expect(clientCode).toContain('"click"');
 
@@ -219,7 +194,7 @@ createInertiaApp({ resolve: () => ClientButton });
 
     const defaultSsrCode = readFileSync(join(defaultSsrDir, 'ssr.mjs'), 'utf8');
     const fastSsrCode = readFileSync(join(fastSsrDir, 'ssr.mjs'), 'utf8');
-    expect(fastSsrCode).toContain('__inertiaSsrState');
+    expect(fastSsrCode).toContain('__emberGtsSsrState');
     // Default SSR still compiles element modifiers into wire-format bytecode; nonTrackingSsr strips them.
     expect(defaultSsrCode).toContain('makeHandler');
     expect(fastSsrCode).not.toContain('makeHandler');

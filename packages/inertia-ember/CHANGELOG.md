@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The Vite plugin is now built on [vite-plugin-ember-gts](https://github.com/betocantu93/inertia-ember/tree/main/packages/vite-plugin-ember-gts), which compiles Ember for any
+  Vite app. `inertia-ember/vite` keeps the same options and `framework`, and adds `packages` from it: dependencies
+  that ship `.gts` or decorators. Nothing to change in `vite.config.ts`.
+
 ## 0.1.0-beta.5
 
 New, all experimental and off by default (options of the Vite plugin's `ember({ experimental: { … } })`):

@@ -1,15 +1,18 @@
-# Publishes packages/inertia-ember to npm when a version tag is pushed: `git tag v0.1.0 && git push origin v0.1.0`.
-# The tag has to match the version in its package.json. A prerelease (0.2.0-beta.1) goes out under its own dist-tag
-# (beta), so `npm install inertia-ember` keeps getting the latest stable one.
+# Publishes a package to npm when its version tag is pushed:
+#   inertia-ember          `git tag v0.2.0 && git push origin v0.2.0`
+#   vite-plugin-ember-gts  `git tag vite-plugin-ember-gts@0.2.0 && git push origin vite-plugin-ember-gts@0.2.0`
+# The tag has to match the version in the package's package.json. A prerelease (0.2.0-beta.1) goes out under its own
+# dist-tag (beta), so `npm install <package>` keeps getting the latest stable one.
 #
-# It uses npm's trusted publishing: no token is stored here. Once, on npmjs.com, the package's settings name this
-# repository and this workflow file (release.yml) as a trusted publisher; npm then accepts this job's OIDC identity
-# and adds a provenance statement to each version.
+# It uses npm's trusted publishing: no token is stored here. Once per package, on npmjs.com, the package's settings
+# name this repository and this workflow file (release.yml) as a trusted publisher; npm then accepts this job's OIDC
+# identity and adds a provenance statement to each version. A package's very first version can't be published this
+# way (npm has nowhere to set it up yet): publish that one by hand.
 name: Release
 
 on:
   push:
-    tags: ['v*']
+    tags: ['v*', 'vite-plugin-ember-gts@*']
 
 permissions:
   contents: write # the GitHub release
@@ -36,10 +39,13 @@ jobs:
 
       - name: Check the tag matches the package's version
         id: version
-        working-directory: packages/inertia-ember
         run: |
-          version=$(node -p "require('./package.json').version")
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+          case "$GITHUB_REF_NAME" in
+            vite-plugin-ember-gts@*) package=vite-plugin-ember-gts; prefix=vite-plugin-ember-gts@ ;;
+            *) package=inertia-ember; prefix=v ;;
+          esac
+          version=$(node -p "require('./packages/$package/package.json').version")
+          if [ "$prefix$version" != "$GITHUB_REF_NAME" ]; then
             echo "::error::The tag is $GITHUB_REF_NAME but package.json says $version."
             exit 1
           fi
@@ -48,26 +54,31 @@ jobs:
             *-*) prerelease=${version#*-}; tag=${prerelease%%.*} ;;
             *) tag=latest ;;
           esac
+          echo "package=$package" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
-      # Installing runs the adapter's prepare script, which builds dist/.
-      - run: pnpm install --frozen-lockfile --filter inertia-ember...
-      - run: pnpm --filter inertia-ember test
-      - run: pnpm --filter inertia-ember typecheck
+      # Installing runs each package's prepare script, which builds dist/, dependencies first.
+      - run: pnpm install --frozen-lockfile --filter "${{ steps.version.outputs.package }}..."
+      - run: pnpm --filter "${{ steps.version.outputs.package }}" test
+      - run: pnpm --filter "${{ steps.version.outputs.package }}" typecheck
 
+      # pnpm pack turns `workspace:^` dependencies into the versions they point at; npm publish wouldn't.
       - name: Publish to npm
-        working-directory: packages/inertia-ember
-        run: npm publish --access public --tag "${{ steps.version.outputs.tag }}"
+        working-directory: packages/${{ steps.version.outputs.package }}
+        run: |
+          pnpm pack --out package.tgz
+          npm publish package.tgz --access public --tag "${{ steps.version.outputs.tag }}"
 
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          PACKAGE: ${{ steps.version.outputs.package }}
           VERSION: ${{ steps.version.outputs.version }}
           TAG: ${{ steps.version.outputs.tag }}
         run: |
           # The release notes are the version's section of the changelog.
           awk -v heading="## $VERSION" '$0 == heading { found = 1; next } found && /^## / { exit } found' \
-            packages/inertia-ember/CHANGELOG.md > notes.md
+            "packages/$PACKAGE/CHANGELOG.md" > notes.md
           prerelease=$([ "$TAG" = latest ] || echo --prerelease)
-          gh release create "$GITHUB_REF_NAME" --title "inertia-ember $VERSION" --notes-file notes.md $prerelease
+          gh release create "$GITHUB_REF_NAME" --title "$PACKAGE $VERSION" --notes-file notes.md $prerelease

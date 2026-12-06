@@ -71,7 +71,8 @@
     "content-tag": "^4.3.0",
     "decorator-transforms": "^2.4.0",
     "es-toolkit": "^1.53.2",
-    "laravel-precognition": "^2.1.1"
+    "laravel-precognition": "^2.1.1",
+    "vite-plugin-ember-gts": "workspace:^"
   },
   "peerDependencies": {
     "@glimmer/component": "^2.0.0",

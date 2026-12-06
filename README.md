@@ -5,6 +5,8 @@ whose backend is written in [Laravel Rust](https://github.com/laravel/rust).
 
 ```
 packages/inertia-ember   the adapter (see its README for the API)
+packages/vite-plugin-ember-gts
+                         the Vite plugin that compiles Ember, for any Ember 7 app; inertia-ember's is built on it
 demo                     "Ideas": a Laravel Rust + Ember app that uses every piece of the adapter
 docs                     the documentation site (VitePress), with the demo's source as its examples
 deploy                   the demo on one machine with Docker

@@ -9,9 +9,7 @@
 //   3. Strips classic `-proxy` (`ObjectProxy`/`ArrayProxy`) and `property_set` (`@computed` setter / observer
 //      notification) imports from `@ember/renderer`'s runtime chunk so `computed`, `mixin`, `EmberObject`, and
 //      `observable` are completely tree-shaken out.
-//   4. Replaces Glimmer's `rehydrationBuilder` fallback in `create-inertia-app` with `hydrateBuilder` (which already
-//      handles both `%+b:0%` and `%+i:0%` SSR markup), eliminating `rehydrate-builder` from client bundles.
-//   5. Inlines browser `VM._execute()` (eliminating `{ done, value }` iterator allocations per opcode) and adds a
+//   4. Inlines browser `VM._execute()` (eliminating `{ done, value }` iterator allocations per opcode) and adds a
 //      safe-prefix fast path to `protocolForUrl()` (avoiding `new URL()` `TypeError`s on relative/http(s)/query/hash
 //      links while keeping full sanitization for unsafe schemes).
 import { readFileSync } from 'node:fs';
@@ -50,7 +48,7 @@ export function transformPolarisComponent(code: string): string | null {
     `export { ${capabilitiesExport[1]} as capabilities } from '${capabilitiesExport[2]}';\n` +
     `export default class ClassicComponentExcluded {\n` +
     `  constructor() {\n` +
-    `    throw new Error('[inertia-ember] Classic @ember/component is excluded by experimental.polarisBundle. Use @glimmer/component or disable polarisBundle.');\n` +
+    `    throw new Error('[vite-plugin-ember-gts] Classic @ember/component is excluded by experimental.polarisBundle. Use @glimmer/component or disable polarisBundle.');\n` +
     `  }\n` +
     `}\n`
   );
@@ -228,60 +226,14 @@ export function transformProtocolForUrl(code: string): string | null {
   );
 }
 
-/**
- * Rewrites `create-inertia-app`'s default hydration fallback to use `hydrateBuilder` (which handles both `%+b:0%`
- * and `%+i:0%`), allowing bundlers to tree-shake Glimmer's `rehydrationBuilder` out of client bundles.
- */
-export function transformStripRehydrationBuilder(code: string, isTs: boolean): string | null {
-  if (!code.includes('rehydrationBuilder') || !code.includes('defaultHydration')) {
-    return null;
-  }
-
-  const importPattern =
-    /import\s*\{\s*isSerializationFirstNode\s*,\s*rehydrationBuilder\s*\}\s*from\s*['"]@glimmer\/runtime['"];/;
-  const strategyPattern =
-    /const defaultHydration(?::\s*HydrationStrategy)?\s*=\s*\{\s*matches:\s*(?:\(comment\)|comment)\s*=>\s*comment\.nodeValue === ['"]%\+b:0%['"],\s*load:\s*\(\)\s*=>\s*\(\{\s*matches:\s*(?:\(comment\)|comment)\s*=>\s*isSerializationFirstNode\(comment(?:\s+as\s+never)?\),\s*builder:\s*rehydrationBuilder,\s*renderWith,?\s*\}\),?\s*\};/;
-
-  if (!importPattern.test(code) || !strategyPattern.test(code)) {
-    return null;
-  }
-
-  const ext = isTs ? 'ts' : 'js';
-  return code
-    .replace(
-      importPattern,
-      `import { hydrateBuilder as __polarisHydrateBuilder } from './-private/hydrate-builder.${ext}';`,
-    )
-    .replace(
-      strategyPattern,
-      `const defaultHydration = {\n` +
-        `  matches: (comment) => comment.nodeValue === '%+b:0%' || comment.nodeValue === '%+i:0%',\n` +
-        `  load: () => ({\n` +
-        `    builder: __polarisHydrateBuilder,\n` +
-        `    renderWith,\n` +
-        `  }),\n` +
-        `};`,
-    );
-}
-
 /** Vite plugin implementing opt-in `experimental.polarisBundle` optimizations. */
-export function polarisBundlePlugin(getEmberRoot: () => string | undefined, ownSource: string): Plugin {
+export function polarisBundlePlugin(getEmberRoot: () => string | undefined): Plugin {
   return {
-    name: 'inertia-ember:polaris-bundle',
+    name: 'ember-gts:polaris-bundle',
 
     transform(code, id, options) {
       const ssr = Boolean(options?.ssr);
       const file = (id.split('?')[0] ?? id).replaceAll('\\', '/');
-
-      // Strip Glimmer's `rehydrationBuilder` from `inertia-ember`'s `create-inertia-app` on client builds.
-      if (
-        !ssr &&
-        file.startsWith(ownSource) &&
-        (file.endsWith('/create-inertia-app.js') || file.endsWith('/create-inertia-app.ts'))
-      ) {
-        const next = transformStripRehydrationBuilder(code, file.endsWith('.ts'));
-        return next === null ? null : { code: next, map: null };
-      }
 
       const emberRoot = getEmberRoot();
 

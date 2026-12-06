@@ -3,11 +3,11 @@
 // and leaves interactive renders (`isInteractive: true`) on standard Glimmer paths.
 import type { Plugin } from 'vite';
 
-export const VIRTUAL_SSR_STATE_ID = 'virtual:inertia-ember/non-tracking-ssr';
+export const VIRTUAL_SSR_STATE_ID = 'virtual:ember-gts/non-tracking-ssr';
 export const RESOLVED_VIRTUAL_SSR_STATE_ID = `\0${VIRTUAL_SSR_STATE_ID}`;
-export const VIRTUAL_SSR_STATE_CODE = 'export const __inertiaSsrState = { active: false, generation: 0 };\n';
+export const VIRTUAL_SSR_STATE_CODE = 'export const __emberGtsSsrState = { active: false, generation: 0 };\n';
 
-const STATE_IMPORT = `import { __inertiaSsrState } from '${VIRTUAL_SSR_STATE_ID}';\n`;
+const STATE_IMPORT = `import { __emberGtsSsrState } from '${VIRTUAL_SSR_STATE_ID}';\n`;
 
 interface PatchStep {
   pattern: RegExp;
@@ -38,27 +38,27 @@ function patchValidator(code: string): string | null {
   const patched = applyAll(code, [
     {
       pattern: /function beginTrackFrame\([^)]*\)\s*\{/,
-      replacement: (m) => `${m}\n  if (__inertiaSsrState.active) return;`,
+      replacement: (m) => `${m}\n  if (__emberGtsSsrState.active) return;`,
     },
     {
       pattern: /function endTrackFrame\(\)\s*\{/,
-      replacement: (m) => `${m}\n  if (__inertiaSsrState.active) return CONSTANT_TAG;`,
+      replacement: (m) => `${m}\n  if (__emberGtsSsrState.active) return CONSTANT_TAG;`,
     },
     {
       pattern: /function track\(block[^)]*\)\s*\{/,
-      replacement: (m) => `${m}\n  if (__inertiaSsrState.active) { block(); return CONSTANT_TAG; }`,
+      replacement: (m) => `${m}\n  if (__emberGtsSsrState.active) { block(); return CONSTANT_TAG; }`,
     },
     {
       pattern: /function getValue\(cache\)\s*\{[\s\S]*?let fn = cache\[FN\];/,
       replacement: (m) =>
         `const __SSR_CACHE_TAG = { [COMPUTE]() { return VOLATILE; } };\n${m}\n` +
-        `  if (__inertiaSsrState.active) {\n` +
-        `    if (cache[TAG] === __SSR_CACHE_TAG && cache[SNAPSHOT] === __inertiaSsrState.generation) {\n` +
+        `  if (__emberGtsSsrState.active) {\n` +
+        `    if (cache[TAG] === __SSR_CACHE_TAG && cache[SNAPSHOT] === __emberGtsSsrState.generation) {\n` +
         `      return cache[LAST_VALUE];\n` +
         `    }\n` +
         `    cache[LAST_VALUE] = fn();\n` +
         `    cache[TAG] = __SSR_CACHE_TAG;\n` +
-        `    cache[SNAPSHOT] = __inertiaSsrState.generation;\n` +
+        `    cache[SNAPSHOT] = __emberGtsSsrState.generation;\n` +
         `    return cache[LAST_VALUE];\n` +
         `  }`,
     },
@@ -73,7 +73,7 @@ function patchReference(code: string): string | null {
       pattern: /if \(tag === CONSTANT_TAG\)\s*\{\s*return ref\.lastValue;\s*\}/,
       replacement: (m) =>
         `${m}\n` +
-        `  if (__inertiaSsrState.active) {\n` +
+        `  if (__emberGtsSsrState.active) {\n` +
         `    if (tag === null) {\n` +
         `      ref.tag = CONSTANT_TAG;\n` +
         `      return (ref.lastValue = ref.compute());\n` +
@@ -85,7 +85,7 @@ function patchReference(code: string): string | null {
       pattern: /const type = parentRef\[REFERENCE\];/,
       replacement: (m) =>
         `${m}\n` +
-        `  if (type === UNBOUND && __inertiaSsrState.active) {\n` +
+        `  if (type === UNBOUND && __emberGtsSsrState.active) {\n` +
         `    const parent = parentRef.lastValue;\n` +
         `    if (isDict(parent)) {\n` +
         `      const value = parent[path];\n` +
@@ -123,7 +123,7 @@ function patchArgsProxy(code: string): string | null {
         /const argsProxyFor = \(capturedArgs, type\) => \{\s*const \{\s*named,\s*positional\s*\} = capturedArgs;/,
       replacement: (m) =>
         `${helper}${m}\n` +
-        `  if (__inertiaSsrState.active) {\n` +
+        `  if (__emberGtsSsrState.active) {\n` +
         `    return {\n` +
         `      named: new Proxy(named, __SSR_NAMED_HANDLER),\n` +
         `      positional: positional.length === 0 ? __SSR_EMPTY_POS : new Proxy([], new PositionalArgsProxy(positional)),\n` +
@@ -139,7 +139,7 @@ function patchIteratorRef(code: string): string | null {
   const patched = applyAll(code, [
     {
       pattern: /let keyFor = makeKeyFor\(key\);/,
-      replacement: 'let keyFor = __inertiaSsrState.active ? __SSR_NOOP_KEY : makeKeyFor(key);',
+      replacement: 'let keyFor = __emberGtsSsrState.active ? __SSR_NOOP_KEY : makeKeyFor(key);',
     },
   ]);
 
@@ -207,10 +207,10 @@ function patchRenderVm(code: string): string | null {
         /_execute\(initialize\)\s*\{\s*if \(initialize\) initialize\(this\);\s*let result;\s*do result = this\.next\(\); while \(!result\.done\);\s*return result\.value;\s*\}/,
       replacement:
         `_execute(initialize) {\n` +
-        `    const prev = __inertiaSsrState.active;\n` +
+        `    const prev = __emberGtsSsrState.active;\n` +
         `    if (!this.env.isInteractive) {\n` +
-        `      if (!prev) __inertiaSsrState.generation++;\n` +
-        `      __inertiaSsrState.active = true;\n` +
+        `      if (!prev) __emberGtsSsrState.generation++;\n` +
+        `      __emberGtsSsrState.active = true;\n` +
         `    }\n` +
         `    try {\n` +
         `      if (initialize) initialize(this);\n` +
@@ -222,7 +222,7 @@ function patchRenderVm(code: string): string | null {
         `      this.stack.reset();\n` +
         `      return new RenderResultImpl(this.env, this.popUpdating(), this.#tree.popBlock(), this.#stacks.drop);\n` +
         `    } finally {\n` +
-        `      __inertiaSsrState.active = prev;\n` +
+        `      __emberGtsSsrState.active = prev;\n` +
         `    }\n` +
         `  }`,
     },
@@ -280,7 +280,7 @@ export function transformNonTrackingSsr(code: string): string | null {
 /** Vite plugin that injects non-tracking / non-updating SSR mode into `ember-source` for SSR transforms only. */
 export function nonTrackingSsrPlugin(getEmberRoot: () => string | undefined): Plugin {
   return {
-    name: 'inertia-ember:non-tracking-ssr',
+    name: 'ember-gts:non-tracking-ssr',
 
     resolveId(source) {
       if (source === VIRTUAL_SSR_STATE_ID) {

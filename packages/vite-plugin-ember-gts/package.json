@@ -1,0 +1,66 @@
+{
+  "name": "vite-plugin-ember-gts",
+  "version": "0.1.0",
+  "description": "Vite plugin for Ember 7 without ember-cli: compiles .gjs/.gts and decorators and resolves @ember/* from ember-source, for the browser, server renders and Vitest.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "keywords": [
+    "vite",
+    "vite-plugin",
+    "ember",
+    "glimmer",
+    "gts",
+    "gjs",
+    "template-tag"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/betocantu93/inertia-ember.git",
+    "directory": "packages/vite-plugin-ember-gts"
+  },
+  "homepage": "https://github.com/betocantu93/inertia-ember/tree/main/packages/vite-plugin-ember-gts#readme",
+  "bugs": "https://github.com/betocantu93/inertia-ember/issues",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepare": "node scripts/build.mjs",
+    "lint": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc -p tests"
+  },
+  "dependencies": {
+    "@babel/core": "^7.28.5",
+    "@babel/plugin-transform-typescript": "^7.28.5",
+    "babel-plugin-ember-template-compilation": "^4.0.2",
+    "content-tag": "^4.3.0",
+    "decorator-transforms": "^2.4.0"
+  },
+  "peerDependencies": {
+    "ember-source": ">=7.0.0",
+    "vite": ">=7.0.0"
+  },
+  "devDependencies": {
+    "@glimmer/component": "^2.2.1",
+    "@simple-dom/document": "^1.4.0",
+    "@simple-dom/serializer": "^1.4.0",
+    "@simple-dom/void-map": "^1.4.0",
+    "@types/babel__core": "^7.20.5",
+    "@types/node": "^22.20.7",
+    "ember-source": "~7.4.2",
+    "typescript": "5.9.3",
+    "vite": "^8.3.0",
+    "vitest": "5.1.1"
+  }
+}
