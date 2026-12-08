@@ -31,7 +31,7 @@ export default defineConfig({
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
   ],
   themeConfig: {
-    logo: '/logo.svg',
+    logo: '/favicon.svg',
     nav: [
       { text: 'Guide', link: '/guide/introduction', activeMatch: '/guide/' },
       { text: 'API', link: '/api/', activeMatch: '/api/' },
