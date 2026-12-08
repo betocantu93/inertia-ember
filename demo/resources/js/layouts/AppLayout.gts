@@ -100,7 +100,21 @@ export default class AppLayout extends Component<LayoutSignature> {
       <header class='sticky top-0 z-40 border-b border-stone-200 bg-white/90 backdrop-blur'>
         <div class='mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3'>
           <Link @href='/' class='flex items-center gap-2 font-semibold tracking-tight'>
-            <span class='grid size-7 place-items-center rounded-lg bg-[#c43f2c] text-sm text-white'>ie</span>
+            <svg class='size-7' viewBox='0 0 32 32' aria-hidden='true'>
+              <defs>
+                <linearGradient id='ie-mark' x1='0' y1='0' x2='1' y2='1'>
+                  <stop offset='0' stop-color='#9553e9' />
+                  <stop offset='1' stop-color='#e04e39' />
+                </linearGradient>
+              </defs>
+              <rect width='32' height='32' rx='8' fill='url(#ie-mark)' />
+              <circle cx='20.5' cy='16' r='6' fill='#fff' />
+              <g stroke='#fff' stroke-width='2.6' stroke-linecap='round'>
+                <path d='M6 11.5h6' opacity='.75' />
+                <path d='M4.5 16h7' />
+                <path d='M6 20.5h6' opacity='.75' />
+              </g>
+            </svg>
             <span>inertia-ember</span>
           </Link>
 
