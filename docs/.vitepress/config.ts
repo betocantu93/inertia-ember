@@ -3,6 +3,8 @@ import { defineConfig } from 'vitepress';
 import { DEMO_URL } from './demo';
 
 const REPO = 'https://github.com/betocantu93/inertia-ember';
+// Social cards need an absolute URL.
+const SITE = 'https://betocantu93.github.io/inertia-ember/';
 
 export default defineConfig({
   title: 'inertia-ember',
@@ -18,7 +20,16 @@ export default defineConfig({
       md.renderer.rules.code_inline = (...args) => codeInline(...args).replace('<code', '<code v-pre');
     },
   },
-  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/inertia-ember/logo.svg' }]],
+  head: [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/inertia-ember/favicon.svg' }],
+    ['meta', { name: 'theme-color', content: '#e04e39' }],
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:site_name', content: 'inertia-ember' }],
+    ['meta', { property: 'og:title', content: 'inertia-ember: Ember pages, server-side routing' }],
+    ['meta', { property: 'og:description', content: 'An Inertia.js v3 adapter for Ember 7.' }],
+    ['meta', { property: 'og:image', content: `${SITE}og.png` }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+  ],
   themeConfig: {
     logo: '/logo.svg',
     nav: [

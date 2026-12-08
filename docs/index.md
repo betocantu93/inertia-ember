@@ -6,8 +6,8 @@ hero:
   text: Ember pages, server-side routing
   tagline: An Inertia.js v3 adapter for Ember 7. Your server keeps its routes and controllers; Ember renders the page. No ember-cli, no router, no API.
   image:
-    src: /logo.svg
-    alt: inertia-ember
+    src: /hero.webp
+    alt: The inertia-ember demo app, an ideas list and an idea page, next to the page component that renders it
   actions:
     - theme: brand
       text: Get started
